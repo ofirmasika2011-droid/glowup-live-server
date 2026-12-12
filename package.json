@@ -1,0 +1,17 @@
+{
+  "name": "glowup-live-server",
+  "version": "1.0.0",
+  "description": "GlowUp Live gift server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "tiktok-live-connector": "^2.6.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
