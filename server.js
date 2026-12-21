@@ -8,11 +8,13 @@ import { TikTokLiveConnection, WebcastEvent, ControlEvent, SignConfig } from 'ti
 
 const PORT = process.env.PORT || 3000;
 // The site itself is served from here too, so the page and the gift server share one address.
-const SITE = (() => { for (const f of ['./index.html', './public/index.html']) { try { return readFileSync(new URL(f, import.meta.url)); } catch (e) {} } return null; })();
+const page = files => { for (const f of files) { try { return readFileSync(new URL(f, import.meta.url)); } catch (e) {} } return null; };
+const SITE = page(['./index.html', './public/index.html']);
+const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
 
-const rooms = new Map(); // username -> { conn, topic, state, error, gifts, last }
+const rooms = new Map(); // username -> { conn, topics:Set, state, error, gifts, last }
 const okUser = u => /^[a-z0-9._]{2,24}$/.test(u);
 const okTopic = t => /^glowup[a-z0-9]{6,40}$/.test(t);
 
@@ -47,27 +49,32 @@ function giftOf(d, room) {
   const count = Math.min(total - prev, 50);
   if (+d.repeatEnd) room.streaks.delete(key); else room.streaks.set(key, total);
   if (count <= 0) return null;
-  return { gift: name || 'מתנה', count, donor: u.nickname || who };
+  const info = avail.find(g => String(g.id) === id) || {};
+  const coins = +(d.giftDetails?.diamondCount ?? d.extendedGiftInfo?.diamond_count ?? info.diamond_count ?? 0) || 0;
+  const img = d.giftDetails?.giftImage?.giftPictureUrl || d.extendedGiftInfo?.image?.url_list?.[0] || info.image?.url_list?.[0] || '';
+  const avatar = u.profilePicture?.url?.[0] || u.profilePicture?.urls?.[0] || '';
+  return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
 }
 
 async function start(user, topic) {
   const old = rooms.get(user);
   if (old) {
-    old.topic = topic; old.last = Date.now();
+    old.topics.add(topic); old.last = Date.now();
     if (old.state === 'connected' || old.state === 'connecting') return old;
     try { await old.conn.disconnect(); } catch (e) {}
     rooms.delete(user);
   }
   if (rooms.size >= MAX_ROOMS) return { state: 'full' };
   const conn = new TikTokLiveConnection(user, { enableExtendedGiftInfo: true });
-  const room = { conn, topic, state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
+  const room = { conn, topics: new Set([topic]), state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
   rooms.set(user, room);
   conn.on(WebcastEvent.GIFT, d => {
     let g; try { g = giftOf(d, room); } catch (e) { console.error('gift parse', e.message); return; }
     if (!g) return;
     room.gifts += g.count; room.last = Date.now(); room.lastGift = g.gift + ' x' + g.count;
     console.log(`[${user}] gift ${g.gift} x${g.count} from ${g.donor}`);
-    publish(room.topic, { ...g, t: Date.now() });
+    const msg = { ...g, t: Date.now() };
+    for (const t of room.topics) publish(t, msg); // the game and the effects page each have their own topic
   });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
@@ -116,7 +123,11 @@ http.createServer(async (req, res) => {
   }
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
-  if (process.env.DEV_TEST && url.pathname === '/dev/gift') { publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: 'test', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/gift') { publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if ((url.pathname === '/effects' || url.pathname === '/effects.html') && EFFECTS && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(EFFECTS);
+  }
   if ((url.pathname === '/' || url.pathname === '/index.html') && SITE && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SITE);
@@ -130,11 +141,12 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === '/status') {
     const r = rooms.get(user);
-    return send(res, 200, r && r.topic === topic ? { state: r.state, gifts: r.gifts, lastGift: r.lastGift } : { state: 'idle' });
+    if (r && r.topics.has(topic)) r.last = Date.now();
+    return send(res, 200, r && r.topics.has(topic) ? { state: r.state, gifts: r.gifts, lastGift: r.lastGift } : { state: 'idle' });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
-    if (r && r.topic === topic) { await r.conn.disconnect().catch(() => {}); rooms.delete(user); }
+    if (r && r.topics.has(topic)) { r.topics.delete(topic); if (!r.topics.size) { await r.conn.disconnect().catch(() => {}); rooms.delete(user); } }
     return send(res, 200, { state: 'stopped' });
   }
   send(res, 404, { state: 'not_found' });
