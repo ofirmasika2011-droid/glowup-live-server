@@ -51,8 +51,10 @@ function giftOf(d, room) {
   if (count <= 0) return null;
   const info = avail.find(g => String(g.id) === id) || {};
   const coins = +(d.giftDetails?.diamondCount ?? d.extendedGiftInfo?.diamond_count ?? info.diamond_count ?? 0) || 0;
-  const img = d.giftDetails?.giftImage?.giftPictureUrl || d.extendedGiftInfo?.image?.url_list?.[0] || info.image?.url_list?.[0] || '';
-  const avatar = u.profilePicture?.url?.[0] || u.profilePicture?.urls?.[0] || '';
+  const img = d.giftDetails?.giftImage?.giftPictureUrl || d.extendedGiftInfo?.image?.url_list?.find(x => !/\.heic/i.test(x)) || info.image?.url_list?.find(x => !/\.heic/i.test(x)) || '';
+  // Profile picture: TikTok sends a list of addresses in a few shapes; skip HEIC, which browsers can't show.
+  const pick = (...imgs) => { for (const im of imgs) { const l = im ? [].concat(im.url || [], im.urls || [], im.mUrls || [], im.url_list || []) : []; const ok = l.find(x => typeof x === 'string' && x.startsWith('https://') && !/\.heic/i.test(x)); if (ok) return ok; } return ''; };
+  const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb);
   return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
 }
 

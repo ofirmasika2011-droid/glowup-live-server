@@ -133,7 +133,6 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
 </div>
 
 <div class="card" id="card"><h2 id="ctitle"></h2><div class="pill" id="pill"><div class="shine"></div></div></div>
-<div class="live" id="live"><button type="button" id="liveBtn">חיבור ללייב</button><span id="liveMsg">מתחברים ללייב…</span></div>
 
 <script>
 {
@@ -168,7 +167,7 @@ if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 // ---- the card ----
 let list = store.get('fx-list-' + cfg.topic, []).filter(e => Date.now() - e.t < KEEP_HOURS * 3600e3).slice(0, 1);
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
-function img(src, cls){ if(!/^https:\/\//.test(src||'')) return null; const i = el('img', cls); i.src = src; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); return i; }
+function img(src, cls, alt){ if(!/^https:\/\//.test(src||'')) return null; const i = el('img', cls); i.src = src; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { if(alt) i.replaceWith(el('span', cls, alt)); else i.remove(); }; return i; }
 const COL = c => /^#[0-9a-f]{6}$/i.test(c) ? c : null;
 function look(){
   const c = $('card').style;
@@ -183,7 +182,8 @@ function draw(fresh){
   const e = list[0];
   pill.classList.toggle('wait', !e);
   if(!e){ pill.append(el('span', 'who', 'מחכים למתנה הראשונה…')); return; }
-  pill.append(img(e.avatar, 'av') || el('span', 'av', (e.donor||'?').trim().slice(0,1).toUpperCase()));
+  const first = (e.donor||'?').trim().slice(0,1).toUpperCase();
+  pill.append(img(e.avatar, 'av', first) || el('span', 'av', first));
   pill.append(el('span', 'who', e.donor || 'צופה'));
   const w = el('span', 'what'); const gi = img(e.img, 'gi'); if(gi) w.append(gi);
   w.append(el('span', 'gname', heName(e.gift)), el('span', 'x', 'x' + e.count));
@@ -240,6 +240,7 @@ const say = (t, ok) => { const s = $('status'); if(s){ s.textContent = t; s.clas
 async function start(){
   if(!/^[a-z0-9._]{2,24}$/.test(cfg.user)){ say('כתבו את שם המשתמש בטיקטוק.'); return; }
   const q = `?user=${encodeURIComponent(cfg.user)}&topic=${cfg.topic}`;
+  listen(); // listen from the start (it reopens by itself if the server was asleep)
   say('מתחברים ללייב… (אם השרת ישן, זה יכול לקחת עד דקה)');
   try {
     const r = await (await fetch('/start' + q)).json();
@@ -265,7 +266,6 @@ function save(){ store.set('fx-cfg', cfg); $('link').value = cfg.user ? linkUrl(
 if(OVERLAY){
   document.body.classList.add('ov'); if(cfg.green) document.body.classList.add('green');
   draw(false); start();
-  $('liveBtn').addEventListener('click', start);
 } else {
   $('stage').append($('card'));
   $('user').value = cfg.user; $('min').value = cfg.min; $('title').value = cfg.title; $('green').checked = cfg.green;
