@@ -54,7 +54,10 @@ function giftOf(d, room) {
   const img = d.giftDetails?.giftImage?.giftPictureUrl || d.extendedGiftInfo?.image?.url_list?.find(x => !/\.heic/i.test(x)) || info.image?.url_list?.find(x => !/\.heic/i.test(x)) || '';
   // Profile picture: TikTok sends a list of addresses in a few shapes; skip HEIC, which browsers can't show.
   const pick = (...imgs) => { for (const im of imgs) { const l = im ? [].concat(im.url || [], im.urls || [], im.mUrls || [], im.url_list || []) : []; const ok = l.find(x => typeof x === 'string' && x.startsWith('https://') && !/\.heic/i.test(x)); if (ok) return ok; } return ''; };
-  const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb);
+  const any = (...imgs) => { for (const im of imgs) { const l = im ? [].concat(im.url || [], im.urls || [], im.mUrls || [], im.url_list || []) : []; const ok = l.find(x => typeof x === 'string' && x.startsWith('http')); if (ok) return ok; } return ''; };
+  const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb) || any(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb);
+  if (!giftOf.seen) giftOf.seen = 0;
+  if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| picture keys:', Object.keys(u.profilePicture || {}).join(','));
   return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
 }
 
