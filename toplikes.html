@@ -18,10 +18,10 @@ button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---- the table (same in the preview and in TikTok LIVE Studio), like the reference ---- */
-.tl{--bg:#1b1b1d;--n1:#a12bff;--n2:#ff9a1f;--ht:#ff2e4d;--tx:#ffffff;display:inline-grid;gap:3px;width:min(300px,96vw);padding:3px;border-radius:6px;background:#0d0d0f;direction:ltr}
+.tl{--bg:#2e2656;--fr:#1c1838;--n1:#c77dff;--n2:#ffb347;--ht:#ff2e4d;--tx:#ffffff;display:inline-grid;gap:3px;width:min(300px,96vw);padding:4px;border-radius:10px;background:var(--fr);direction:ltr}
 .tl h2{display:none}
 .rows{display:grid;gap:3px}
-.r{display:grid;grid-template-columns:30px 56px minmax(0,1fr);align-items:center;gap:8px;min-height:62px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:3px}
+.r{display:grid;grid-template-columns:30px 56px minmax(0,1fr);align-items:center;gap:8px;min-height:62px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:6px}
 .r.up{animation:up .9s ease-out}
 @keyframes up{0%{filter:brightness(1.8)}100%{filter:none}}
 .rk{font:900 italic 22px/1 Adapter,Heebo,Rubik,sans-serif;color:var(--tx);text-shadow:0 2px 0 #000;align-self:start;padding-top:8px}
@@ -87,7 +87,8 @@ ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--dim)}ol b
       </fieldset>
       <h3>צבעים</h3>
       <div class="two">
-        <label for="bg">רקע השורות<input id="bg" type="color"></label>
+        <label for="bg">רקע סביב השם, התמונה והלייקים<input id="bg" type="color"></label>
+        <label for="fr">מסגרת<input id="fr" type="color"></label>
         <label for="n1">שם, מילה ראשונה<input id="n1" type="color"></label>
         <label for="n2">שם, שאר המילים<input id="n2" type="color"></label>
         <label for="ht">הלב<input id="ht" type="color"></label>
@@ -123,14 +124,15 @@ const OVERLAY = Q.get('show') === '1';
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); };
-const DEF = { n:10, title:'טופלייקים', bg:'#1b1b1d', n1:'#a12bff', n2:'#ff9a1f', ht:'#ff2e4d', green:false };
-const COLS = ['bg','n1','n2','ht'];
+const DEF = { n:10, title:'טופלייקים', bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false };
+const COLS = ['bg','fr','n1','n2','ht'];
 const cfg = OVERLAY
-  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', n:+Q.get('n') || 10, title:DEF.title, bg:Q.get('bg') || DEF.bg, n1:Q.get('n1') || DEF.n1, n2:Q.get('n2') || DEF.n2, ht:Q.get('ht') || DEF.ht, green:Q.get('green') === '1' }
+  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', n:+Q.get('n') || 10, title:DEF.title, bg:Q.get('bg') || DEF.bg, fr:Q.get('fr') || DEF.fr, n1:Q.get('n1') || DEF.n1, n2:Q.get('n2') || DEF.n2, ht:Q.get('ht') || DEF.ht, green:Q.get('green') === '1' }
   : Object.assign({ user:'', topic:newTopic() }, DEF, store.get('tl-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 if(![3,5,10].includes(+cfg.n)) cfg.n = 10;
 for(const k of COLS) if(!cfg[k]) cfg[k] = DEF[k];
+if(cfg.bg === '#1b1b1d') cfg.bg = DEF.bg;
 
 let top = [], prev = new Map();
 const fmt = n => Math.round(n).toLocaleString('en-US');

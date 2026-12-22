@@ -417,8 +417,8 @@ nav .acts{margin-inline-start:auto}
 
 /* ---- top likes page ---- */
 .tlstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px}
-.tlx{--bg:#1b1b1d;--n1:#a12bff;--n2:#ff9a1f;--ht:#ff2e4d;display:grid;gap:3px;width:min(290px,100%);padding:3px;border-radius:6px;background:#0d0d0f;direction:ltr}
-.tlr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);align-items:center;gap:8px;min-height:58px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:3px}
+.tlx{--bg:#2e2656;--fr:#1c1838;--n1:#c77dff;--n2:#ffb347;--ht:#ff2e4d;display:grid;gap:3px;width:min(290px,100%);padding:4px;border-radius:10px;background:var(--fr);direction:ltr}
+.tlr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);align-items:center;gap:8px;min-height:58px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:6px}
 .tlrk{font:900 italic 21px/1 Adapter,Heebo,Rubik,sans-serif;color:#fff;text-shadow:0 2px 0 #000;align-self:start;padding-top:8px}
 .tlav{width:46px;height:46px;border-radius:50%;background:#e9ecf2;color:#9aa3b5;display:grid;place-items:center;font:900 18px Rubik,sans-serif;box-shadow:0 0 0 2px #2a2a2e}
 .tlr:nth-child(1) .tlav{box-shadow:0 0 0 3px #f5b400}.tlr:nth-child(2) .tlav{box-shadow:0 0 0 3px #e6e9ef}.tlr:nth-child(3) .tlav{box-shadow:0 0 0 3px #e0802b}
@@ -827,7 +827,8 @@ nav .acts{margin-inline-start:auto}
         </fieldset>
         <h3>צבעים</h3>
         <div class="fxtwo">
-          <label for="tlBg">רקע השורות<input id="tlBg" type="color"></label>
+          <label for="tlBg">רקע סביב השם, התמונה והלייקים<input id="tlBg" type="color"></label>
+          <label for="tlFr">מסגרת<input id="tlFr" type="color"></label>
           <label for="tlN1">שם, מילה ראשונה<input id="tlN1" type="color"></label>
           <label for="tlN2">שם, שאר המילים<input id="tlN2" type="color"></label>
           <label for="tlHt">הלב<input id="tlHt" type="color"></label>
@@ -1962,9 +1963,10 @@ fwDraw();
 // ---------- Top likes table (for TikTok LIVE Studio) ----------
 {
 const TLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const tl = st.tl = Object.assign({ n:10, bg:'#1b1b1d', n1:'#a12bff', n2:'#ff9a1f', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
+const tl = st.tl = Object.assign({ n:10, bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
+if(tl.bg === '#1b1b1d'){ tl.bg = '#2e2656'; tl.n1 = '#c77dff'; tl.n2 = '#ffb347'; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(tl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); tl.topic = 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const TLC = { tlBg:'bg', tlN1:'n1', tlN2:'n2', tlHt:'ht' };
+const TLC = { tlBg:'bg', tlFr:'fr', tlN1:'n1', tlN2:'n2', tlHt:'ht' };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const SAMPLE = [['מסיקה כהן',15005],['Snoke Gamer',10536],['דנה לוי',7056],['אבי',1533],['יוסי מזרחי',830],['נועה',125],['Tal Ben',90],['רון',85],['שירה גולן',7],['Max',3]];
 const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); for(const k of Object.values(TLC)) p.set(k, tl[k]); if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
