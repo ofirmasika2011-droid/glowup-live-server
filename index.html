@@ -409,7 +409,7 @@ nav .acts{margin-inline-start:auto}
 .fwstage{border-radius:22px;min-height:220px;display:grid;place-items:center;padding:22px 12px;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px;overflow:hidden}
 .fwcard{--bg:#1d4aab;--fg:#fff;--mc:#ff5a6e;--pc:#3ddc84;display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;max-width:100%;padding:22px 30px 18px 34px;border-radius:28px;background:var(--bg);color:var(--fg)}
 .fwwho{display:grid;justify-items:start;gap:8px;max-width:140px}
-.fwav{width:74px;height:74px;border-radius:50%;box-shadow:0 0 0 3px var(--fg);background:#fff;display:grid;place-items:center;font:900 28px Rubik,sans-serif;color:#000}
+.fwav{width:74px;height:74px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--fg);background:#fff;display:grid;place-items:center;font:900 28px Rubik,sans-serif;color:#000}
 .fwnm{font:700 19px/1.2 Adapter,Rubik,sans-serif;overflow-wrap:anywhere}
 .fwnums{display:grid;justify-items:center;gap:4px}
 .fwbig{font:900 clamp(52px,7vw,92px)/1 Adapter,Heebo,Rubik,sans-serif;letter-spacing:-1px;direction:ltr}
@@ -1889,7 +1889,12 @@ function fwDraw(){
   for(const id in FWC){ const k = FWC[id]; $(id).value = fw[k]; if(/^#[0-9a-f]{6}$/i.test(fw[k])) card.setProperty('--' + k, fw[k]); }
   $('fwBig').textContent = (+fw.start || 0).toLocaleString('en-US');
   const name = st.user ? (st.user.name || '@' + st.user.handle) : 'השם בטיקטוק';
-  $('fwNm').textContent = name; $('fwAv').textContent = st.user ? name.replace('@', '').slice(0, 1).toUpperCase() : '';
+  $('fwNm').textContent = name;
+  // the profile picture from the TikTok username (pages inside Claude can't load outside pictures, there it stays a letter)
+  const av = $('fwAv'), letter = st.user ? name.replace('@', '').slice(0, 1).toUpperCase() : '';
+  const pic = st.user && !IN_CLAUDE ? 'https://unavatar.io/tiktok/' + encodeURIComponent(st.user.handle.toLowerCase()) + '?fallback=false' : '';
+  if(pic && av.dataset.src !== pic){ av.dataset.src = pic; av.textContent = ''; const im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = pic; im.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover'; im.onerror = () => { im.remove(); av.textContent = letter; }; av.append(im); }
+  else if(!pic){ av.dataset.src = ''; av.textContent = letter; }
   const u = fwUrl(), o = $('fwOpen'); $('fwLink').value = u;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   $('fwMsg').textContent = st.user ? 'בלייב התמונה והשם יגיעו מטיקטוק.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';

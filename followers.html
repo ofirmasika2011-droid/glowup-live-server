@@ -144,9 +144,12 @@ function draw(){
   p.textContent = '+' + plus; p.hidden = !plus; // shown only once someone followed
   $('nm').textContent = live.name || (cfg.user ? '@' + cfg.user : 'השם בטיקטוק');
   const av = $('av'); av.textContent = '';
-  if(/^https:\/\//.test(live.avatar)){
-    const im = document.createElement('img'); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = live.avatar;
-    im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), { className:'av', textContent:(live.name || cfg.user || '?').slice(0,1).toUpperCase() })); };
+  // before the live connects, the picture comes from the TikTok username (public profile picture)
+  const pic = live.avatar || (cfg.user ? 'https://unavatar.io/tiktok/' + encodeURIComponent(cfg.user) + '?fallback=false' : '');
+  if(av.dataset.src === pic && pic) { /* same picture, keep it */ }
+  else if(/^https:\/\//.test(pic)){
+    const im = document.createElement('img'); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = pic; im.dataset.src = pic;
+    im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), { className:'av', id:'av', textContent:(live.name || cfg.user || '?').slice(0,1).toUpperCase() })); };
     av.replaceWith(im); im.id = 'av';
   } else if(av.tagName !== 'SPAN'){ const s = document.createElement('span'); s.className = 'av'; s.id = 'av'; av.replaceWith(s); }
 }
