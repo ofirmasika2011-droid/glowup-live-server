@@ -424,6 +424,14 @@ nav .acts{margin-inline-start:auto}
 .tlr:nth-child(1) .tlav{box-shadow:0 0 0 3px #f5b400}.tlr:nth-child(2) .tlav{box-shadow:0 0 0 3px #e6e9ef}.tlr:nth-child(3) .tlav{box-shadow:0 0 0 3px #e0802b}
 .tlnm{font:900 16px/1.15 Adapter,Heebo,Rubik,sans-serif;color:var(--n1);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.tlnm b{font-weight:inherit;color:var(--n2)}
 .tllk{display:flex;align-items:center;gap:6px;font:900 15px/1 Adapter,Heebo,Rubik,sans-serif;color:#fff;margin-top:4px}.tllk svg{width:14px;height:14px;fill:var(--ht)}
+
+/* ---- alerts page ---- */
+.alstage{border-radius:22px;padding:22px 12px;display:grid;place-items:center;background:#232323}
+.alx{--nc:#3ccfb0;--tc:#eeeeee;--rc:#ffc61a;display:grid;justify-items:center;gap:2px;text-align:center}
+.alav{width:96px;height:96px;border-radius:50%;background:#2b3a4a;display:grid;place-items:center;font:900 38px Rubik,sans-serif;color:#fff;box-shadow:0 6px 18px #0006;overflow:hidden}
+.alnm{margin-top:8px;font:900 40px/1.05 Adapter,Rubik,Heebo,sans-serif;color:var(--nc);text-shadow:3px 3px 0 #6b6b6b}
+.alstar{width:26px;height:26px;margin:-4px 0 -2px;fill:var(--rc)}
+.altx{font:700 28px/1.15 Adapter,Rubik,Heebo,sans-serif;color:var(--tc);text-shadow:2px 2px 0 #5a5a5a}
 </style>
 </head>
 <body>
@@ -443,7 +451,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -845,6 +853,39 @@ nav .acts{margin-inline-start:auto}
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד, והטבלה מתמלאת כשצופים שולחים לייקים.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="alerts">
+  <div class="wrap">
+    <h2>התראות</h2>
+    <p class="lead">כשמישהו עושה לכם עוקב בלייב, מופיעה על המסך התראה עם תמונת הפרופיל והשם שלו, ומתחת הטקסט שתבחרו. כמה עוקבים ביחד מופיעים אחד אחרי השני.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגדרות</h3>
+        <label for="alMsg">הטקסט מתחת לשם<input id="alMsg" type="text" maxlength="40"></label>
+        <label for="alDur">כמה זמן ההתראה על המסך: <span id="alDurV"></span> שניות<input id="alDur" type="range" min="3" max="12" step="1"></label>
+        <h3>צבעים</h3>
+        <div class="fxtwo">
+          <label for="alNc">השם<input id="alNc" type="color"></label>
+          <label for="alTc">הטקסט<input id="alTc" type="color"></label>
+          <label for="alRc">הניצוצות והכוכב<input id="alRc" type="color"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="alGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="alOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="alstage"><div class="alx" id="alBox"><span class="alav" id="alAv"></span><div class="alnm" id="alNm" dir="auto"></div><svg class="alstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><div class="altx" id="alTx"></div></div></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="alLink" readonly aria-label="קישור להתראות"><button class="btn dark" type="button" id="alCopy">העתקה</button></div>
+        <p class="hint" id="alMsgOut" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>הקישור מתחבר ללייב לבד. כשאין עוקב חדש, לא רואים כלום על המסך.</li>
         </ol>
       </div>
     </div>
@@ -1666,7 +1707,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1678,7 +1719,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -1997,6 +2038,33 @@ $('tlCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#toplikes') tlDraw(); });
 tlDraw();
+}
+// ---------- Follower alerts (for TikTok LIVE Studio) ----------
+{
+const ALBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const al = st.al = Object.assign({ msg:'תודה על העוקב!', dur:5, nc:'#3ccfb0', tc:'#eeeeee', rc:'#ffc61a', green:false, topic:'' }, st.al || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(al.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); al.topic = 'glowupal' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const ALC = { alNc:'nc', alTc:'tc', alRc:'rc' };
+const alUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:al.topic, msg:al.msg, dur:String(al.dur) }); for(const k of Object.values(ALC)) p.set(k, al[k]); if(al.green) p.set('green', '1'); return ALBASE + '/alerts?' + p; };
+function alDraw(){
+  $('alMsg').value = al.msg; $('alDur').value = al.dur; $('alDurV').textContent = al.dur; $('alGreen').checked = !!al.green;
+  const box = $('alBox').style; for(const id in ALC){ const k = ALC[id]; $(id).value = al[k]; if(/^#[0-9a-f]{6}$/i.test(al[k])) box.setProperty('--' + k, al[k]); }
+  $('alNm').textContent = 'Zerody'; $('alAv').textContent = 'Z'; $('alTx').textContent = al.msg;
+  const u = alUrl(), o = $('alOpen'); $('alLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('alMsgOut').textContent = st.user ? 'בתצוגה המקדימה יש שם לדוגמה. בלייב יופיעו השם והתמונה של מי שעשה עוקב.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+}
+$('alMsg').addEventListener('input', () => { al.msg = $('alMsg').value.trim() || 'תודה על העוקב!'; persist(); alDraw(); });
+$('alDur').addEventListener('input', () => { al.dur = +$('alDur').value; persist(); alDraw(); });
+$('alGreen').addEventListener('change', () => { al.green = $('alGreen').checked; persist(); alDraw(); });
+for(const id in ALC) $(id).addEventListener('input', () => { al[ALC[id]] = $(id).value; persist(); alDraw(); });
+$('alCopy').addEventListener('click', async () => {
+  const u = alUrl(); if(!u){ alDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('alMsgOut').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('alLink').select(); $('alMsgOut').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+addEventListener('hashchange', () => { if(location.hash === '#alerts') alDraw(); });
+alDraw();
 }
 drawAll(); drawRules(); routeLive();
 }

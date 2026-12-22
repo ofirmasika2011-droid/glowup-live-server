@@ -13,6 +13,7 @@ const SITE = page(['./index.html', './public/index.html']);
 const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
+const ALERTS = page(['./alerts.html']); // "התראות": new-follower alert for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
 
@@ -123,9 +124,11 @@ async function start(user, topic) {
   conn.on(WebcastEvent.FOLLOW, d => {
     room.follows = (room.follows || 0) + 1; room.last = Date.now();
     const now = +d.followCount || 0; if (now) room.followersNow = now;
-    const who = d.user?.nickname || d.user?.uniqueId || '';
+    const fu = d.user || {}; const who = fu.nickname || fu.uniqueId || '';
+    const pl = [].concat(fu.profilePictureMedium?.url || [], fu.profilePicture?.url || [], fu.profilePictureMedium?.urls || [], fu.profilePicture?.urls || []);
+    const avatar = pl.find(x => typeof x === 'string' && x.startsWith('http') && !/\.heic/i.test(x)) || pl.find(x => typeof x === 'string' && x.startsWith('http')) || '';
     console.log(`[${user}] follow from ${who} (followers now ${now || '?'})`);
-    const msg = { kind: 'follow', who, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
+    const msg = { kind: 'follow', who, avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
@@ -187,6 +190,10 @@ http.createServer(async (req, res) => {
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if ((url.pathname === '/alerts' || url.pathname === '/alerts.html') && ALERTS && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(ALERTS);
+  }
   if ((url.pathname === '/toplikes' || url.pathname === '/toplikes.html') && TOPLIKES && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(TOPLIKES);
