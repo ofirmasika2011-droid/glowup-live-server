@@ -12,6 +12,7 @@ const page = files => { for (const f of files) { try { return readFileSync(new U
 const SITE = page(['./index.html', './public/index.html']);
 const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
+const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
 
@@ -83,6 +84,8 @@ function ownerOf(info, user) {
   return out;
 }
 
+const topLikers = room => [...(room.likers || new Map()).values()].sort((a, b) => b.likes - a.likes).slice(0, 10);
+
 async function start(user, topic) {
   const old = rooms.get(user);
   if (old) {
@@ -103,6 +106,19 @@ async function start(user, topic) {
     const msg = { ...g, t: Date.now() };
     for (const t of room.topics) publish(t, msg); // the game and the effects page each have their own topic
   });
+  // Likes: keep a table of who sent the most, and send the top 10 out at most once a second.
+  room.likers = new Map();
+  conn.on(WebcastEvent.LIKE, d => {
+    const u = d.user || {}; const id = String(u.userId || u.uniqueId || u.nickname || ''); if (!id) return;
+    const n = Math.max(1, +d.likeCount || 1);
+    const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
+    e.likes += n; e.name = u.nickname || u.uniqueId || e.name;
+    if (!e.avatar) { const l = [].concat(u.profilePictureMedium?.url || [], u.profilePicture?.url || [], u.profilePictureMedium?.urls || [], u.profilePicture?.urls || []); e.avatar = l.find(x => typeof x === 'string' && x.startsWith('http') && !/\.heic/i.test(x)) || l.find(x => typeof x === 'string' && x.startsWith('http')) || ''; }
+    room.likers.set(id, e); room.last = Date.now();
+    if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
+    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1000);
+  });
+
   // New followers in the live. TikTok also sends the creator's follower count with each one.
   conn.on(WebcastEvent.FOLLOW, d => {
     room.follows = (room.follows || 0) + 1; room.last = Date.now();
@@ -171,6 +187,10 @@ http.createServer(async (req, res) => {
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if ((url.pathname === '/toplikes' || url.pathname === '/toplikes.html') && TOPLIKES && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(TOPLIKES);
+  }
   if ((url.pathname === '/followers' || url.pathname === '/followers.html') && FOLLOWERS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(FOLLOWERS);
@@ -196,7 +216,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0 });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);

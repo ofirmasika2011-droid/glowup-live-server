@@ -414,6 +414,16 @@ nav .acts{margin-inline-start:auto}
 .fwnums{display:grid;justify-items:center;gap:4px}
 .fwbig{font:900 clamp(52px,7vw,92px)/1 Adapter,Heebo,Rubik,sans-serif;letter-spacing:-1px;direction:ltr}
 .fwpm{display:flex;gap:22px;direction:ltr;font:900 24px/1 Adapter,Heebo,Rubik,sans-serif}.fwminus{color:var(--mc)}.fwplus{color:var(--pc)}.fwminus,.fwplus,.fwbig{direction:ltr;unicode-bidi:isolate}
+
+/* ---- top likes page ---- */
+.tlstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px}
+.tlx{--bg:#1b1b1d;--n1:#a12bff;--n2:#ff9a1f;--ht:#ff2e4d;display:grid;gap:3px;width:min(290px,100%);padding:3px;border-radius:6px;background:#0d0d0f;direction:ltr}
+.tlr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);align-items:center;gap:8px;min-height:58px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:3px}
+.tlrk{font:900 italic 21px/1 Adapter,Heebo,Rubik,sans-serif;color:#fff;text-shadow:0 2px 0 #000;align-self:start;padding-top:8px}
+.tlav{width:46px;height:46px;border-radius:50%;background:#e9ecf2;color:#9aa3b5;display:grid;place-items:center;font:900 18px Rubik,sans-serif;box-shadow:0 0 0 2px #2a2a2e}
+.tlr:nth-child(1) .tlav{box-shadow:0 0 0 3px #f5b400}.tlr:nth-child(2) .tlav{box-shadow:0 0 0 3px #e6e9ef}.tlr:nth-child(3) .tlav{box-shadow:0 0 0 3px #e0802b}
+.tlnm{font:900 16px/1.15 Adapter,Heebo,Rubik,sans-serif;color:var(--n1);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.tlnm b{font-weight:inherit;color:var(--n2)}
+.tllk{display:flex;align-items:center;gap:6px;font:900 15px/1 Adapter,Heebo,Rubik,sans-serif;color:#fff;margin-top:4px}.tllk svg{width:14px;height:14px;fill:var(--ht)}
 </style>
 </head>
 <body>
@@ -433,7 +443,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -797,6 +807,43 @@ nav .acts{margin-inline-start:auto}
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד, ומביא את התמונה והשם מטיקטוק.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="toplikes">
+  <div class="wrap">
+    <h2>טופלייקים</h2>
+    <p class="lead">טבלה בלייב של הצופים ששולחים הכי הרבה לייקים. מי ששם לייקים עולה בטבלה, עם השם ותמונת הפרופיל שלו מטיקטוק, והכול מתעדכן לבד.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגדרות</h3>
+        <fieldset class="fxseg"><legend>כמה צופים בטבלה</legend>
+          <label><input type="radio" name="tlN" value="3"><span>3</span></label>
+          <label><input type="radio" name="tlN" value="5"><span>5</span></label>
+          <label><input type="radio" name="tlN" value="10"><span>10</span></label>
+        </fieldset>
+        <h3>צבעים</h3>
+        <div class="fxtwo">
+          <label for="tlBg">רקע השורות<input id="tlBg" type="color"></label>
+          <label for="tlN1">שם, מילה ראשונה<input id="tlN1" type="color"></label>
+          <label for="tlN2">שם, שאר המילים<input id="tlN2" type="color"></label>
+          <label for="tlHt">הלב<input id="tlHt" type="color"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="tlGreen">רקע ירוק מסביב (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="tlOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="tlstage"><div class="tlx" id="tlBox"></div></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="tlLink" readonly aria-label="קישור לטופלייקים"><button class="btn dark" type="button" id="tlCopy">העתקה</button></div>
+        <p class="hint" id="tlMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>הקישור מתחבר ללייב לבד, והטבלה מתמלאת כשצופים שולחים לייקים.</li>
         </ol>
       </div>
     </div>
@@ -1618,7 +1665,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1630,7 +1677,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (v === 'nametag' || v === 'effects' || v === 'followers' ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -1911,6 +1958,43 @@ $('fwCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#followers') fwDraw(); });
 fwDraw();
+}
+// ---------- Top likes table (for TikTok LIVE Studio) ----------
+{
+const TLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const tl = st.tl = Object.assign({ n:10, bg:'#1b1b1d', n1:'#a12bff', n2:'#ff9a1f', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(tl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); tl.topic = 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const TLC = { tlBg:'bg', tlN1:'n1', tlN2:'n2', tlHt:'ht' };
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
+const SAMPLE = [['מסיקה כהן',15005],['Snoke Gamer',10536],['דנה לוי',7056],['אבי',1533],['יוסי מזרחי',830],['נועה',125],['Tal Ben',90],['רון',85],['שירה גולן',7],['Max',3]];
+const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); for(const k of Object.values(TLC)) p.set(k, tl[k]); if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
+function tlDraw(){
+  const box = $('tlBox'); box.textContent = '';
+  for(const id in TLC){ const k = TLC[id]; $(id).value = tl[k]; if(/^#[0-9a-f]{6}$/i.test(tl[k])) box.style.setProperty('--' + k, tl[k]); }
+  document.querySelectorAll('[name=tlN]').forEach(r => r.checked = +r.value === +tl.n); $('tlGreen').checked = !!tl.green;
+  SAMPLE.slice(0, tl.n).forEach(([name, likes], i) => {
+    const r = document.createElement('div'); r.className = 'tlr';
+    const mk = (c, t) => { const e = document.createElement('span'); e.className = c; if(t != null) e.textContent = t; return e; };
+    r.append(mk('tlrk', (i + 1) + '.'), mk('tlav', name.slice(0, 1).toUpperCase()));
+    const t = document.createElement('div'), nm = mk('tlnm'); nm.dir = 'auto'; const ps = name.split(' ');
+    nm.append(ps[0] + (ps.length > 1 ? ' ' : '')); if(ps.length > 1){ const b = document.createElement('b'); b.textContent = ps.slice(1).join(' '); nm.append(b); }
+    const lk = mk('tllk'); lk.innerHTML = HEART; lk.append(likes.toLocaleString('en-US'));
+    t.append(nm, lk); r.append(t); box.append(r);
+  });
+  const u = tlUrl(), o = $('tlOpen'); $('tlLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('tlMsg').textContent = st.user ? 'בתצוגה המקדימה יש שמות לדוגמה. בלייב יופיעו הצופים האמיתיים, עם התמונות שלהם.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+}
+for(const id in TLC) $(id).addEventListener('input', () => { tl[TLC[id]] = $(id).value; persist(); tlDraw(); });
+document.querySelectorAll('[name=tlN]').forEach(r => r.addEventListener('change', () => { tl.n = +r.value; persist(); tlDraw(); }));
+$('tlGreen').addEventListener('change', () => { tl.green = $('tlGreen').checked; persist(); tlDraw(); });
+$('tlCopy').addEventListener('click', async () => {
+  const u = tlUrl(); if(!u){ tlDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('tlMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('tlLink').select(); $('tlMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+addEventListener('hashchange', () => { if(location.hash === '#toplikes') tlDraw(); });
+tlDraw();
 }
 drawAll(); drawRules(); routeLive();
 }
