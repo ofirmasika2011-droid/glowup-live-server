@@ -1134,6 +1134,8 @@ if(st.cur && !C[st.cur]) { st.cur = null; st.removed = {}; st.hist = []; st.musc
 // Pro only with the personal activation code (or for the page owner).
 if(st.user && st.user.plan !== 'free' && !codeOk(st.user.handle, st.user.code)){ st.user.plan = 'free'; if(st.cur && !C[st.cur].free){ st.cur = null; st.removed = {}; st.hist = []; } st.muscle = 0; st.muscleMode = false; }
 if(!st.giftImgs) st.giftImgs = {};
+// A link ending in ?logout opens the site with no one logged in (e.g. to see it as a new visitor).
+if(/[?&]logout\b/.test(location.search)){ st.user = null; st.cur = null; st.removed = {}; st.hist = []; st.muscle = 0; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {} }
 for(const r of st.rules){ const c = catBy(first(r.g)); if(c && first(r.g) !== c[0]){ const old = first(r.g).toLowerCase(); r.g = c[0]===c[1] ? c[0] : `${c[0]}, ${c[1]}`; const nk = c[0].toLowerCase(); if(st.giftImgs[old] && !st.giftImgs[nk]) st.giftImgs[nk] = st.giftImgs[old]; } }
 for(const r of DEF_RULES) if(!st.rules.some(x=>x.f===r.f)) st.rules.push({...r});
 let REMOTE = false;
