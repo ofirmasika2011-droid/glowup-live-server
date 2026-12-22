@@ -95,8 +95,7 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
     <div class="box">
       <h3>הגדרות</h3>
       <label for="user">שם המשתמש שלך בטיקטוק<div class="handle"><span>@</span><input id="user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
-      <label for="min">להציג מתנות מ־(מטבעות)<input id="min" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
-      <p class="hint">הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר. נמדד לפי סך המטבעות בשליחה: ורד = 1, דונאט = 30, קורגי = 299, אריה = 29,999.</p>
+      <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
       <label for="title">כותרת הכרטיס<input id="title" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
       <h3>עיצוב הכתב</h3>
       <div class="two">
@@ -203,7 +202,7 @@ function addBig(g){
 }
 function isBig(g){
   const coins = +g.coins || 0;
-  return coins ? coins * (+g.count || 1) >= cfg.min : BIG.includes(String(g.gift).toLowerCase());
+  return true; // every gift counts; addBig keeps only the biggest
 }
 
 // ---- fireworks around the card ----
@@ -257,7 +256,7 @@ async function start(){
 
 // ---- setup page ----
 function linkUrl(){
-  const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, min:String(cfg.min), title:cfg.title });
+  const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, title:cfg.title });
   if(cfg.green) p.set('green', '1');
   for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(cfg[k]));
   return location.origin + '/effects?' + p;
@@ -268,9 +267,8 @@ if(OVERLAY){
   draw(false); start();
 } else {
   $('stage').append($('card'));
-  $('user').value = cfg.user; $('min').value = cfg.min; $('title').value = cfg.title; $('green').checked = cfg.green;
+  $('user').value = cfg.user; $('title').value = cfg.title; $('green').checked = cfg.green;
   $('user').addEventListener('input', () => { cfg.user = $('user').value.trim().replace(/^@+/, '').toLowerCase(); save(); });
-  $('min').addEventListener('input', () => { cfg.min = Math.max(1, Math.round(+$('min').value || 1)); save(); });
   $('title').addEventListener('input', () => { cfg.title = $('title').value.trim() || 'המתנה הכי גדולה'; save(); });
   $('green').addEventListener('change', () => { cfg.green = $('green').checked; save(); });
   for(const k of ['ts','gs']){ $(k).value = cfg[k]; $(k).addEventListener('input', () => { cfg[k] = +$(k).value; save(); }); }

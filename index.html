@@ -723,8 +723,7 @@ nav .acts{margin-inline-start:auto}
     <div class="fxgrid">
       <div class="fxbox">
         <h3>הגדרות</h3>
-        <label for="fxMin">להציג מתנות מ־(מטבעות)<input id="fxMin" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
-        <p class="hint">הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר. נמדד לפי סך המטבעות בשליחה: ורד = 1, דונאט = 30, קורגי = 299, אריה = 29,999.</p>
+        <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
         <label for="fxTitle">כותרת הכרטיס<input id="fxTitle" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
         <h3>עיצוב הכתב</h3>
         <div class="fxtwo">
@@ -1735,7 +1734,7 @@ const FXBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com
 const fx = st.fx = Object.assign({ min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, st.fx || {});
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fxUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, min:String(fx.min), title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); return FXBASE + '/effects?' + p; };
+const fxUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -1743,7 +1742,7 @@ function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.tes
   c.setProperty('--tc', col(fx.tc) || '#fff'); c.setProperty('--nc', col(fx.nc) || '#fff'); c.setProperty('--gc', col(fx.gc) || '#ffd76b');
   c.setProperty('--ta', {right:'start', left:'end'}[fx.ta] || 'center'); }
 function fxDraw(){
-  $('fxMin').value = fx.min; $('fxTitle').value = fx.title; $('fxGreen').checked = !!fx.green;
+  $('fxTitle').value = fx.title; $('fxGreen').checked = !!fx.green;
   $('fxTs').value = fx.ts; $('fxGs').value = fx.gs; $('fxTc').value = fx.tc; $('fxNc').value = fx.nc; $('fxGc').value = fx.gc;
   document.querySelectorAll('[name=fxTa]').forEach(r => r.checked = r.value === fx.ta); fxLook();
   $('fxCTitle').textContent = fx.title; $('fxOpen').href = FXBASE + '/effects';
@@ -1753,7 +1752,6 @@ function fxDraw(){
   if(!st.user) $('fxMsg').textContent = 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
 }
 const fxSave = () => { persist(); fxDraw(); };
-$('fxMin').addEventListener('change', () => { fx.min = Math.max(1, Math.round(+$('fxMin').value || 1)); fxSave(); });
 $('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); if(fxUrl()) $('fxLiveBtn').href = fxUrl(); });
 $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked; fxSave(); });
 const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc'};
