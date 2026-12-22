@@ -404,6 +404,16 @@ nav .acts{margin-inline-start:auto}
 @keyframes gest{0%{transform:rotate(-18deg)}50%{transform:rotate(14deg)}100%{transform:rotate(-30deg)}}
 .talking .bob{animation:bob .9s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-6px) rotate(1.5deg)}}
+
+/* ---- followers page ---- */
+.fwstage{border-radius:22px;min-height:220px;display:grid;place-items:center;padding:22px 12px;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px;overflow:hidden}
+.fwcard{display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;max-width:100%;padding:22px 30px 18px 34px;border-radius:28px;background:#000;color:#fff}
+.fwwho{display:grid;justify-items:start;gap:8px;max-width:140px}
+.fwav{width:70px;height:70px;border-radius:30%;background:#fff;display:grid;place-items:center;font:900 28px Rubik,sans-serif;color:#000}
+.fwnm{font:700 19px/1.2 Adapter,Rubik,sans-serif;overflow-wrap:anywhere}
+.fwnums{display:grid;justify-items:center;gap:4px}
+.fwbig{font:900 clamp(52px,7vw,92px)/1 Rubik,sans-serif;letter-spacing:-1px;direction:ltr}
+.fwpm{display:flex;gap:22px;direction:ltr;font:800 24px/1 Rubik,sans-serif}.fwminus{color:#ff5a6e}.fwplus{color:#3ddc84}.fwminus,.fwplus,.fwbig{direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body>
@@ -423,7 +433,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -753,6 +763,33 @@ nav .acts{margin-inline-start:auto}
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>מזיזים את הכרטיס למקום שרוצים על המסך.</li>
           <li>הקישור מתחבר ללייב לבד. מתנה גדולה יותר מחליפה את השיא, עם התמונה של המתנה ושל השולח מטיקטוק.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="followers">
+  <div class="wrap">
+    <h2>עוקבים</h2>
+    <p class="lead">מונה עוקבים לייב ל־TikTok LIVE Studio: תמונת הפרופיל, השם בטיקטוק ומספר העוקבים, עם כמה עוקבים עלו (+) וכמה ירדו (−) בלייב. התמונה והשם מגיעים מטיקטוק לבד, צריך רק לכתוב כמה עוקבים יש לכם בהתחלה.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגדרות</h3>
+        <label for="fwStart">כמה עוקבים יש לך עכשיו<input id="fwStart" type="number" min="0" step="1" inputmode="numeric" placeholder="למשל 4000"></label>
+        <p class="hint">כל עוקב חדש בלייב מוסיף +1. טיקטוק לא מודיעה ישירות כשמישהו מפסיק לעקוב, אז את המינוס מחשבים משינוי מספר העוקבים שטיקטוק מדווחת, והוא מתעדכן כל כמה דקות.</p>
+        <label class="chk"><input type="checkbox" id="fwGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="fwOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="fwstage"><div class="fwcard"><div class="fwwho"><span class="fwav" id="fwAv"></span><div class="fwnm" id="fwNm"></div></div><div class="fwnums"><div class="fwbig" id="fwBig">0</div><div class="fwpm"><span class="fwminus">-0</span><span class="fwplus">+0</span></div></div></div></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="fwLink" readonly aria-label="קישור למונה העוקבים"><button class="btn dark" type="button" id="fwCopy">העתקה</button></div>
+        <p class="hint" id="fwMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>הקישור מתחבר ללייב לבד, ומביא את התמונה והשם מטיקטוק.</li>
         </ol>
       </div>
     </div>
@@ -1572,7 +1609,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1584,7 +1621,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (v === 'nametag' || v === 'effects' ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (v === 'nametag' || v === 'effects' || v === 'followers' ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -1831,6 +1868,31 @@ popGift = function(gname){ pop0(gname); if(gname) say(THANKS[Math.floor(Math.ran
 $('talkOn').checked = talkOn(); $('voiceOn').checked = !!st.voice;
 $('talkOn').addEventListener('change', e => { st.talk = e.target.checked; if(!st.talk){ bubble.classList.remove('on'); svgEl()?.classList.remove('talking'); } persist(); });
 $('voiceOn').addEventListener('change', e => { st.voice = e.target.checked; persist(); if(st.voice && !heVoice) res.textContent = 'במחשב הזה לא נמצא קול בעברית. הבועות והתנועות יעבדו, בלי קול.'; });
+}
+// ---------- Followers counter (for TikTok LIVE Studio) ----------
+{
+const FWBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const fw = st.fw = Object.assign({ start:0, green:false, topic:'' }, st.fw || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(fw.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fw.topic = 'glowupfw' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const fwUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fw.topic, start:String(fw.start || 0) }); if(fw.green) p.set('green', '1'); return FWBASE + '/followers?' + p; };
+function fwDraw(){
+  $('fwStart').value = fw.start || ''; $('fwGreen').checked = !!fw.green;
+  $('fwBig').textContent = (+fw.start || 0).toLocaleString('de-DE');
+  const name = st.user ? (st.user.name || '@' + st.user.handle) : 'השם בטיקטוק';
+  $('fwNm').textContent = name; $('fwAv').textContent = st.user ? name.replace('@', '').slice(0, 1).toUpperCase() : '';
+  const u = fwUrl(), o = $('fwOpen'); $('fwLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('fwMsg').textContent = st.user ? 'בלייב התמונה והשם יגיעו מטיקטוק.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+}
+$('fwStart').addEventListener('input', () => { fw.start = Math.max(0, Math.round(+$('fwStart').value || 0)); persist(); fwDraw(); });
+$('fwGreen').addEventListener('change', () => { fw.green = $('fwGreen').checked; persist(); fwDraw(); });
+$('fwCopy').addEventListener('click', async () => {
+  const u = fwUrl(); if(!u){ fwDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('fwMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('fwLink').select(); $('fwMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+addEventListener('hashchange', () => { if(location.hash === '#followers') fwDraw(); });
+fwDraw();
 }
 drawAll(); drawRules(); routeLive();
 }
