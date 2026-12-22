@@ -193,11 +193,20 @@ function hit(){
   const c = $('card'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
   burst($('pill').getBoundingClientRect());
 }
-const worth = e => (+e.coins || 0) * (+e.count || 1);
+// value of a gift: coins x count (a gift with no price counts as 1 coin each)
+const worth = e => Math.max(1, +e.coins || 0) * (+e.count || 1);
+// Clicks in a row from the same viewer on the same gift add up: rose, then 2 more roses = 3 roses.
+const STREAK_MS = 5000; let streak = null;
 function addBig(g){
-  const e = { donor:g.donor, gift:g.gift, count:+g.count || 1, coins:+g.coins || 0, img:g.img, avatar:g.avatar, t:Date.now() };
-  if(list[0] && worth(e) <= worth(list[0])) return; // only a bigger gift takes the place
-  list = [e]; store.set('fx-list-' + cfg.topic, list);
+  const now = Date.now(), key = (g.donor || '') + '|' + g.gift;
+  const n = +g.count || 1;
+  streak = streak && streak.key === key && now - streak.t < STREAK_MS ? { key, count: streak.count + n, t: now } : { key, count: n, t: now };
+  const e = { donor:g.donor, gift:g.gift, count:streak.count, coins:+g.coins || 0, img:g.img, avatar:g.avatar, t:now };
+  const cur = list[0], same = cur && (cur.donor || '') + '|' + cur.gift === key && now - cur.t < STREAK_MS;
+  if(same && e.count > cur.count){ list = [{ ...cur, ...e, img: e.img || cur.img, avatar: e.avatar || cur.avatar }]; } // the shown streak grows: x1 -> x2 -> x3
+  else if(cur && worth(e) <= worth(cur)) return; // only a bigger gift takes the place
+  else list = [e];
+  store.set('fx-list-' + cfg.topic, list);
   draw(true); hit();
 }
 function isBig(g){
