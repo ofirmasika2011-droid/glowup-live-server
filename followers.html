@@ -18,18 +18,19 @@ button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---- the followers card (same in the preview and in TikTok LIVE Studio) ---- */
-.fcard{position:relative;display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:22px;min-width:420px;max-width:min(680px,96vw);padding:26px 34px 22px 40px;border-radius:30px;background:#000;color:#fff;direction:rtl}
+.fcard{--bg:#1d4aab;--fg:#ffffff;--mc:#ff5a6e;--pc:#3ddc84;position:relative;display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:22px;min-width:420px;max-width:min(680px,96vw);padding:26px 34px 22px 40px;border-radius:30px;background:var(--bg);color:var(--fg);direction:rtl}
 .who{display:grid;justify-items:start;gap:8px;max-width:150px}
-.av{width:78px;height:78px;border-radius:30%;object-fit:cover;background:#fff;display:grid;place-items:center;font:900 32px Rubik,sans-serif;color:#000}
+.av{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 3px var(--fg);display:grid;place-items:center;font:900 32px Rubik,sans-serif;color:#000}
 .nm{font:700 21px/1.2 Adapter,Rubik,sans-serif;overflow-wrap:anywhere}
 .nums{display:grid;justify-items:center;gap:4px}
 .big{font:900 clamp(64px,10vw,112px)/1 Adapter,Heebo,Rubik,sans-serif;letter-spacing:-1px;direction:ltr;transition:transform .3s}
 .big.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
 .pm{display:flex;gap:26px;direction:ltr;font:900 28px/1 Adapter,Heebo,Rubik,sans-serif}
-.minus{color:#ff5a6e}.plus{color:#3ddc84}
+.minus{color:var(--mc)}.plus{color:var(--pc)}
+.minus,.plus,.big{direction:ltr;unicode-bidi:isolate}
 .plus.flash{animation:flash .9s ease-out}
-@keyframes flash{30%{transform:scale(1.35);text-shadow:0 0 18px #3ddc84}}
+@keyframes flash{30%{transform:scale(1.35);text-shadow:0 0 18px var(--pc)}}
 
 /* ---- overlay mode: only the card, transparent page ---- */
 body.ov{background:transparent;padding:12px;overflow:hidden}
@@ -63,6 +64,8 @@ input[type=text],input[type=number]{min-height:46px;border-radius:12px;border:2p
 ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--dim)}ol b{color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--pink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--field);padding:4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -75,7 +78,14 @@ ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--dim)}ol b
       <label for="user">שם המשתמש שלך בטיקטוק<div class="handle"><span>@</span><input id="user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
       <label for="start">כמה עוקבים יש לך עכשיו<input id="start" type="number" min="0" step="1" inputmode="numeric" placeholder="למשל 4000"></label>
       <p class="hint">כל עוקב חדש בלייב מוסיף +1. טיקטוק לא מודיעה ישירות כשמישהו מפסיק לעקוב, אז את המינוס מחשבים משינוי מספר העוקבים שטיקטוק מדווחת, והוא מתעדכן כל כמה דקות.</p>
-      <label class="chk"><input type="checkbox" id="green">רקע ירוק (לחיתוך ב־OBS)</label>
+      <h3>צבעים</h3>
+      <div class="two">
+        <label for="bg">רקע הכרטיס<input id="bg" type="color"></label>
+        <label for="fg">מספר ושם<input id="fg" type="color"></label>
+        <label for="mc">מינוס<input id="mc" type="color"></label>
+        <label for="pc">פלוס<input id="pc" type="color"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="green">רקע ירוק מסביב לכרטיס (לחיתוך ב־OBS)</label>
       <div class="row"><button class="btn" type="button" id="connect">חיבור ללייב</button></div>
       <p id="status" role="status"></p>
     </div>
@@ -106,8 +116,8 @@ const OVERLAY = Q.get('show') === '1';
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return 'glowupfw' + Array.from(a, b => (b % 36).toString(36)).join(''); };
 const cfg = OVERLAY
-  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', start:+Q.get('start') || 0, green:Q.get('green') === '1' }
-  : Object.assign({ user:'', topic:newTopic(), start:0, green:false }, store.get('fw-cfg', {}));
+  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', start:+Q.get('start') || 0, green:Q.get('green') === '1', bg:Q.get('bg') || '#1d4aab', fg:Q.get('fg') || '#ffffff', mc:Q.get('mc') || '#ff5a6e', pc:Q.get('pc') || '#3ddc84' }
+  : Object.assign({ user:'', topic:newTopic(), start:0, green:false, bg:'#1d4aab', fg:'#ffffff', mc:'#ff5a6e', pc:'#3ddc84' }, store.get('fw-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 
 // live numbers from the server
@@ -120,7 +130,10 @@ function calc(){
   return { plus, minus, total: (+cfg.start || 0) + plus - minus };
 }
 let shown = null;
+const COLORS = ['bg','fg','mc','pc'];
+function paint(){ const c = $('card').style; for(const k of COLORS) if(/^#[0-9a-f]{6}$/i.test(cfg[k] || '')) c.setProperty('--' + k, cfg[k]); }
 function draw(){
+  paint();
   const { plus, minus, total } = calc();
   const big = $('big'), txt = fmt(total);
   if(shown !== null && txt !== shown){ big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }
@@ -174,6 +187,7 @@ async function start(){
 function linkUrl(){
   const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, start:String(cfg.start || 0) });
   if(cfg.green) p.set('green', '1');
+  for(const k of COLORS) p.set(k, cfg[k]);
   return location.origin + '/followers?' + p;
 }
 function save(){ store.set('fw-cfg', cfg); $('link').value = cfg.user ? linkUrl() : ''; $('copyMsg').textContent = cfg.user ? '' : 'כתבו קודם את שם המשתמש, והקישור יופיע כאן.'; draw(); }
@@ -186,6 +200,7 @@ if(OVERLAY){
   $('user').addEventListener('input', () => { cfg.user = $('user').value.trim().replace(/^@+/, '').toLowerCase(); save(); });
   $('start').addEventListener('input', () => { cfg.start = Math.max(0, Math.round(+$('start').value || 0)); save(); });
   $('green').addEventListener('change', () => { cfg.green = $('green').checked; save(); });
+  for(const k of COLORS){ $(k).value = cfg[k]; $(k).addEventListener('input', () => { cfg[k] = $(k).value; save(); }); }
   $('connect').addEventListener('click', start);
   $('copy').addEventListener('click', async () => {
     if(!cfg.user){ $('copyMsg').textContent = 'כתבו קודם את שם המשתמש.'; return; }

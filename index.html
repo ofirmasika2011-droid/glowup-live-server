@@ -407,13 +407,13 @@ nav .acts{margin-inline-start:auto}
 
 /* ---- followers page ---- */
 .fwstage{border-radius:22px;min-height:220px;display:grid;place-items:center;padding:22px 12px;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px;overflow:hidden}
-.fwcard{display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;max-width:100%;padding:22px 30px 18px 34px;border-radius:28px;background:#000;color:#fff}
+.fwcard{--bg:#1d4aab;--fg:#fff;--mc:#ff5a6e;--pc:#3ddc84;display:inline-grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;max-width:100%;padding:22px 30px 18px 34px;border-radius:28px;background:var(--bg);color:var(--fg)}
 .fwwho{display:grid;justify-items:start;gap:8px;max-width:140px}
-.fwav{width:70px;height:70px;border-radius:30%;background:#fff;display:grid;place-items:center;font:900 28px Rubik,sans-serif;color:#000}
+.fwav{width:74px;height:74px;border-radius:50%;box-shadow:0 0 0 3px var(--fg);background:#fff;display:grid;place-items:center;font:900 28px Rubik,sans-serif;color:#000}
 .fwnm{font:700 19px/1.2 Adapter,Rubik,sans-serif;overflow-wrap:anywhere}
 .fwnums{display:grid;justify-items:center;gap:4px}
 .fwbig{font:900 clamp(52px,7vw,92px)/1 Adapter,Heebo,Rubik,sans-serif;letter-spacing:-1px;direction:ltr}
-.fwpm{display:flex;gap:22px;direction:ltr;font:900 24px/1 Adapter,Heebo,Rubik,sans-serif}.fwminus{color:#ff5a6e}.fwplus{color:#3ddc84}.fwminus,.fwplus,.fwbig{direction:ltr;unicode-bidi:isolate}
+.fwpm{display:flex;gap:22px;direction:ltr;font:900 24px/1 Adapter,Heebo,Rubik,sans-serif}.fwminus{color:var(--mc)}.fwplus{color:var(--pc)}.fwminus,.fwplus,.fwbig{direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body>
@@ -778,7 +778,14 @@ nav .acts{margin-inline-start:auto}
         <h3>הגדרות</h3>
         <label for="fwStart">כמה עוקבים יש לך עכשיו<input id="fwStart" type="number" min="0" step="1" inputmode="numeric" placeholder="למשל 4000"></label>
         <p class="hint">כל עוקב חדש בלייב מוסיף +1. טיקטוק לא מודיעה ישירות כשמישהו מפסיק לעקוב, אז את המינוס מחשבים משינוי מספר העוקבים שטיקטוק מדווחת, והוא מתעדכן כל כמה דקות.</p>
-        <label class="chk"><input type="checkbox" id="fwGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <h3>צבעים</h3>
+        <div class="fxtwo">
+          <label for="fwBg">רקע הכרטיס<input id="fwBg" type="color"></label>
+          <label for="fwFg">מספר ושם<input id="fwFg" type="color"></label>
+          <label for="fwMc">מינוס<input id="fwMc" type="color"></label>
+          <label for="fwPc">פלוס<input id="fwPc" type="color"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="fwGreen">רקע ירוק מסביב לכרטיס (לחיתוך ב־OBS)</label>
         <div class="row"><a class="fxlivebtn" id="fwOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
       </div>
       <div class="fxbox">
@@ -1872,11 +1879,14 @@ $('voiceOn').addEventListener('change', e => { st.voice = e.target.checked; pers
 // ---------- Followers counter (for TikTok LIVE Studio) ----------
 {
 const FWBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const fw = st.fw = Object.assign({ start:0, green:false, topic:'' }, st.fw || {});
+const fw = st.fw = Object.assign({ start:0, green:false, topic:'', bg:'#1d4aab', fg:'#ffffff', mc:'#ff5a6e', pc:'#3ddc84' }, st.fw || {});
+const FWC = { fwBg:'bg', fwFg:'fg', fwMc:'mc', fwPc:'pc' };
 if(!/^glowup[a-z0-9]{6,40}$/.test(fw.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fw.topic = 'glowupfw' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fwUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fw.topic, start:String(fw.start || 0) }); if(fw.green) p.set('green', '1'); return FWBASE + '/followers?' + p; };
+const fwUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fw.topic, start:String(fw.start || 0) }); if(fw.green) p.set('green', '1'); for(const k of Object.values(FWC)) p.set(k, fw[k]); return FWBASE + '/followers?' + p; };
 function fwDraw(){
   $('fwStart').value = fw.start || ''; $('fwGreen').checked = !!fw.green;
+  const card = document.querySelector('.fwcard').style;
+  for(const id in FWC){ const k = FWC[id]; $(id).value = fw[k]; if(/^#[0-9a-f]{6}$/i.test(fw[k])) card.setProperty('--' + k, fw[k]); }
   $('fwBig').textContent = (+fw.start || 0).toLocaleString('en-US');
   const name = st.user ? (st.user.name || '@' + st.user.handle) : 'השם בטיקטוק';
   $('fwNm').textContent = name; $('fwAv').textContent = st.user ? name.replace('@', '').slice(0, 1).toUpperCase() : '';
@@ -1886,6 +1896,7 @@ function fwDraw(){
 }
 $('fwStart').addEventListener('input', () => { fw.start = Math.max(0, Math.round(+$('fwStart').value || 0)); persist(); fwDraw(); });
 $('fwGreen').addEventListener('change', () => { fw.green = $('fwGreen').checked; persist(); fwDraw(); });
+for(const id in FWC) $(id).addEventListener('input', () => { fw[FWC[id]] = $(id).value; persist(); fwDraw(); });
 $('fwCopy').addEventListener('click', async () => {
   const u = fwUrl(); if(!u){ fwDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('fwMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
