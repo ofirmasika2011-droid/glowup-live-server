@@ -1077,7 +1077,6 @@ function charSVG(c, full){
 
 // state
 const KEY = 'glowup-v2';
-const OWNER = '123orange18';
 const normH = h => String(h||'').trim().replace(/^@/,'').toLowerCase();
 function proCode(h){ let x = 2166136261 >>> 0, y = 5381; const t = 'glowup-live:' + normH(h) + ':pro5';
   for(const ch of t){ const c = ch.charCodeAt(0); x = Math.imul(x ^ c, 16777619) >>> 0; y = ((y * 33) ^ c) >>> 0; }
@@ -1089,7 +1088,7 @@ if(!st || !st.rules){ try { st = JSON.parse(localStorage.getItem(KEY)||'null'); 
 if(!st || !st.rules) st = {user:null, cur:null, removed:{}, hist:[], rules:DEF_RULES.map(r=>({...r})), fallback:true};
 if(st.cur && !C[st.cur]) { st.cur = null; st.removed = {}; st.hist = []; st.muscle = 0; }
 // Pro only with the personal activation code (or for the page owner).
-if(st.user && st.user.plan !== 'free' && !(codeOk(st.user.handle, st.user.code) || normH(st.user.handle) === OWNER)){ st.user.plan = 'free'; if(st.cur && !C[st.cur].free){ st.cur = null; st.removed = {}; st.hist = []; } st.muscle = 0; st.muscleMode = false; }
+if(st.user && st.user.plan !== 'free' && !codeOk(st.user.handle, st.user.code)){ st.user.plan = 'free'; if(st.cur && !C[st.cur].free){ st.cur = null; st.removed = {}; st.hist = []; } st.muscle = 0; st.muscleMode = false; }
 if(!st.giftImgs) st.giftImgs = {};
 for(const r of st.rules){ const c = catBy(first(r.g)); if(c && first(r.g) !== c[0]){ const old = first(r.g).toLowerCase(); r.g = c[0]===c[1] ? c[0] : `${c[0]}, ${c[1]}`; const nk = c[0].toLowerCase(); if(st.giftImgs[old] && !st.giftImgs[nk]) st.giftImgs[nk] = st.giftImgs[old]; } }
 for(const r of DEF_RULES) if(!st.rules.some(x=>x.f===r.f)) st.rules.push({...r});
