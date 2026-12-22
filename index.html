@@ -1597,7 +1597,7 @@ addEventListener('hashchange', showView); showView();
 const cv = $('tagCv'), cx = cv.getContext('2d'), W = cv.width, H = cv.height;
 cv.dir = 'ltr';
 const T = st.tag = Object.assign({ color:'#0092db', name:'', user:'', ava:'', side:'', sx:0, sy:0, sz:100 }, st.tag || {});
-if(!T.name) T.name = 'GlowUp'; if(!T.user) T.user = st.user?.handle || '123orange18';
+if(!T.name) T.name = 'GlowUp'; if(!T.user) T.user = st.user?.handle || 'username';
 const imgs = {};
 let moving = false;
 function loadImg(k){ if(!T[k]){ imgs[k] = null; return; } const im = new Image(); im.onload = () => imgs[k] = im; im.src = T[k]; }
