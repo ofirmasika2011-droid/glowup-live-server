@@ -112,7 +112,7 @@ if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 
 // live numbers from the server
 const live = { name:'', avatar:'', base:0, now:0, follows:0 };
-const fmt = n => Math.max(0, Math.round(n)).toLocaleString('de-DE'); // 4.000
+const fmt = n => Math.max(0, Math.round(n)).toLocaleString('en-US'); // 4,000
 function calc(){
   const plus = live.follows;
   const delta = live.base && live.now ? live.now - live.base : plus; // what TikTok's own count says changed
