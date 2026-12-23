@@ -39,6 +39,17 @@ button,input{font:inherit;color:inherit}
 .feed{--gs:20px;--nc:#fff;--gc:#fff;display:none;direction:rtl}
 .fbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:94vw;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;opacity:0;transform:translateY(16px) scale(.9)}
 .card .pill.fbar{opacity:1;transform:none;width:max-content;min-height:0;gap:calc(var(--gs) * .6);overflow:hidden;justify-self:center}
+/* style 2: big gift picture in the middle, name and coins below (no background) */
+.card .pill.gem{display:grid;justify-items:center;gap:calc(var(--gs) * .35);width:auto;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-self:center}
+.card .pill.gem .shine{display:none}
+.gem .ggem{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
+.gem .grow{display:flex;align-items:center;gap:calc(var(--gs) * .4);max-width:94vw}
+.gem .gav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;flex:none;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 2px #fff,0 3px 8px #0007;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Rubik,sans-serif;color:#fff}
+.gem .gwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .25) #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em;padding:2px 4px}
+.gem .gcoins{display:flex;align-items:center;gap:calc(var(--gs) * .35);padding:calc(var(--gs) * .2) calc(var(--gs) * .75);border-radius:999px;background:#170f33;box-shadow:0 0 0 2px #2c2160,0 4px 10px #0006;color:var(--gc);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;white-space:nowrap}
+.gem .gcoins .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
+.gem .gcoins .n{direction:ltr;unicode-bidi:isolate}
+.card .pill.gem.wait .gwho{-webkit-text-stroke:0;color:#c9d6ff;font-size:calc(var(--gs) * 1.05)}
 .card .pill.fbar.wait .ftx{font-size:calc(var(--gs) * 1.1);color:#c9d6ff;padding:calc(var(--gs) * .5) calc(var(--gs) * .3)}
 .fbar.on{animation:fin .45s cubic-bezier(.2,1.4,.4,1) forwards}
 .fbar.off{animation:fout .4s ease-in forwards}
@@ -113,6 +124,10 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
       <h3>הגדרות</h3>
       <label for="user">שם המשתמש שלך בטיקטוק<div class="handle"><span>@</span><input id="user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
       <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
+      <fieldset class="seg"><legend>עיצוב</legend>
+        <label><input type="radio" name="look" value="gem"><span>מתנה גדולה במרכז</span></label>
+        <label><input type="radio" name="look" value="bar"><span>פס שחור</span></label>
+      </fieldset>
       <label class="chk" id="fnameRow"><input type="checkbox" id="fname">להציג את השם של מי ששלח</label>
       <label for="title" id="titleRow">כותרת הכרטיס<input id="title" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
       <h3>עיצוב הכתב</h3>
@@ -177,10 +192,10 @@ const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a);
 // settings: from the link in overlay mode, from this browser on the setup page
 const cfg = OVERLAY
   ? { user: (Q.get('u')||'').toLowerCase(), topic: Q.get('t')||'', min: +Q.get('min') || 1, title: Q.get('title') || 'המתנה הכי גדולה', green: Q.get('green') === '1',
-      mode: 'big', fname: Q.get('fname') !== '0', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
-  : Object.assign({ user:'', topic:newTopic(), mode:'big', fname:true, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
+      mode: 'big', look: Q.get('st') === 'bar' ? 'bar' : 'gem', fname: Q.get('fname') !== '0', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
+  : Object.assign({ user:'', topic:newTopic(), mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
-cfg.mode = 'big'; if(!OVERLAY && cfg.modeV !== 3){ cfg.fname = true; cfg.modeV = 3; }
+cfg.mode = 'big'; if(!OVERLAY && cfg.modeV !== 4){ cfg.fname = true; cfg.look = 'gem'; cfg.modeV = 4; }
 
 // ---- the card ----
 let list = store.get('fx-list-' + cfg.topic, []).filter(e => Date.now() - e.t < KEEP_HOURS * 3600e3).slice(0, 1);
@@ -198,6 +213,7 @@ function draw(fresh){
   $('ctitle').textContent = cfg.title;
   const pill = $('pill'); [...pill.children].forEach(c => { if(!c.classList.contains('shine')) c.remove(); });
   const e = list[0];
+  if(cfg.look !== 'bar'){ drawGem(pill, e); return; }
   pill.className = 'pill fbar' + (e ? '' : ' wait');
   if(!e){ pill.append(el('span', 'ftx', 'מחכים למתנה הראשונה…')); return; }
   const first = (e.donor||'?').trim().slice(0,1).toUpperCase();
@@ -206,6 +222,18 @@ function draw(fresh){
   pill.append(el('span', 'ftx', 'שלח'), el('span', 'fg', heName(e.gift)));
   const gi = img(e.img, 'fgi'); if(gi) pill.append(gi);
   pill.append(el('span', 'fx', 'x' + e.count));
+  document.body.classList.remove('empty');
+}
+function drawGem(pill, e){
+  pill.className = 'pill gem' + (e ? '' : ' wait');
+  if(!e){ pill.append(el('span', 'gwho', 'מחכים למתנה הראשונה…')); return; }
+  pill.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'));
+  const row = el('div', 'grow'), first = (e.donor||'?').trim().slice(0,1).toUpperCase();
+  row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
+  if(cfg.fname) row.append(el('span', 'gwho', e.donor || 'צופה'));
+  pill.append(row);
+  const c = el('div', 'gcoins'); c.append(el('span', 'coin'), el('span', 'n', worth(e).toLocaleString('en-US')), el('span', '', 'מטבעות'));
+  pill.append(c);
   document.body.classList.remove('empty');
 }
 function hit(){
@@ -289,6 +317,7 @@ function linkUrl(){
   if(cfg.green) p.set('green', '1');
   for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(cfg[k]));
   if(!cfg.fname) p.set('fname', '0');
+  if(cfg.look === 'bar') p.set('st', 'bar');
   return location.origin + '/effects?' + p;
 }
 function save(){ store.set('fx-cfg', cfg); $('link').value = cfg.user ? linkUrl() : ''; $('copyMsg').textContent = cfg.user ? '' : 'כתבו קודם את שם המשתמש, והקישור יופיע כאן.'; draw(false); }
@@ -297,6 +326,7 @@ if(OVERLAY){
   draw(false); start();
 } else {
   $('stage').append($('card'));
+  document.querySelectorAll('[name=look]').forEach(r => { r.checked = r.value === cfg.look; r.addEventListener('change', () => { cfg.look = r.value; save(); }); });
   $('fname').checked = !!cfg.fname; $('fname').addEventListener('change', () => { cfg.fname = $('fname').checked; save(); });
   $('user').value = cfg.user; $('title').value = cfg.title; $('green').checked = cfg.green;
   $('user').addEventListener('input', () => { cfg.user = $('user').value.trim().replace(/^@+/, '').toLowerCase(); save(); });

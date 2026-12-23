@@ -444,6 +444,16 @@ nav .acts{margin-inline-start:auto}
 /* ---- effects: gift alert bar preview ---- */
 .fxfeed{display:grid;justify-items:center;--gs:19px;--nc:#fff;--gc:#ffd76b}
 #fxPill{display:none}
+
+.fxgem{display:grid;justify-items:center;gap:calc(var(--gs) * .35)}
+.fxgem.pop{animation:fxbpop .45s cubic-bezier(.2,1.4,.4,1)}
+.fxgem .fgg{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
+.fxgem .fgrow{display:flex;align-items:center;gap:calc(var(--gs) * .4);direction:rtl}
+.fxgem .fgav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;background:#3a64c8;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Rubik,sans-serif;color:#fff}
+.fxgem .fgwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .25) #000;paint-order:stroke fill;padding:2px 4px}
+.fxgem .fgcoins{display:flex;align-items:center;gap:calc(var(--gs) * .35);padding:calc(var(--gs) * .2) calc(var(--gs) * .75);border-radius:999px;background:#170f33;box-shadow:0 0 0 2px #2c2160;color:var(--gc);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;direction:rtl}
+.fxgem .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
+.fxgem .n{direction:ltr;unicode-bidi:isolate}
 .fxbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:100%;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;direction:rtl}
 .fxbar.pop{animation:fxbpop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes fxbpop{from{opacity:0;transform:translateY(14px) scale(.9)}}
@@ -772,6 +782,10 @@ nav .acts{margin-inline-start:auto}
       <div class="fxbox">
         <h3>הגדרות</h3>
         <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
+        <fieldset class="fxseg"><legend>עיצוב</legend>
+          <label><input type="radio" name="fxLook" value="gem"><span>מתנה גדולה במרכז</span></label>
+          <label><input type="radio" name="fxLook" value="bar"><span>פס שחור</span></label>
+        </fieldset>
         <label class="chk" id="fxFnameRow"><input type="checkbox" id="fxFname">להציג את השם של מי ששלח</label>
         <label for="fxTitle" id="fxTitleRow">כותרת הכרטיס<input id="fxTitle" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
         <h3>עיצוב הכתב</h3>
@@ -1886,22 +1900,31 @@ window.addEventListener('storage', e => {
 // ---------- Live effects (big gift card for TikTok LIVE Studio) ----------
 {
 const FXBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const fx = st.fx = Object.assign({ mode:'big', fname:true, min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, st.fx || {});
+const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, st.fx || {});
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
-fx.mode = 'big'; if(fx.modeV !== 3){ fx.fname = true; fx.modeV = 3; }
+fx.mode = 'big'; if(fx.modeV !== 4){ fx.fname = true; fx.look = 'gem'; fx.modeV = 4; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fxUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); return FXBASE + '/effects?' + p; };
+const fxUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); if(fx.look === 'bar') p.set('st', 'bar'); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
   c.setProperty('--ts', Math.min(80, Math.max(16, +fx.ts || 34)) * .88 + 'px'); c.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .95 + 'px');
   c.setProperty('--tc', col(fx.tc) || '#fff'); c.setProperty('--nc', col(fx.nc) || '#fff'); c.setProperty('--gc', col(fx.gc) || '#ffd76b');
   c.setProperty('--ta', {right:'start', left:'end'}[fx.ta] || 'center'); }
-let fxDemoGift = { who:'Snoke', gift:'Game Controller', pic:'' };
+let fxDemoGift = { who:'Snoke', gift:'Game Controller', pic:'', coins:100 };
 function fxFeedDraw(pop){
   $('fxFname').checked = !!fx.fname;
   const f = $('fxFeed'), col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
   f.style.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .78 + 'px'); f.style.setProperty('--nc', col(fx.nc) || '#fff'); f.style.setProperty('--gc', col(fx.gc) || '#ffd76b');
+  document.querySelectorAll('[name=fxLook]').forEach(r => r.checked = r.value === fx.look);
+  if(fx.look !== 'bar'){ // big gift picture in the middle, name and coins below
+    const d = fxDemoGift, g = document.createElement('div'); g.className = 'fxgem' + (pop ? ' pop' : '');
+    const mk = (tag, c, t) => { const x = document.createElement(tag); x.className = c; if(t != null) x.textContent = t; return x; };
+    if(d.pic){ const im = mk('img', 'fgg'); im.src = d.pic; im.alt = ''; g.append(im); } else g.append(mk('span', 'fgg', '🎁'));
+    const row = mk('div', 'fgrow'); row.append(mk('span', 'fgav', d.who.slice(0, 1).toUpperCase())); if(fx.fname) row.append(mk('span', 'fgwho', d.who)); g.append(row);
+    const c = mk('div', 'fgcoins'); c.append(mk('span', 'coin'), mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', '', 'מטבעות')); g.append(c);
+    f.textContent = ''; f.append(g); return;
+  }
   const d = fxDemoGift, b = document.createElement('div'); b.className = 'fxbar' + (pop ? ' pop' : '');
   const part = (c, t) => { const x = document.createElement('span'); x.className = c; x.textContent = t; b.append(x); return x; };
   part('fbav', d.who.slice(0, 1).toUpperCase());
@@ -1923,6 +1946,7 @@ function fxDraw(){
   if(!st.user) $('fxMsg').textContent = 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
 }
 const fxSave = () => { persist(); fxDraw(); };
+document.querySelectorAll('[name=fxLook]').forEach(r => r.addEventListener('change', () => { fx.look = r.value; fxSave(); }));
 $('fxFname').addEventListener('change', () => { fx.fname = $('fxFname').checked; fxSave(); });
 $('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked; fxSave(); });
@@ -1943,7 +1967,7 @@ $('fxDemo').addEventListener('click', () => {
   let gift = ['Game Controller','Corgi','Galaxy','Lion'][fxStep], pic = '';
   if(pics.length){ const [k, u] = pics[fxStep % pics.length]; const c = catBy(k); gift = c ? c[1] : k; pic = u; }
   $('fxMsg').textContent = pics.length ? '' : 'בתצוגה המקדימה מופיעות התמונות שהעליתם למתנות בסטודיו (כפתור "תמונה" ברשימת המתנות). בלייב התמונות של המתנה ושל השולח מגיעות ישר מטיקטוק.';
-  fxDemoGift = { who, gift, pic }; fxFeedDraw(true); { const c = $('fxCard'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } return;
+  fxDemoGift = { who, gift, pic, coins: [100, 299, 1000, 29999][fxStep] }; fxFeedDraw(true); { const c = $('fxCard'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } return;
   const pill = $('fxPill'); pill.classList.remove('wait');
   [...pill.children].forEach(c => { if(!c.classList.contains('fxshine')) c.remove(); });
   const part = (c, t, to) => { const x = document.createElement('span'); x.className = c; x.textContent = t; (to || pill).append(x); return x; };
