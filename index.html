@@ -473,7 +473,7 @@ nav .acts{margin-inline-start:auto}
   <a href="#plans" data-v="plans">מסלולים</a>
   <a href="#collection" data-v="collection">הדמויות</a>
   <a href="#studio" data-v="studio">הסטודיו</a>
-  <a class="fxlivebtn" id="fxLiveBtn" target="_blank" rel="noopener" title="פותח את כרטיס האפקטים ומתחבר ללייב">חיבור ללייב</a>
+  <a class="fxlivebtn" id="fxLiveBtn" target="_blank" rel="noopener" title="מתחבר ללייב עם הדף שפתוח עכשיו">חיבור ללייב</a>
   <a href="#how" class="howt">איך זה עובד?</a>
 </nav>
 
@@ -787,7 +787,7 @@ nav .acts{margin-inline-start:auto}
           <label for="fxGc">צבע שם המתנה<input id="fxGc" type="color"></label>
         </div>
         <label class="chk"><input type="checkbox" id="fxGreen">רקע ירוק (לחיתוך ב־OBS)</label>
-        <div class="row"><button class="btn" type="button" id="fxDemo">הצגת דוגמה</button><a class="btn alt" id="fxOpen" target="_blank" rel="noopener">פתיחה בדף נפרד</a></div>
+        <div class="row"><a class="fxlivebtn" id="fxOpen" target="_blank" rel="noopener">חיבור ללייב</a><button class="btn alt" type="button" id="fxDemo">הצגת דוגמה</button></div>
       </div>
       <div class="fxbox">
         <h3>תצוגה מקדימה</h3>
@@ -1917,7 +1917,7 @@ function fxDraw(){
   $('fxTitle').value = fx.title; $('fxGreen').checked = !!fx.green;
   $('fxTs').value = fx.ts; $('fxGs').value = fx.gs; $('fxTc').value = fx.tc; $('fxNc').value = fx.nc; $('fxGc').value = fx.gc;
   document.querySelectorAll('[name=fxTa]').forEach(r => r.checked = r.value === fx.ta); fxLook();
-  $('fxCTitle').textContent = fx.title; $('fxOpen').href = FXBASE + '/effects';
+  $('fxCTitle').textContent = fx.title; { const o = $('fxOpen'), u0 = fxUrl(); if(u0) o.href = u0; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u0 ? 'false' : 'true'); }
   $('fxLink').value = fxUrl();
   const lb = $('fxLiveBtn'), u = fxUrl(); if(u) lb.href = u; else lb.removeAttribute('href'); lb.setAttribute('aria-disabled', u ? 'false' : 'true');
   lb.title = u ? 'פותח את כרטיס האפקטים ומתחבר ללייב' : 'קודם מתחברים עם שם המשתמש בטיקטוק';
@@ -1926,11 +1926,11 @@ function fxDraw(){
 const fxSave = () => { persist(); fxDraw(); };
 document.querySelectorAll('[name=fxMode]').forEach(r => r.addEventListener('change', () => { fx.mode = r.value; fxSave(); }));
 $('fxFname').addEventListener('change', () => { fx.fname = $('fxFname').checked; fxSave(); });
-$('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); if(fxUrl()) $('fxLiveBtn').href = fxUrl(); });
+$('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked; fxSave(); });
 const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc'};
-for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); if(fxUrl()) $('fxLiveBtn').href = fxUrl(); });
-document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); }));
+for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
+document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
 $('fxCopy').addEventListener('click', async () => {
   const u = fxUrl(); if(!u){ fxDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
@@ -2106,6 +2106,16 @@ $('alCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#alerts') alDraw(); });
 alDraw();
+}
+// ---------- the top "חיבור ללייב" button connects the page you are on ----------
+{
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen' };
+const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
+  if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
+$('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
+// the page links refresh when settings change; keep the top button in step
+for(const id of Object.values(PAGE_BTN)) new MutationObserver(syncTop).observe($(id), { attributes:true, attributeFilter:['href'] });
+addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop, 0);
 }
 drawAll(); drawRules(); routeLive();
 }
