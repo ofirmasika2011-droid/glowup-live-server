@@ -39,6 +39,21 @@ setInterval(() => { // keep streams open through proxies, forget idle channels
 
 // Count each gift as it arrives. A streak (combo) sends several messages with a growing
 // repeatCount, so only the increase since the last message of the same streak is counted.
+// A viewer's profile picture. TikTok sends it under different names (avatarThumb/avatarMedium/avatarLarge
+// or profilePicture) and in a few shapes; take the first web address, skipping HEIC, which browsers can't show.
+function avatarOf(u) {
+  if (!u) return '';
+  const all = [];
+  const walk = (o, depth) => {
+    if (!o || depth > 3) return;
+    if (typeof o === 'string') { if (/^https?:\/\//.test(o)) all.push(o); return; }
+    if (Array.isArray(o)) { for (const x of o) walk(x, depth + 1); return; }
+    if (typeof o === 'object') for (const k of Object.keys(o)) walk(o[k], depth + 1);
+  };
+  for (const k of ['avatarMedium', 'avatarLarge', 'avatarThumb', 'avatarJpg', 'profilePictureMedium', 'profilePicture', 'profilePictureLarge', 'avatar_medium', 'avatar_thumb', 'avatar_large']) walk(u[k], 0);
+  return all.find(x => x.startsWith('https://') && !/\.heic/i.test(x)) || all.find(x => !/\.heic/i.test(x)) || all[0] || '';
+}
+
 function giftOf(d, room) {
   const id = String(d.giftId ?? d.gift?.id ?? '');
   const avail = room.conn.availableGifts || [];
@@ -58,9 +73,9 @@ function giftOf(d, room) {
   // Profile picture: TikTok sends a list of addresses in a few shapes; skip HEIC, which browsers can't show.
   const pick = (...imgs) => { for (const im of imgs) { const l = im ? [].concat(im.url || [], im.urls || [], im.mUrls || [], im.url_list || []) : []; const ok = l.find(x => typeof x === 'string' && x.startsWith('https://') && !/\.heic/i.test(x)); if (ok) return ok; } return ''; };
   const any = (...imgs) => { for (const im of imgs) { const l = im ? [].concat(im.url || [], im.urls || [], im.mUrls || [], im.url_list || []) : []; const ok = l.find(x => typeof x === 'string' && x.startsWith('http')); if (ok) return ok; } return ''; };
-  const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb) || any(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb);
+  const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb) || avatarOf(u);
   if (!giftOf.seen) giftOf.seen = 0;
-  if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| picture keys:', Object.keys(u.profilePicture || {}).join(','));
+  if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| thumb:', JSON.stringify(u.avatarThumb || u.profilePicture || null).slice(0, 300));
   return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
 }
 
@@ -114,7 +129,7 @@ async function start(user, topic) {
     const n = Math.max(1, +d.likeCount || 1);
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
     e.likes += n; e.name = u.nickname || u.uniqueId || e.name;
-    if (!e.avatar) { const l = [].concat(u.profilePictureMedium?.url || [], u.profilePicture?.url || [], u.profilePictureMedium?.urls || [], u.profilePicture?.urls || []); e.avatar = l.find(x => typeof x === 'string' && x.startsWith('http') && !/\.heic/i.test(x)) || l.find(x => typeof x === 'string' && x.startsWith('http')) || ''; }
+    if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
     if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1000);
@@ -125,8 +140,7 @@ async function start(user, topic) {
     room.follows = (room.follows || 0) + 1; room.last = Date.now();
     const now = +d.followCount || 0; if (now) room.followersNow = now;
     const fu = d.user || {}; const who = fu.nickname || fu.uniqueId || '';
-    const pl = [].concat(fu.profilePictureMedium?.url || [], fu.profilePicture?.url || [], fu.profilePictureMedium?.urls || [], fu.profilePicture?.urls || []);
-    const avatar = pl.find(x => typeof x === 'string' && x.startsWith('http') && !/\.heic/i.test(x)) || pl.find(x => typeof x === 'string' && x.startsWith('http')) || '';
+    const avatar = avatarOf(fu);
     console.log(`[${user}] follow from ${who} (followers now ${now || '?'})`);
     const msg = { kind: 'follow', who, avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
