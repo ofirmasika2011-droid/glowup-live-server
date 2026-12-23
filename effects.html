@@ -35,6 +35,23 @@ button,input{font:inherit;color:inherit}
 .pill .x{direction:ltr}
 .pill.wait .who{color:#c9d6ff;font-weight:600;font-size:17px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+/* ---- gift alert bar: every gift, one after another ---- */
+.feed{--gs:20px;--nc:#fff;--gc:#fff;display:none;direction:rtl}
+body.mfeed .feed{display:block}
+body.mfeed .card{display:none}
+.fbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:94vw;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;opacity:0;transform:translateY(16px) scale(.9)}
+.fbar.on{animation:fin .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.fbar.off{animation:fout .4s ease-in forwards}
+.fbar.bump{animation:fbump .35s ease-out forwards}
+@keyframes fin{to{opacity:1;transform:none}}
+@keyframes fout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px) scale(.95)}}
+@keyframes fbump{0%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:none}}
+.fbar .fav{width:calc(var(--gs) * 2.9);height:calc(var(--gs) * 2.9);border-radius:50%;flex:none;object-fit:cover;background:#2b3a7a;box-shadow:0 0 0 calc(var(--gs) * .2) #fff;display:grid;place-items:center;font:800 calc(var(--gs) * 1.2) Rubik,sans-serif;color:#fff}
+.fbar .ftx{color:var(--nc);font:800 calc(var(--gs) * 1.45)/1.1 Adapter,Rubik,sans-serif;white-space:nowrap}
+.fbar .fwho{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.fbar .fg{color:var(--gc);font:800 calc(var(--gs) * 1.45)/1.1 Adapter,Rubik,sans-serif;white-space:nowrap;max-width:10em;overflow:hidden;text-overflow:ellipsis}
+.fbar .fgi{width:calc(var(--gs) * 2.6);height:calc(var(--gs) * 2.6);object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #0007)}
+.fbar .fx{color:var(--nc);font:800 calc(var(--gs) * 1.5)/1 Rubik,sans-serif;direction:ltr;white-space:nowrap}
 
 /* ---- overlay mode: only the card, transparent page ---- */
 body.ov{background:transparent;padding:12px;overflow:hidden}
@@ -95,14 +112,19 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
     <div class="box">
       <h3>הגדרות</h3>
       <label for="user">שם המשתמש שלך בטיקטוק<div class="handle"><span>@</span><input id="user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
-      <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
-      <label for="title">כותרת הכרטיס<input id="title" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
+      <fieldset class="seg"><legend>מה מופיע על המסך</legend>
+        <label><input type="radio" name="mode" value="big"><span>המתנה הכי גדולה</span></label>
+        <label><input type="radio" name="mode" value="feed"><span>כל מתנה שנשלחת</span></label>
+      </fieldset>
+      <p class="hint" id="modeHint"></p>
+      <label class="chk" id="fnameRow"><input type="checkbox" id="fname">להציג גם את השם של מי ששלח</label>
+      <label for="title" id="titleRow">כותרת הכרטיס<input id="title" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
       <h3>עיצוב הכתב</h3>
-      <div class="two">
+      <div class="two" id="tRow1">
         <label for="ts">גודל הכותרת<input id="ts" type="range" min="16" max="80" step="1"></label>
         <label for="tc">צבע הכותרת<input id="tc" type="color"></label>
       </div>
-      <fieldset class="seg"><legend>מיקום הכותרת</legend>
+      <fieldset class="seg" id="tRow2"><legend>מיקום הכותרת</legend>
         <label><input type="radio" name="ta" value="right"><span>ימין</span></label>
         <label><input type="radio" name="ta" value="center"><span>מרכז</span></label>
         <label><input type="radio" name="ta" value="left"><span>שמאל</span></label>
@@ -131,6 +153,7 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
   </div>
 </div>
 
+<div class="feed" id="feed"></div>
 <div class="card" id="card"><h2 id="ctitle"></h2><div class="pill" id="pill"><div class="shine"></div></div></div>
 
 <script>
@@ -159,8 +182,8 @@ const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a);
 // settings: from the link in overlay mode, from this browser on the setup page
 const cfg = OVERLAY
   ? { user: (Q.get('u')||'').toLowerCase(), topic: Q.get('t')||'', min: +Q.get('min') || 1, title: Q.get('title') || 'המתנה הכי גדולה', green: Q.get('green') === '1',
-      ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
-  : Object.assign({ user:'', topic:newTopic(), min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
+      mode: Q.get('mode') === 'feed' ? 'feed' : 'big', fname: Q.get('fname') === '1', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
+  : Object.assign({ user:'', topic:newTopic(), mode:'big', fname:false, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 
 // ---- the card ----
@@ -214,6 +237,43 @@ function isBig(g){
   return true; // every gift counts; addBig keeps only the biggest
 }
 
+// ---- gift alert bar: every gift appears, one after another ----
+const FEED_MS = 4500; let fq = [], fcur = null, ftimer = 0;
+function feedLook(){ const f = $('feed').style; f.setProperty('--gs', Math.min(48, Math.max(12, +cfg.gs || 20)) + 'px'); f.setProperty('--nc', COL(cfg.nc) || '#ffffff'); f.setProperty('--gc', COL(cfg.gc) || '#ffffff'); }
+function feedBar(e){
+  const b = el('div', 'fbar'); const first = (e.donor || '?').trim().slice(0, 1).toUpperCase();
+  b.append(img(e.avatar, 'fav', first) || el('span', 'fav', first));
+  if(cfg.fname) b.append(el('span', 'ftx fwho', e.donor || 'צופה'));
+  b.append(el('span', 'ftx', 'שלח'), el('span', 'fg', heName(e.gift)));
+  const gi = img(e.img, 'fgi'); if(gi) b.append(gi);
+  b.append(el('span', 'fx', 'x' + e.count));
+  return b;
+}
+function feedShow(){
+  clearTimeout(ftimer);
+  const e = fq.shift(); if(!e){ fcur = null; return; }
+  fcur = e; feedLook();
+  const box = $('feed'); box.textContent = ''; const b = feedBar(e); box.append(b); void b.offsetWidth; b.classList.add('on');
+  ftimer = setTimeout(feedHide, FEED_MS);
+}
+function feedHide(){ const b = $('feed').firstChild; if(b){ b.classList.remove('on', 'bump'); b.classList.add('off'); } ftimer = setTimeout(() => { fcur = null; feedShow(); }, 450); }
+function addFeed(g){
+  const now = Date.now(), key = (g.donor || '') + '|' + g.gift, n = +g.count || 1;
+  // more clicks of the same gift from the same viewer: the shown bar counts up (x1 -> x2 -> x3)
+  if(fcur && fcur.key === key && now - fcur.t < STREAK_MS && $('feed').firstChild && !$('feed').firstChild.classList.contains('off')){
+    fcur.count += n; fcur.t = now; if(g.img) fcur.img = g.img; if(g.avatar) fcur.avatar = g.avatar;
+    const b = $('feed').firstChild, x = b.querySelector('.fx'); if(x) x.textContent = 'x' + fcur.count;
+    b.classList.remove('on', 'bump'); void b.offsetWidth; b.classList.add('bump');
+    clearTimeout(ftimer); ftimer = setTimeout(feedHide, FEED_MS); return;
+  }
+  const q = fq.find(e => e.key === key && now - e.t < STREAK_MS);
+  if(q){ q.count += n; q.t = now; return; }
+  fq.push({ key, donor:g.donor, gift:g.gift, count:n, img:g.img, avatar:g.avatar, t:now });
+  if(fq.length > 25) fq.splice(0, fq.length - 25);
+  if(!fcur) feedShow();
+}
+function setMode(){ document.body.classList.toggle('mfeed', cfg.mode === 'feed'); }
+
 // ---- fireworks around the card ----
 const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,7 +301,7 @@ let es = null, poll = 0, retry = 0, connected = false;
 function listen(){
   if(es) return;
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
-  es.onmessage = e => { let g; try { g = JSON.parse(e.data); } catch(err) { return; } if(g && g.gift && isBig(g)) addBig(g); };
+  es.onmessage = e => { let g; try { g = JSON.parse(e.data); } catch(err) { return; } if(g && g.gift){ if(cfg.mode === 'feed') addFeed(g); else addBig(g); } };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
 const say = (t, ok) => { const s = $('status'); if(s){ s.textContent = t; s.classList.toggle('ok', !!ok); } const m = $('liveMsg'); if(m) m.textContent = t; document.body.classList.toggle('on', !!ok); };
@@ -268,14 +328,23 @@ function linkUrl(){
   const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, title:cfg.title });
   if(cfg.green) p.set('green', '1');
   for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(cfg[k]));
+  if(cfg.mode === 'feed'){ p.set('mode', 'feed'); if(cfg.fname) p.set('fname', '1'); }
   return location.origin + '/effects?' + p;
 }
-function save(){ store.set('fx-cfg', cfg); $('link').value = cfg.user ? linkUrl() : ''; $('copyMsg').textContent = cfg.user ? '' : 'כתבו קודם את שם המשתמש, והקישור יופיע כאן.'; draw(false); }
+function modeUi(){
+  const feed = cfg.mode === 'feed'; setMode();
+  $('titleRow').hidden = $('tRow1').hidden = $('tRow2').hidden = feed; $('fnameRow').hidden = !feed;
+  $('modeHint').textContent = feed ? 'כל מתנה מופיעה בפס משלה: תמונת הפרופיל של השולח, המתנה, התמונה שלה וכמה נשלחו. כמה מתנות ביחד מופיעות אחת אחרי השנייה.' : 'הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.';
+  feedLook(); if(fcur){ const b = feedBar(fcur); b.classList.add('on'); $('feed').textContent = ''; $('feed').append(b); }
+}
+function save(){ store.set('fx-cfg', cfg); modeUi(); $('link').value = cfg.user ? linkUrl() : ''; $('copyMsg').textContent = cfg.user ? '' : 'כתבו קודם את שם המשתמש, והקישור יופיע כאן.'; draw(false); }
 if(OVERLAY){
   document.body.classList.add('ov'); if(cfg.green) document.body.classList.add('green');
-  draw(false); start();
+  setMode(); feedLook(); draw(false); start();
 } else {
-  $('stage').append($('card'));
+  $('stage').append($('feed'), $('card'));
+  document.querySelectorAll('[name=mode]').forEach(r => { r.checked = r.value === cfg.mode; r.addEventListener('change', () => { cfg.mode = r.value; save(); }); });
+  $('fname').checked = !!cfg.fname; $('fname').addEventListener('change', () => { cfg.fname = $('fname').checked; save(); });
   $('user').value = cfg.user; $('title').value = cfg.title; $('green').checked = cfg.green;
   $('user').addEventListener('input', () => { cfg.user = $('user').value.trim().replace(/^@+/, '').toLowerCase(); save(); });
   $('title').addEventListener('input', () => { cfg.title = $('title').value.trim() || 'המתנה הכי גדולה'; save(); });
@@ -287,9 +356,10 @@ if(OVERLAY){
   let demo = -1;
   $('demo').addEventListener('click', () => {
     const S = [['Snoke','Game Controller',100],['דנה','Corgi',299],['Avi','Galaxy',1000],['מסיקה','Lion',29999]];
-    demo = (demo + 1) % S.length; if(demo === 0){ list = []; } // the demo climbs to bigger gifts, then starts over
+    demo = (demo + 1) % S.length;
     const [donor, gift, coins] = S[demo];
-    addBig({ donor, gift, count:1, coins });
+    if(cfg.mode === 'feed') addFeed({ donor, gift, count:1, coins });
+    else { if(demo === 0) list = []; addBig({ donor, gift, count:1, coins }); } // the demo climbs to bigger gifts, then starts over
     $('status').textContent = 'זו דוגמה. בלייב תופיע ליד שם המתנה התמונה האמיתית שלה מטיקטוק.';
   });
   $('copy').addEventListener('click', async () => {
