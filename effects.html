@@ -113,8 +113,8 @@ input[type=color]{width:100%;height:46px;border-radius:12px;border:2px solid var
       <h3>הגדרות</h3>
       <label for="user">שם המשתמש שלך בטיקטוק<div class="handle"><span>@</span><input id="user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username"></div></label>
       <fieldset class="seg"><legend>מה מופיע על המסך</legend>
-        <label><input type="radio" name="mode" value="big"><span>המתנה הכי גדולה</span></label>
         <label><input type="radio" name="mode" value="feed"><span>כל מתנה שנשלחת</span></label>
+        <label><input type="radio" name="mode" value="big"><span>המתנה הכי גדולה</span></label>
       </fieldset>
       <p class="hint" id="modeHint"></p>
       <label class="chk" id="fnameRow"><input type="checkbox" id="fname">להציג גם את השם של מי ששלח</label>
@@ -182,9 +182,10 @@ const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a);
 // settings: from the link in overlay mode, from this browser on the setup page
 const cfg = OVERLAY
   ? { user: (Q.get('u')||'').toLowerCase(), topic: Q.get('t')||'', min: +Q.get('min') || 1, title: Q.get('title') || 'המתנה הכי גדולה', green: Q.get('green') === '1',
-      mode: Q.get('mode') === 'feed' ? 'feed' : 'big', fname: Q.get('fname') === '1', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
-  : Object.assign({ user:'', topic:newTopic(), mode:'big', fname:false, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
+      mode: Q.get('mode') === 'big' ? 'big' : 'feed', fname: Q.get('fname') === '1', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
+  : Object.assign({ user:'', topic:newTopic(), mode:'feed', fname:false, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
+if(!OVERLAY && cfg.modeV !== 2){ cfg.mode = 'feed'; cfg.modeV = 2; } // every gift is now the default
 
 // ---- the card ----
 let list = store.get('fx-list-' + cfg.topic, []).filter(e => Date.now() - e.t < KEEP_HOURS * 3600e3).slice(0, 1);
@@ -328,7 +329,7 @@ function linkUrl(){
   const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, title:cfg.title });
   if(cfg.green) p.set('green', '1');
   for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(cfg[k]));
-  if(cfg.mode === 'feed'){ p.set('mode', 'feed'); if(cfg.fname) p.set('fname', '1'); }
+  p.set('mode', cfg.mode === 'big' ? 'big' : 'feed'); if(cfg.mode !== 'big' && cfg.fname) p.set('fname', '1');
   return location.origin + '/effects?' + p;
 }
 function modeUi(){
