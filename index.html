@@ -414,6 +414,12 @@ nav .acts{margin-inline-start:auto}
 .fwnums{display:grid;justify-items:center;gap:4px}
 .fwbig{font:900 clamp(52px,7vw,92px)/1 Adapter,Heebo,Rubik,sans-serif;letter-spacing:-1px;direction:ltr}
 .fwpm{display:flex;gap:22px;direction:ltr;font:900 24px/1 Adapter,Heebo,Rubik,sans-serif}.fwminus{color:var(--mc)}.fwplus{color:var(--pc)}.fwminus,.fwplus,.fwbig{direction:ltr;unicode-bidi:isolate}
+.fwcard{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:6px;width:230px;aspect-ratio:1;padding:16px;border-radius:18px;text-align:center}
+.fwcard .fwwho{justify-items:center;gap:4px;max-width:100%}
+.fwcard .fwav{width:58px;height:58px}
+.fwcard .fwnm{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwcard .fwbig{font-size:58px}
+.fwcard .fwpm{font-size:20px;gap:16px}
 
 /* ---- top likes page ---- */
 .tlstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px}
@@ -2011,6 +2017,7 @@ function fwDraw(){
   const card = document.querySelector('.fwcard').style;
   for(const id in FWC){ const k = FWC[id]; $(id).value = fw[k]; if(/^#[0-9a-f]{6}$/i.test(fw[k])) card.setProperty('--' + k, fw[k]); }
   $('fwBig').textContent = (+fw.start || 0).toLocaleString('en-US');
+  { const t = $('fwBig').textContent; $('fwBig').style.fontSize = Math.min(58, Math.floor(58 * 5 / Math.max(5, t.length))) + 'px'; }
   const name = st.user ? (st.user.name || '@' + st.user.handle) : 'השם בטיקטוק';
   $('fwNm').textContent = name;
   // the profile picture from the TikTok username (pages inside Claude can't load outside pictures, there it stays a letter)

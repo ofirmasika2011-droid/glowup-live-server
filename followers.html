@@ -30,6 +30,13 @@ button,input{font:inherit;color:inherit}
 .minus{color:var(--mc)}.plus{color:var(--pc)}
 .minus,.plus,.big{direction:ltr;unicode-bidi:isolate}
 .plus.flash{animation:flash .9s ease-out}
+/* square, compact card */
+.fcard{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:6px;width:230px;min-width:0;aspect-ratio:1;padding:16px;border-radius:18px;text-align:center}
+.fcard .who{justify-items:center;gap:4px;max-width:100%}
+.fcard .av{width:58px;height:58px}
+.fcard .nm{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .big{font-size:58px}
+.fcard .pm{font-size:20px;gap:16px}
 @keyframes flash{30%{transform:scale(1.35);text-shadow:0 0 18px var(--pc)}}
 
 /* ---- overlay mode: only the card, transparent page ---- */
@@ -138,6 +145,7 @@ function draw(){
   const big = $('big'), txt = fmt(total);
   if(shown !== null && txt !== shown){ big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }
   big.textContent = txt; shown = txt;
+  big.style.fontSize = Math.min(58, Math.floor(58 * 5 / Math.max(5, txt.length))) + 'px'; // long numbers shrink to fit the square
   $('minus').textContent = '-' + minus; $('minus').hidden = !minus; // shown only once someone unfollowed
   document.querySelector('.pm').hidden = !minus && !plus;
   const p = $('plus'); if(p.textContent !== '+' + plus && plus){ p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
