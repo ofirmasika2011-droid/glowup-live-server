@@ -321,6 +321,8 @@ function linkUrl(){
   return location.origin + '/effects?' + p;
 }
 function save(){ store.set('fx-cfg', cfg); $('link').value = cfg.user ? linkUrl() : ''; $('copyMsg').textContent = cfg.user ? '' : 'כתבו קודם את שם המשתמש, והקישור יופיע כאן.'; draw(false); }
+// the settings page lives in the site now: both designs, one under the other
+if(!OVERLAY && location.hostname !== 'localhost-test'){ location.replace('/#effects'); }
 if(OVERLAY){
   document.body.classList.add('ov'); if(cfg.green) document.body.classList.add('green');
   draw(false); start();

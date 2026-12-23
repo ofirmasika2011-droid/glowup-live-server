@@ -54,6 +54,16 @@ function avatarOf(u) {
   return all.find(x => x.startsWith('https://') && !/\.heic/i.test(x)) || all.find(x => !/\.heic/i.test(x)) || all[0] || '';
 }
 
+// Gift pictures seen in any live (name -> picture and price), so the site's preview can show real TikTok gifts.
+const GIFTPICS = new Map();
+function rememberGift(name, img, coins) {
+  if (!name || !/^https:\/\//.test(img || '') || /\.heic/i.test(img)) return;
+  if (!GIFTPICS.has(name) && GIFTPICS.size >= 400) return;
+  GIFTPICS.set(name, { name, img, coins: +coins || 0 });
+}
+function rememberRoomGifts(conn) {
+  try { for (const g of conn.availableGifts || []) rememberGift(g.name, (g.image?.url_list || []).find(x => x.startsWith('https://') && !/\.heic/i.test(x)), g.diamond_count); } catch (e) {}
+}
 function giftOf(d, room) {
   const id = String(d.giftId ?? d.gift?.id ?? '');
   const avail = room.conn.availableGifts || [];
@@ -76,6 +86,7 @@ function giftOf(d, room) {
   const avatar = pick(u.profilePictureMedium, u.profilePicture, u.profilePictureLarge, u.avatarThumb) || avatarOf(u);
   if (!giftOf.seen) giftOf.seen = 0;
   if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| thumb:', JSON.stringify(u.avatarThumb || u.profilePicture || null).slice(0, 300));
+  rememberGift(name, img, coins);
   return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
 }
 
@@ -149,6 +160,7 @@ async function start(user, topic) {
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
     const state = await conn.connect(); room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`);
+    rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
     const o = ownerOf(state?.roomInfo || conn.roomInfo, user);
     room.owner = o; room.followersBase = o.followers || 0; room.followersNow = o.followers || 0; room.follows = 0;
     console.log(`[${user}] owner: ${o.name || '?'} | followers ${o.followers || '?'} | picture ${o.avatar ? 'yes' : 'no'}`);
@@ -203,7 +215,7 @@ http.createServer(async (req, res) => {
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
-  if (process.env.DEV_TEST && url.pathname === '/dev/gift') { publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
   if ((url.pathname === '/alerts' || url.pathname === '/alerts.html') && ALERTS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(ALERTS);
@@ -225,6 +237,11 @@ http.createServer(async (req, res) => {
     return res.end(SITE);
   }
   if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { ok: true, rooms: rooms.size, streams: subCount });
+  if (url.pathname === '/giftpics') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify([...GIFTPICS.values()].sort((a, b) => a.coins - b.coins)));
+    return;
+  }
   if (!okUser(user) || !okTopic(topic)) return send(res, 400, { state: 'bad_request' });
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
