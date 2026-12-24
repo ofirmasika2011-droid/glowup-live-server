@@ -97,6 +97,7 @@ const COL = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '';
 const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', len:num(Q.get('len'), 240, 30, 3600), bonusAt:num(Q.get('bat'), 165, 0, 3600), bonusLen:num(Q.get('blen'), 30, 0, 600), mult:num(Q.get('mult'), 3, 1, 10),
   auto:Q.get('auto') !== '0', next:num(Q.get('next'), 20, 5, 300), size:num(Q.get('size'), 100, 50, 200), green:Q.get('green') === '1', bg:Q.get('bg') !== '0', snd:Q.get('snd') || 'none', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+const same = (x, y) => String(x || '').trim().toLowerCase() === String(y || '').trim().toLowerCase();
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const post = (ch, body) => fetch('/pub/' + ch, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 
@@ -200,9 +201,14 @@ function report(){ post(T.topic + '-state', { phase:S.phase, remain:Math.max(0, 
 setInterval(report, 3000);
 if(S.phase === 'idle' && T.auto) newRound(); // the first round starts by itself
 looks(); draw();
+// real TikTok pictures of the two gifts (from the gift list the server loads from TikTok)
+fetch('/giftpics').then(r => r.json()).then(list => {
+  let changed = false;
+  for(const k of ['a', 'b']){ const g = (list || []).find(x => same(x.name, C[k].gift)); if(g && g.img && C[k].giftImg !== g.img){ C[k].giftImg = g.img; C[k].coins = Math.max(1, +g.coins || 1); changed = true; } }
+  if(changed){ store.set(KEY + '|cfg', C); looks(); }
+}).catch(() => {});
 
 // ---- gifts: each side has its gift ----
-const same = (x, y) => String(x || '').trim().toLowerCase() === String(y || '').trim().toLowerCase();
 function onGift(m){
   if(S.phase !== 'run') return;
   const k = same(m.gift, C.a.gift) ? 'a' : same(m.gift, C.b.gift) ? 'b' : ''; if(!k) return;
@@ -218,7 +224,7 @@ function onGift(m){
 topRow('A', S.topA); topRow('B', S.topB);
 // ---- the sides' details from the site, and commands from the control panel ----
 const cfgES = new EventSource('/sub/' + T.topic);
-cfgES.onmessage = e => { try { const m = JSON.parse(e.data); if(m && m.kind === 'battle-cfg' && m.a && m.b){ C = { a: Object.assign(side(), m.a), b: Object.assign(side(), m.b), ac: m.ac || '', bc: m.bc || '' }; store.set(KEY + '|cfg', C); looks(); report(); } } catch(err) {} };
+cfgES.onmessage = e => { try { const m = JSON.parse(e.data); if(m && m.kind === 'battle-cfg' && m.a && m.b){ const keep = k => (same(C[k].gift, m[k].gift) ? { giftImg: C[k].giftImg, coins: C[k].coins } : {}); const na = Object.assign(side(), keep('a'), m.a), nb = Object.assign(side(), keep('b'), m.b); if(!m.a.giftImg && keep('a').giftImg) na.giftImg = keep('a').giftImg; if(!m.b.giftImg && keep('b').giftImg) nb.giftImg = keep('b').giftImg; C = { a: na, b: nb, ac: m.ac || '', bc: m.bc || '' }; store.set(KEY + '|cfg', C); looks(); report(); } } catch(err) {} };
 const ctl = new EventSource('/sub/' + T.topic + '-ctl');
 ctl.onmessage = e => {
   let c; try { c = JSON.parse(e.data); } catch(err) { return; }

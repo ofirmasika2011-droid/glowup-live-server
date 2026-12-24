@@ -521,6 +521,7 @@ nav .acts{margin-inline-start:auto}
 .btwho{display:flex;align-items:center;gap:10px}
 .btph{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#33407e;display:grid;place-items:center;font:900 26px Rubik,sans-serif;flex:none}
 .btup{display:inline-grid;place-items:center;cursor:pointer}
+.btctl{justify-content:center}.btctl .btn{min-width:120px}
 .btside .btn{min-height:42px;padding:4px 12px;font-size:14px;white-space:normal;line-height:1.2;text-align:center}
 .btside select{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .btlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -1154,6 +1155,7 @@ nav .acts{margin-inline-start:auto}
             <div class="btcard b"><span class="btcph" id="btBPh2">?</span><div class="btcnm" id="btBNm2"></div><div class="btcsend" id="btBSend2"></div><div class="btcsc" id="btBSc">0</div><div class="btcw">🏆 ניצחונות: 0</div></div>
           </div>
         </div></div>
+        <div class="row btctl"><button class="btn" type="button" id="btStart">▶ התחלת קרב</button><button class="btn alt" type="button" id="btPause">⏸ עצירה</button><button class="btn alt" type="button" id="btPlus">+30 שנ'</button></div>
         <div class="row"><button class="btn alt" type="button" id="btDemo">דוגמה: מתנות לשני הצדדים</button></div>
         <h3>קישור ל־TikTok LIVE Studio</h3>
         <div class="fxlink"><input type="text" id="btLink" readonly aria-label="קישור לקרב"><button class="btn dark" type="button" id="btCopy">העתקה</button></div>
@@ -2854,7 +2856,7 @@ const btPics = () => { try { return JSON.parse(localStorage.getItem('glowup-gift
 const btGift = n => (btPics().find(g => g && String(g.name).toLowerCase() === String(n).toLowerCase()) || {});
 const tm = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const parseTm = v => { const m = String(v).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/); if(!m) return null; return m[2] !== undefined ? +m[1] * 60 + +m[2] : +m[1] * 60; };
-let btDemoA = 0, btDemoB = 0;
+let btDemoA = 0, btDemoB = 0, btRun = null; // btRun: { end } while running, { left } while stopped
 const btUrl = (panel) => {
   if(!st.user) return '';
   const p = new URLSearchParams({ u:st.user.handle.toLowerCase(), t:bt.topic });
@@ -2918,7 +2920,7 @@ function btDraw(){
   const bx = $('btBox').style; bx.setProperty('--a', bt.a.col); bx.setProperty('--b', bt.b.col);
   $('btLen').value = tm(bt.len); $('btBat').value = tm(bt.bat); $('btBlen').value = bt.blen; $('btMult').value = bt.mult;
   $('btAuto').checked = !!bt.auto; $('btNext').value = bt.next; $('btNextV').textContent = bt.next; $('btBg').checked = !!bt.bg; $('btSize').value = bt.size; $('btSizeV').textContent = bt.size; $('btGreen').checked = !!bt.green;
-  $('btTimeOut').textContent = tm(bt.len); $('btBoostOut').textContent = '🔥 x' + bt.mult + ' בוסט! כל מתנה שווה פי ' + bt.mult;
+  if(!btRun) $('btTimeOut').textContent = tm(bt.len); $('btBoostOut').textContent = '🔥 x' + bt.mult + ' בוסט! כל מתנה שווה פי ' + bt.mult;
   $('btASc').textContent = btDemoA.toLocaleString('en-US'); $('btBSc').textContent = btDemoB.toLocaleString('en-US');
   const tot = btDemoA + btDemoB; $('btFa').style.flexGrow = tot ? btDemoA / tot : 1; $('btFb').style.flexGrow = tot ? btDemoB / tot : 1;
   const u = btUrl(false), o = $('btOpen'), pn = $('btPanel'); $('btLink').value = u;
@@ -2968,8 +2970,32 @@ $('btCopy').addEventListener('click', async () => {
   catch(e) { $('btLink').select(); $('btMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
 $('btOpen').addEventListener('click', () => btSend());
+// start / stop the battle in LIVE Studio from here (and run the preview timer too)
+function btCmd(act, sec){
+  fetch(BTBASE + '/pub/' + bt.topic + '-ctl', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: Date.now() + Math.random(), act, sec: sec || 0 }) })
+    .then(r => { if(!r.ok) throw 0; $('btMsg').textContent = act === 'new' ? 'הקרב התחיל! (בקישור שב־LIVE Studio)' : ''; })
+    .catch(() => { $('btMsg').textContent = IN_CLAUDE ? 'מהחלון שבצד אי אפשר להפעיל את הקרב בלייב. פתחו את האתר עצמו, או את פאנל השליטה.' : 'לא הצלחנו להגיע לשרת. נסו שוב בעוד רגע.'; });
+}
+function btTick(){
+  if(!btRun) return;
+  const l = btRun.end ? Math.max(0, (btRun.end - Date.now()) / 1000) : btRun.left;
+  $('btTimeOut').textContent = tm(Math.ceil(l));
+  const boost = btRun.end && l <= bt.bat && l > bt.bat - bt.blen; $('btBoostOut').style.visibility = boost ? 'visible' : 'hidden';
+  if(btRun.end && l <= 0){ btRun = null; $('btPause').textContent = '⏸ עצירה'; $('btBoostOut').style.visibility = 'visible'; $('btMsg').textContent = btDemoA === btDemoB ? 'הסיבוב נגמר בתיקו.' : '🏆 ' + (btDemoA > btDemoB ? bt.a.name : bt.b.name) + ' ניצח בסיבוב!'; }
+}
+setInterval(btTick, 250);
+$('btStart').addEventListener('click', () => { btSend(); btCmd('new'); btDemoA = btDemoB = 0; btRun = { end: Date.now() + bt.len * 1000 }; $('btPause').textContent = '⏸ עצירה'; btDraw(); btTick(); });
+$('btPause').addEventListener('click', () => {
+  if(btRun && btRun.end){ btRun = { left: Math.max(0, (btRun.end - Date.now()) / 1000) }; btCmd('pause'); $('btPause').textContent = '▶ המשך'; }
+  else if(btRun){ btRun = { end: Date.now() + btRun.left * 1000 }; btCmd('resume'); $('btPause').textContent = '⏸ עצירה'; }
+  else btCmd('pause');
+  btTick();
+});
+$('btPlus').addEventListener('click', () => { btCmd('add', 30); if(btRun){ if(btRun.end) btRun.end += 30000; else btRun.left += 30; } btTick(); });
 addEventListener('glowup-snd', () => btDraw());
 addEventListener('hashchange', () => { if(location.hash === '#battle'){ btDraw(); btLibDraw(); } });
+// real TikTok gift pictures for the preview and the gift lists
+if(!IN_CLAUDE && !OFFLINE) fetch(BTBASE + '/giftpics').then(r => r.json()).then(l => { if(Array.isArray(l) && l.length){ try { localStorage.setItem('glowup-giftpics', JSON.stringify(l.filter(g => g && /^https:\/\//.test(g.img) && g.name))); } catch(e) {} btDraw(); } }).catch(() => {});
 btDraw(); btLibDraw();
 }
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
