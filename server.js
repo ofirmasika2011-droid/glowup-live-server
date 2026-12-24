@@ -14,6 +14,7 @@ const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift b
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const ALERTS = page(['./alerts.html']); // "התראות": new-follower alert for TikTok LIVE Studio
+const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -159,6 +160,13 @@ async function start(user, topic) {
     const msg = { kind: 'follow', who, avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
+  // chat comments, for the read-aloud chat ("צ'אט מוקרא")
+  conn.on(WebcastEvent.CHAT, d => {
+    const cu = d.user || {}; const text = String(d.comment || '').slice(0, 300); if (!text.trim()) return;
+    room.last = Date.now();
+    const msg = { kind: 'chat', who: cu.nickname || cu.uniqueId || '', handle: cu.uniqueId || '', avatar: avatarOf(cu), text, t: Date.now() };
+    for (const t of room.topics) publish(t, msg);
+  });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
@@ -218,7 +226,15 @@ http.createServer(async (req, res) => {
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/chat') {
+    publish(url.searchParams.get('topic'), { kind: 'chat', who: url.searchParams.get('who') || 'צופה', handle: 'x', avatar: url.searchParams.get('avatar') || '', text: url.searchParams.get('text') || 'שלום', t: Date.now() });
+    return send(res, 200, { ok: true });
+  }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if ((url.pathname === '/chat' || url.pathname === '/chat.html') && CHAT && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(CHAT);
+  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
