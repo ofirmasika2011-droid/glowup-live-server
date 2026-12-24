@@ -89,7 +89,8 @@ function giftOf(d, room) {
   if (!giftOf.seen) giftOf.seen = 0;
   if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| thumb:', JSON.stringify(u.avatarThumb || u.profilePicture || null).slice(0, 300));
   rememberGift(name, img, coins);
-  return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img, avatar };
+  const pic = img || GIFTPICS.get(name)?.img || ''; // a gift without a picture gets it from TikTok's gift list
+  return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img: pic, avatar };
 }
 
 // Finds the creator's name, picture and follower count in TikTok's room info, whatever its shape.
