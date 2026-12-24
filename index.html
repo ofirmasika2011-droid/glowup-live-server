@@ -463,6 +463,25 @@ nav .acts{margin-inline-start:auto}
 .fxbar .fbg{color:var(--gc);font:800 calc(var(--gs) * 1.45)/1.1 Adapter,Rubik,sans-serif;white-space:nowrap}
 .fxbar .fbgi{width:calc(var(--gs) * 2.6);height:calc(var(--gs) * 2.6);object-fit:contain;flex:none}
 .fxbar .fbx{color:var(--nc);font:800 calc(var(--gs) * 1.5)/1 Rubik,sans-serif;direction:ltr}
+
+/* ---- donation goal page ---- */
+.glgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.glgift{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;cursor:pointer;font:600 13px/1.2 Heebo,sans-serif;min-height:44px}
+.glgift img,.glgift .ge{width:44px;height:44px;object-fit:contain;font-size:32px;display:grid;place-items:center}
+.glgift small{color:#ffc56b;font-weight:700}
+.glgift[aria-checked="true"]{border-color:#ff4d6d;background:#2a1430;box-shadow:0 0 0 2px #ff4d6d55}
+.glstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#11162c 0 25%,#0b0f22 0 50%) 0 0/32px 32px}
+.glx{--bc:#ff5a5f;--tc:#fff;width:300px;max-width:100%;display:grid;justify-items:center;gap:6px}
+.gltitle{color:var(--tc);font:900 28px/1.1 Adapter,Rubik,sans-serif;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-align:center}
+.glpicw{width:150px;height:150px;display:grid;place-items:center}
+.glpic{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 8px 12px #000a);font-size:100px;display:grid;place-items:center;line-height:1}
+.glpic.bump{animation:glbump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes glbump{40%{transform:scale(1.2) rotate(4deg)}}
+.glbar{position:relative;width:100%;height:46px;border-radius:999px;background:#2a0f1c;box-shadow:0 0 0 3px #fff,0 6px 16px #0008;overflow:hidden}
+.glfill{position:absolute;inset:0 0 0 auto;width:0;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 75%,#fff),var(--bc) 55%,color-mix(in srgb,var(--bc) 80%,#000));transition:width .5s cubic-bezier(.2,1,.3,1)}
+.glfill::after{content:"";position:absolute;inset:4px 10px auto;height:10px;border-radius:999px;background:#ffffff55}
+.glbar.done .glfill{background:linear-gradient(180deg,#ffe785,#ffc21a 55%,#e09a00)}
+.gltext{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 24px/1 FredokaNum,Adapter,Rubik,sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;direction:ltr}
 </style>
 </head>
 <body>
@@ -482,7 +501,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -905,7 +924,7 @@ nav .acts{margin-inline-start:auto}
       <div class="fxbox">
         <h3>הגדרות</h3>
         <label for="alMsg">הטקסט מתחת לשם<input id="alMsg" type="text" maxlength="40"></label>
-        <label for="alDur">כמה זמן ההתראה על המסך: <span id="alDurV"></span> שניות<input id="alDur" type="range" min="3" max="12" step="1"></label>
+        <label for="alDur"><span>כמה זמן ההתראה על המסך: <span id="alDurV"></span> שניות</span><input id="alDur" type="range" min="3" max="12" step="1"></label>
         <h3>צבעים</h3>
         <div class="fxtwo">
           <label for="alNc">השם<input id="alNc" type="color"></label>
@@ -924,6 +943,44 @@ nav .acts{margin-inline-start:auto}
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד. כשאין עוקב חדש, לא רואים כלום על המסך.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="goal">
+  <div class="wrap">
+    <h2>מטרת תרומות</h2>
+    <p class="lead">בוחרים מתנה וכמה מהן רוצים לקבל בלייב. על המסך מופיעים התמונה של המתנה ופס שמתמלא עם כל מתנה כזאת שנשלחת, למשל 12 / 50. כשמגיעים למטרה יש זיקוקים.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>איזו מתנה סופרים</h3>
+        <div class="glgrid" id="glList" role="radiogroup" aria-label="בחירת מתנה"></div>
+        <label for="glName">או כתבו את שם המתנה באנגלית, כמו שהיא בטיקטוק<input id="glName" type="text" maxlength="40" dir="ltr" autocomplete="off" spellcheck="false"></label>
+        <label for="glGoal">המטרה: כמה מתנות<input id="glGoal" type="number" min="1" max="1000000" step="1" inputmode="numeric"></label>
+        <label for="glTitle">כותרת מעל התמונה (לא חובה)<input id="glTitle" type="text" maxlength="30" placeholder="למשל: מטרה של היום"></label>
+        <h3>עיצוב</h3>
+        <div class="fxtwo">
+          <label for="glBc">צבע הפס<input id="glBc" type="color"></label>
+          <label for="glTc">צבע הכותרת<input id="glTc" type="color"></label>
+        </div>
+        <label for="glSize"><span>גודל: <span id="glSizeV"></span>%</span><input id="glSize" type="range" min="60" max="160" step="5"></label>
+        <label class="chk"><input type="checkbox" id="glGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="glOpen" target="_blank" rel="noopener">חיבור ללייב</a><button class="btn alt" type="button" id="glReset">איפוס הספירה</button></div>
+        <p class="hint" id="glResetMsg" role="status"></p>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="glstage"><div class="glx" id="glBox"><div class="gltitle" id="glTitleOut" hidden></div><div class="glpicw" id="glPicW"><span class="glpic">🎁</span></div><div class="glbar"><div class="glfill" id="glFill"></div><div class="gltext" id="glText">0 / 50</div></div></div></div>
+        <div class="row"><button class="btn alt" type="button" id="glDemo">דוגמה: עוד מתנה</button></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="glLink" readonly aria-label="קישור למטרת תרומות"><button class="btn dark" type="button" id="glCopy">העתקה</button></div>
+        <p class="hint" id="glMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>הקישור מתחבר ללייב לבד וסופר רק את המתנה שבחרתם.</li>
+          <li>משנים מתנה או מטרה? מעתיקים את הקישור מחדש. הספירה מתחילה מ־0.</li>
         </ol>
       </div>
     </div>
@@ -1745,7 +1802,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1757,7 +1814,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -2145,9 +2202,82 @@ $('alCopy').addEventListener('click', async () => {
 addEventListener('hashchange', () => { if(location.hash === '#alerts') alDraw(); });
 alDraw();
 }
+// ---------- Donation goal (for TikTok LIVE Studio) ----------
+{
+const GLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const gl = st.gl = Object.assign({ gift:'Rose', goal:50, title:'', bc:'#ff5a5f', tc:'#ffffff', size:100, green:false, r:'', topic:'' }, st.gl || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(gl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); gl.topic = 'glowupgl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+if(!gl.r) gl.r = Date.now().toString(36);
+const GLHE = {'rose':'ורד','tiktok':'טיקטוק','heart me':'לב','gg':'GG','ice cream cone':'גלידה','finger heart':'לב באצבעות','rosa':'זר ורדים','perfume':'בושם','doughnut':'סופגנייה','hand hearts':'לב בידיים','confetti':'קונפטי','corgi':'קורגי','money gun':'אקדח כסף','galaxy':'גלקסיה','lion':'אריה','universe':'יקום','game controller':'שלט משחק'};
+const GLDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone',1],['Finger Heart',5],['Rosa',10],['Perfume',20],['Doughnut',30],['Hand Hearts',100],['Confetti',100],['Corgi',299],['Money Gun',500],['Galaxy',1000],['Lion',29999],['Universe',34999]];
+const glHe = n => { const c = typeof catBy === 'function' && catBy(n); return c ? c[0] : (GLHE[String(n).toLowerCase()] || n); };
+// real gift pictures that the gift server collected in lives (and the last list kept in this browser)
+let glPics = (() => { try { return JSON.parse(localStorage.getItem('glowup-giftpics') || '[]'); } catch(e) { return []; } })();
+const glPicOf = n => (glPics.find(g => g && String(g.name).toLowerCase() === String(n).toLowerCase()) || {}).img || '';
+let glCount = 12;
+const glUrl = () => {
+  if(!st.user) return '';
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:gl.topic, gift:gl.gift, goal:String(gl.goal), r:gl.r });
+  if(gl.title) p.set('title', gl.title); p.set('bc', gl.bc); p.set('tc', gl.tc); if(+gl.size !== 100) p.set('size', String(gl.size)); if(gl.green) p.set('green', '1');
+  const pic = glPicOf(gl.gift); if(pic) p.set('pic', pic);
+  return GLBASE + '/goal?' + p;
+};
+function glList(){
+  const names = new Map(GLDEF.map(([n, c]) => [n.toLowerCase(), { name:n, coins:c }]));
+  for(const g of glPics) if(g && g.name && !names.has(String(g.name).toLowerCase())) names.set(String(g.name).toLowerCase(), { name:g.name, coins:+g.coins || 0 });
+  const list = [...names.values()].sort((a, b) => a.coins - b.coins);
+  const box = $('glList'); box.textContent = '';
+  for(const g of list){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'glgift'; b.setAttribute('role', 'radio'); b.dataset.name = g.name.toLowerCase();
+    b.setAttribute('aria-checked', String(g.name.toLowerCase() === gl.gift.toLowerCase()));
+    const pic = glPicOf(g.name);
+    if(pic){ const im = document.createElement('img'); im.src = pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => { const e = document.createElement('span'); e.className = 'ge'; e.textContent = '🎁'; im.replaceWith(e); }; b.append(im); }
+    else { const e = document.createElement('span'); e.className = 'ge'; e.textContent = '🎁'; b.append(e); }
+    const t = document.createElement('span'); t.textContent = glHe(g.name); b.append(t);
+    if(g.coins){ const c = document.createElement('small'); c.textContent = g.coins === 1 ? 'מטבע 1' : g.coins.toLocaleString('en-US') + ' מטבעות'; b.append(c); }
+    b.addEventListener('click', () => { gl.gift = g.name; $('glName').value = g.name; persist(); glDraw(); });
+    box.append(b);
+  }
+}
+function glDraw(anim){
+  $('glName').value = gl.gift; $('glGoal').value = gl.goal; $('glTitle').value = gl.title; $('glBc').value = gl.bc; $('glTc').value = gl.tc;
+  $('glSize').value = gl.size; $('glSizeV').textContent = gl.size; $('glGreen').checked = !!gl.green;
+  const box = $('glBox').style; box.setProperty('--bc', gl.bc); box.setProperty('--tc', gl.tc);
+  $('glTitleOut').textContent = gl.title; $('glTitleOut').hidden = !gl.title;
+  const w = $('glPicW'), pic = glPicOf(gl.gift); w.textContent = '';
+  if(pic){ const im = document.createElement('img'); im.className = 'glpic'; im.src = pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; w.append(im); }
+  else { const e = document.createElement('span'); e.className = 'glpic'; e.textContent = '🎁'; w.append(e); }
+  if(anim){ const p = w.firstChild; p.classList.add('bump'); }
+  const done = glCount >= gl.goal;
+  $('glFill').style.width = Math.min(100, glCount / gl.goal * 100) + '%';
+  $('glText').textContent = glCount.toLocaleString('en-US') + ' / ' + (+gl.goal).toLocaleString('en-US');
+  $('glFill').parentElement.classList.toggle('done', done);
+  document.querySelectorAll('#glList .glgift').forEach(b => b.setAttribute('aria-checked', String(b.dataset.name === gl.gift.toLowerCase())));
+  const u = glUrl(), o = $('glOpen'); $('glLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('glMsg').textContent = st.user ? 'סופרים רק את "' + glHe(gl.gift) + '". כל מתנה כזאת מוסיפה לפס, כולל כמה לחיצות ברצף.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+}
+$('glName').addEventListener('change', () => { gl.gift = $('glName').value.trim() || 'Rose'; persist(); glList(); glDraw(); });
+$('glGoal').addEventListener('input', () => { const v = Math.floor(+$('glGoal').value); if(v >= 1 && v <= 1000000){ gl.goal = v; persist(); glDraw(); } });
+$('glTitle').addEventListener('input', () => { gl.title = $('glTitle').value.trim(); persist(); glDraw(); });
+$('glBc').addEventListener('input', () => { gl.bc = $('glBc').value; persist(); glDraw(); });
+$('glTc').addEventListener('input', () => { gl.tc = $('glTc').value; persist(); glDraw(); });
+$('glSize').addEventListener('input', () => { gl.size = +$('glSize').value; persist(); glDraw(); });
+$('glGreen').addEventListener('change', () => { gl.green = $('glGreen').checked; persist(); glDraw(); });
+$('glDemo').addEventListener('click', () => { glCount = glCount >= gl.goal ? 0 : glCount + Math.max(1, Math.round(gl.goal / 10)); glDraw(true); });
+$('glReset').addEventListener('click', () => { gl.r = Date.now().toString(36); persist(); glDraw(); $('glResetMsg').textContent = 'הספירה אופסה. מעתיקים את הקישור החדש ל־LIVE Studio (או מרעננים שם את הקישור), והפס יתחיל מ־0.'; });
+$('glCopy').addEventListener('click', async () => {
+  const u = glUrl(); if(!u){ glDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('glMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('glLink').select(); $('glMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+if(!IN_CLAUDE && !OFFLINE) fetch(GLBASE + '/giftpics').then(r => r.json()).then(l => { if(Array.isArray(l) && l.length){ glPics = l.filter(g => g && /^https:\/\//.test(g.img) && g.name); try { localStorage.setItem('glowup-giftpics', JSON.stringify(glPics)); } catch(e) {} glList(); glDraw(); } }).catch(() => {});
+addEventListener('hashchange', () => { if(location.hash === '#goal'){ glList(); glDraw(); } });
+glList(); glDraw();
+}
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen' };
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
