@@ -477,11 +477,13 @@ nav .acts{margin-inline-start:auto}
 .glpic{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 8px 12px #000a);font-size:100px;display:grid;place-items:center;line-height:1}
 .glpic.bump{animation:glbump .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes glbump{40%{transform:scale(1.2) rotate(4deg)}}
-.glbar{position:relative;width:100%;height:46px;border-radius:999px;background:#2a0f1c;box-shadow:0 0 0 3px #fff,0 6px 16px #0008;overflow:hidden}
+.glbar{position:relative;width:100%;display:grid;place-items:center}
+.glbar .glfill{display:none}
 .glfill{position:absolute;inset:0 0 0 auto;width:0;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 75%,#fff),var(--bc) 55%,color-mix(in srgb,var(--bc) 80%,#000));transition:width .5s cubic-bezier(.2,1,.3,1)}
 .glfill::after{content:"";position:absolute;inset:4px 10px auto;height:10px;border-radius:999px;background:#ffffff55}
 .glbar.done .glfill{background:linear-gradient(180deg,#ffe785,#ffc21a 55%,#e09a00)}
-.gltext{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 24px/1 FredokaNum,Adapter,Rubik,sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;direction:ltr}
+.gltext{color:#fff;font:700 42px/1.1 FredokaNum,Adapter,Rubik,sans-serif;-webkit-text-stroke:8px #000;paint-order:stroke fill;direction:ltr}
+.glbar.done .gltext{color:#ffd84a}
 </style>
 </head>
 <body>
@@ -952,7 +954,7 @@ nav .acts{margin-inline-start:auto}
 <section class="band fxsec" id="goal">
   <div class="wrap">
     <h2>מטרת תרומות</h2>
-    <p class="lead">בוחרים מתנה וכמה מהן רוצים לקבל בלייב. על המסך מופיעים התמונה של המתנה ופס שמתמלא עם כל מתנה כזאת שנשלחת, למשל 12 / 50. כשמגיעים למטרה יש זיקוקים.</p>
+    <p class="lead">בוחרים מתנה וכמה מהן רוצים לקבל בלייב. על המסך מופיעים התמונה של המתנה ומספר שעולה עם כל מתנה כזאת שנשלחת, למשל 12 / 50. כשמגיעים למטרה יש זיקוקים.</p>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>איזו מתנה סופרים</h3>
@@ -962,7 +964,7 @@ nav .acts{margin-inline-start:auto}
         <label for="glTitle">כותרת מעל התמונה (לא חובה)<input id="glTitle" type="text" maxlength="30" placeholder="למשל: מטרה של היום"></label>
         <h3>עיצוב</h3>
         <div class="fxtwo">
-          <label for="glBc">צבע הפס<input id="glBc" type="color"></label>
+          <label for="glBc">צבע המספרים<input id="glBc" type="color"></label>
           <label for="glTc">צבע הכותרת<input id="glTc" type="color"></label>
         </div>
         <label for="glSize"><span>גודל: <span id="glSizeV"></span>%</span><input id="glSize" type="range" min="60" max="160" step="5"></label>
@@ -2205,7 +2207,7 @@ alDraw();
 // ---------- Donation goal (for TikTok LIVE Studio) ----------
 {
 const GLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const gl = st.gl = Object.assign({ gift:'Rose', goal:50, title:'', bc:'#ff5a5f', tc:'#ffffff', size:100, green:false, r:'', topic:'' }, st.gl || {});
+const gl = st.gl = Object.assign({ gift:'Rose', goal:50, title:'', bc:'#ffffff', tc:'#ffffff', size:100, green:false, r:'', topic:'' }, st.gl || {});
 if(!/^glowup[a-z0-9]{6,40}$/.test(gl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); gl.topic = 'glowupgl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 if(!gl.r) gl.r = Date.now().toString(36);
 const GLHE = {'rose':'ורד','tiktok':'טיקטוק','heart me':'לב','gg':'GG','ice cream cone':'גלידה','finger heart':'לב באצבעות','rosa':'זר ורדים','perfume':'בושם','doughnut':'סופגנייה','hand hearts':'לב בידיים','confetti':'קונפטי','corgi':'קורגי','money gun':'אקדח כסף','galaxy':'גלקסיה','lion':'אריה','universe':'יקום','game controller':'שלט משחק'};
@@ -2242,7 +2244,7 @@ function glList(){
 function glDraw(anim){
   $('glName').value = gl.gift; $('glGoal').value = gl.goal; $('glTitle').value = gl.title; $('glBc').value = gl.bc; $('glTc').value = gl.tc;
   $('glSize').value = gl.size; $('glSizeV').textContent = gl.size; $('glGreen').checked = !!gl.green;
-  const box = $('glBox').style; box.setProperty('--bc', gl.bc); box.setProperty('--tc', gl.tc);
+  const box = $('glBox').style; box.setProperty('--bc', gl.bc); $('glText').style.color = glCount >= gl.goal ? '' : gl.bc; box.setProperty('--tc', gl.tc);
   $('glTitleOut').textContent = gl.title; $('glTitleOut').hidden = !gl.title;
   const w = $('glPicW'), pic = glPicOf(gl.gift); w.textContent = '';
   if(pic){ const im = document.createElement('img'); im.className = 'glpic'; im.src = pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; w.append(im); }
@@ -2255,7 +2257,7 @@ function glDraw(anim){
   document.querySelectorAll('#glList .glgift').forEach(b => b.setAttribute('aria-checked', String(b.dataset.name === gl.gift.toLowerCase())));
   const u = glUrl(), o = $('glOpen'); $('glLink').value = u;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
-  $('glMsg').textContent = st.user ? 'סופרים רק את "' + glHe(gl.gift) + '". כל מתנה כזאת מוסיפה לפס, כולל כמה לחיצות ברצף.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+  $('glMsg').textContent = st.user ? 'סופרים רק את "' + glHe(gl.gift) + '". כל מתנה כזאת מעלה את המספר, כולל כמה לחיצות ברצף.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
 }
 $('glName').addEventListener('change', () => { gl.gift = $('glName').value.trim() || 'Rose'; persist(); glList(); glDraw(); });
 $('glGoal').addEventListener('input', () => { const v = Math.floor(+$('glGoal').value); if(v >= 1 && v <= 1000000){ gl.goal = v; persist(); glDraw(); } });
@@ -2265,7 +2267,7 @@ $('glTc').addEventListener('input', () => { gl.tc = $('glTc').value; persist(); 
 $('glSize').addEventListener('input', () => { gl.size = +$('glSize').value; persist(); glDraw(); });
 $('glGreen').addEventListener('change', () => { gl.green = $('glGreen').checked; persist(); glDraw(); });
 $('glDemo').addEventListener('click', () => { glCount = glCount >= gl.goal ? 0 : glCount + Math.max(1, Math.round(gl.goal / 10)); glDraw(true); });
-$('glReset').addEventListener('click', () => { gl.r = Date.now().toString(36); persist(); glDraw(); $('glResetMsg').textContent = 'הספירה אופסה. מעתיקים את הקישור החדש ל־LIVE Studio (או מרעננים שם את הקישור), והפס יתחיל מ־0.'; });
+$('glReset').addEventListener('click', () => { gl.r = Date.now().toString(36); persist(); glDraw(); $('glResetMsg').textContent = 'הספירה אופסה. מעתיקים את הקישור החדש ל־LIVE Studio, והמספר יתחיל מ־0.'; });
 $('glCopy').addEventListener('click', async () => {
   const u = glUrl(); if(!u){ glDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('glMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
