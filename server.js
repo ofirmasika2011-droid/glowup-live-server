@@ -268,3 +268,18 @@ http.createServer(async (req, res) => {
   }
   send(res, 404, { state: 'not_found' });
 }).listen(PORT, () => console.log('GlowUp gift server on', PORT));
+
+// Load TikTok's gift list (names, prices, pictures) once the server starts, so the site can show real gift
+// pictures even before anyone goes live. Lives fill in more as they happen.
+async function preloadGifts() {
+  if (process.env.DEV_TEST || GIFTPICS.size >= 20) return;
+  try {
+    const c = new TikTokLiveConnection('tiktok');
+    const list = await c.fetchAvailableGifts('').catch(() => null) || await c.fetchAvailableGifts('7000000000000000000').catch(() => null) || [];
+    let n = 0;
+    for (const g of list) { const before = GIFTPICS.size; rememberGift(g.name, (g.image?.url_list || []).find(x => x.startsWith('https://') && !/\.heic/i.test(x)), g.diamond_count); if (GIFTPICS.size > before) n++; }
+    console.log('[gifts] preloaded', n, 'gift pictures from TikTok');
+  } catch (e) { console.log('[gifts] preload failed:', e.message); }
+}
+setTimeout(preloadGifts, 3000);
+setInterval(preloadGifts, 6 * 60 * 60 * 1000);
