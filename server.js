@@ -13,8 +13,8 @@ const SITE = page(['./index.html', './public/index.html']);
 const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
-const ALERTS = page(['./alerts.html']); // "התראות": new-follower alert for TikTok LIVE Studio
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
+const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -226,6 +226,10 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SUBATHON);
   }
+  if ((url.pathname === '/burst' || url.pathname === '/burst.html') && BURST && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(BURST);
+  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
@@ -233,10 +237,6 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/goal' || url.pathname === '/goal.html') && GOAL && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(GOAL);
-  }
-  if ((url.pathname === '/alerts' || url.pathname === '/alerts.html') && ALERTS && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(ALERTS);
   }
   if ((url.pathname === '/toplikes' || url.pathname === '/toplikes.html') && TOPLIKES && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });

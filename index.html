@@ -446,6 +446,8 @@ nav .acts{margin-inline-start:auto}
 #fxPill{display:none}
 
 .fxh2{margin-top:14px}
+.fxbstage{padding:0;background:#222;min-height:0}
+#fxCv3{width:100%;height:300px;display:block}
 .fxgem{display:grid;justify-items:center;gap:calc(var(--gs) * .35)}
 .fxgem.pop{animation:fxbpop .45s cubic-bezier(.2,1.4,.4,1)}
 .fxgem .fgg{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
@@ -527,7 +529,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -858,6 +860,11 @@ nav .acts{margin-inline-start:auto}
         <div class="fxstage"><div class="fxcard" id="fxCard2"><h4 id="fxCTitle2">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed2"></div></div></div>
         <div class="fxlink"><input type="text" id="fxLink2" readonly aria-label="קישור לעיצוב פס שחור"><button class="btn dark" type="button" id="fxCopy2">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen2" target="_blank" rel="noopener">חיבור ללייב</a></div>
+        <h3 class="fxh2">עיצוב 3: זיקוק מתנה</h3>
+        <p class="hint">התמונה של המתנה עפה למסך עם שובל של ניצוצות, מתפוצצת לעיגול של תמונות וכוכבים, והשם של מי שתרם זוהר באמצע. כל מתנה מקבלת זיקוק משלה.</p>
+        <div class="fxstage fxbstage"><canvas id="fxCv3" aria-label="תצוגה מקדימה של זיקוק מתנה"></canvas></div>
+        <div class="fxlink"><input type="text" id="fxLink3" readonly aria-label="קישור לעיצוב זיקוק מתנה"><button class="btn dark" type="button" id="fxCopy3">העתקה</button></div>
+        <div class="row"><a class="fxlivebtn" id="fxOpen3" target="_blank" rel="noopener">חיבור ללייב</a></div>
         <p class="hint" id="fxMsg" role="status"></p>
         <h3>איך מוסיפים ל־TikTok LIVE Studio</h3>
         <ol class="fxsteps">
@@ -936,39 +943,6 @@ nav .acts{margin-inline-start:auto}
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד, והטבלה מתמלאת כשצופים שולחים לייקים.</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band fxsec" id="alerts">
-  <div class="wrap">
-    <h2>התראות</h2>
-    <p class="lead">כשמישהו עושה לכם עוקב בלייב, מופיעה על המסך התראה עם תמונת הפרופיל והשם שלו, ומתחת הטקסט שתבחרו. כמה עוקבים ביחד מופיעים אחד אחרי השני.</p>
-    <div class="fxgrid">
-      <div class="fxbox">
-        <h3>הגדרות</h3>
-        <label for="alMsg">הטקסט מתחת לשם<input id="alMsg" type="text" maxlength="40"></label>
-        <label for="alDur"><span>כמה זמן ההתראה על המסך: <span id="alDurV"></span> שניות</span><input id="alDur" type="range" min="3" max="12" step="1"></label>
-        <h3>צבעים</h3>
-        <div class="fxtwo">
-          <label for="alNc">השם<input id="alNc" type="color"></label>
-          <label for="alTc">הטקסט<input id="alTc" type="color"></label>
-          <label for="alRc">הניצוצות והכוכב<input id="alRc" type="color"></label>
-        </div>
-        <label class="chk"><input type="checkbox" id="alGreen">רקע ירוק (לחיתוך ב־OBS)</label>
-        <div class="row"><a class="fxlivebtn" id="alOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
-      </div>
-      <div class="fxbox">
-        <h3>תצוגה מקדימה</h3>
-        <div class="alstage"><div class="alx" id="alBox"><span class="alav" id="alAv"></span><div class="alnm" id="alNm" dir="auto"></div><svg class="alstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><div class="altx" id="alTx" dir="auto"></div></div></div>
-        <h3>קישור ל־TikTok LIVE Studio</h3>
-        <div class="fxlink"><input type="text" id="alLink" readonly aria-label="קישור להתראות"><button class="btn dark" type="button" id="alCopy">העתקה</button></div>
-        <p class="hint" id="alMsgOut" role="status"></p>
-        <ol class="fxsteps">
-          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
-          <li>הקישור מתחבר ללייב לבד. כשאין עוקב חדש, לא רואים כלום על המסך.</li>
         </ol>
       </div>
     </div>
@@ -1902,7 +1876,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal','jar','subathon'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','goal','jar','subathon'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1914,7 +1888,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal','jar','subathon'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','goal','jar','subathon'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -2115,10 +2089,20 @@ $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked;
 const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc'};
 for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
+const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); return FXBASE + '/burst?' + p; };
 function fxLinks2(){
   const u = fxUrl('bar'), o = $('fxOpen2'); $('fxLink2').value = u; $('fxCTitle2').textContent = fx.title;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  const u3 = fxUrl3(), o3 = $('fxOpen3'); $('fxLink3').value = u3;
+  if(u3) o3.href = u3; else o3.removeAttribute('href'); o3.setAttribute('aria-disabled', u3 ? 'false' : 'true');
+  if(fxBurst) fxBurst.setColor(/^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447');
 }
+let fxBurst = null;
+$('fxCopy3').addEventListener('click', async () => {
+  const u = fxUrl3(); if(!u){ fxDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של זיקוק המתנה הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('fxLink3').select(); $('fxMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
 $('fxCopy2').addEventListener('click', async () => {
   const u = fxUrl('bar'); if(!u){ fxDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של הפס השחור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
@@ -2139,7 +2123,9 @@ $('fxDemo').addEventListener('click', () => {
   if(fxGiftPics.length){ const g = fxGiftPics[Math.max(0, Math.floor((fxStep + 1) * fxGiftPics.length / S.length) - 1)]; /* from small gifts to big ones */ gift = g.name; pic = g.img; coins = g.coins; }
   if(!fxGiftPics.length && pics.length){ const [k, u] = pics[fxStep % pics.length]; const c = catBy(k); gift = c ? c[1] : k; pic = u; }
   $('fxMsg').textContent = (pics.length || fxGiftPics.length) ? '' : 'בתצוגה המקדימה מופיעות התמונות שהעליתם למתנות בסטודיו (כפתור "תמונה" ברשימת המתנות). בלייב התמונות של המתנה ושל השולח מגיעות ישר מטיקטוק.';
-  fxDemoGift = { who, gift, pic, coins }; fxFeedDraw(true); { const c = $('fxCard'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } return;
+  fxDemoGift = { who, gift, pic, coins }; fxFeedDraw(true);
+  if(!fxBurst) fxBurst = createBurst($('fxCv3'), { nc: /^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447', scale: 1 }); else fxBurst.size();
+  fxBurst.add({ who, gift, count: 1, img: pic, emoji: '🎁' }); { const c = $('fxCard'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } return;
   const pill = $('fxPill'); pill.classList.remove('wait');
   [...pill.children].forEach(c => { if(!c.classList.contains('fxshine')) c.remove(); });
   const part = (c, t, to) => { const x = document.createElement('span'); x.className = c; x.textContent = t; (to || pill).append(x); return x; };
@@ -2274,33 +2260,6 @@ $('tlCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#toplikes') tlDraw(); });
 tlDraw();
-}
-// ---------- Follower alerts (for TikTok LIVE Studio) ----------
-{
-const ALBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const al = st.al = Object.assign({ msg:'תודה על העוקב!', dur:5, nc:'#3ccfb0', tc:'#eeeeee', rc:'#ffc61a', green:false, topic:'' }, st.al || {});
-if(!/^glowup[a-z0-9]{6,40}$/.test(al.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); al.topic = 'glowupal' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const ALC = { alNc:'nc', alTc:'tc', alRc:'rc' };
-const alUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:al.topic, msg:al.msg, dur:String(al.dur) }); for(const k of Object.values(ALC)) p.set(k, al[k]); if(al.green) p.set('green', '1'); return ALBASE + '/alerts?' + p; };
-function alDraw(){
-  $('alMsg').value = al.msg; $('alDur').value = al.dur; $('alDurV').textContent = al.dur; $('alGreen').checked = !!al.green;
-  const box = $('alBox').style; for(const id in ALC){ const k = ALC[id]; $(id).value = al[k]; if(/^#[0-9a-f]{6}$/i.test(al[k])) box.setProperty('--' + k, al[k]); }
-  $('alNm').textContent = 'Zerody'; $('alAv').textContent = 'Z'; $('alTx').textContent = al.msg;
-  const u = alUrl(), o = $('alOpen'); $('alLink').value = u;
-  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
-  $('alMsgOut').textContent = st.user ? 'בתצוגה המקדימה יש שם לדוגמה. בלייב יופיעו השם והתמונה של מי שעשה עוקב.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
-}
-$('alMsg').addEventListener('input', () => { al.msg = $('alMsg').value.trim() || 'תודה על העוקב!'; persist(); alDraw(); });
-$('alDur').addEventListener('input', () => { al.dur = +$('alDur').value; persist(); alDraw(); });
-$('alGreen').addEventListener('change', () => { al.green = $('alGreen').checked; persist(); alDraw(); });
-for(const id in ALC) $(id).addEventListener('input', () => { al[ALC[id]] = $(id).value; persist(); alDraw(); });
-$('alCopy').addEventListener('click', async () => {
-  const u = alUrl(); if(!u){ alDraw(); return; }
-  try { await navigator.clipboard.writeText(u); $('alMsgOut').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
-  catch(e) { $('alLink').select(); $('alMsgOut').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
-});
-addEventListener('hashchange', () => { if(location.hash === '#alerts') alDraw(); });
-alDraw();
 }
 // ---------- Donation goal (for TikTok LIVE Studio) ----------
 {
@@ -2510,6 +2469,91 @@ function createJar(cv, opt){
   return { drop, clear, size, setItem(r){ R = r; geo(); for(const p of items) p.r = R; kick(); }, count: () => items.length, list: () => items.map(p => p.src || p.emoji) };
 }
 /*JAR ENGINE END*/
+/*BURST ENGINE START*/
+// Gift firework: the gift picture swoops in with a trail of sparks, bursts into a ring of its pictures and stars,
+// and the donor's name glows in the middle.
+function createBurst(cv, opt){
+  const ctx = cv.getContext('2d'), queue = [], sparks = [], pics = new Map();
+  let W = 0, H = 0, dpr = 1, cur = null, raf = 0, nc = opt.nc || '#ffd447';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  function pic(src){
+    if(!/^https:\/\//.test(src || '')) return null;
+    let p = pics.get(src); if(p) return p;
+    p = new Image(); p.referrerPolicy = 'no-referrer'; p.src = src; pics.set(src, p); return p;
+  }
+  function add(e){
+    const key = (e.who || '') + '|' + (e.gift || '');
+    const last = queue[queue.length - 1];
+    if(last && last.key === key){ last.count += e.count || 1; return; } // clicks in a row: one firework, x count
+    queue.push({ key, who: e.who || '', gift: e.gift || '', count: e.count || 1, img: pic(e.img), emoji: e.emoji || '🎁' });
+    if(queue.length > 15) queue.splice(0, queue.length - 15);
+    if(!raf) raf = requestAnimationFrame(frame);
+  }
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function star(x, y, r, rot, a){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.beginPath();
+    for(let i = 0; i < 10; i++){ const rr = i % 2 ? r * 0.45 : r, an = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+    ctx.closePath(); ctx.fillStyle = '#ffd84a'; ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 10; ctx.fill(); ctx.restore();
+  }
+  function giftAt(e, x, y, s, rot, a){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a;
+    if(e.img && e.img.complete && e.img.naturalWidth) ctx.drawImage(e.img, -s / 2, -s / 2, s, s);
+    else { ctx.font = s * 0.8 + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e.emoji, 0, s * 0.05); }
+    ctx.restore();
+  }
+  function spark(x, y, vx, vy, life, col){ sparks.push({ x, y, vx, vy, life, max: life, col }); if(sparks.length > 400) sparks.shift(); }
+  const FLY = 1100, HOLD = 2600, OUT = 700, TOTAL = FLY + HOLD + OUT;
+  function frame(now){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if(!cur && queue.length){ cur = queue.shift(); cur.t0 = now; cur.side = Math.random() < .5 ? -1 : 1; cur.burst = false; }
+    const cx = W / 2, cy = H * 0.5, S = Math.min(W, H) / 400 * (opt.scale || 1);
+    if(cur){
+      const t = now - cur.t0;
+      if(t < FLY){
+        // swoop in on a curve from below, spinning, with a sparkly comet tail
+        const k = ease(t / FLY), x0 = cx + cur.side * W * 0.42, y0 = H + 40;
+        const qx = cx - cur.side * W * 0.30, qy = H * 0.15;
+        const x = (1 - k) * (1 - k) * x0 + 2 * (1 - k) * k * qx + k * k * cx, y = (1 - k) * (1 - k) * y0 + 2 * (1 - k) * k * qy + k * k * cy;
+        const s = (46 + 30 * k) * S;
+        for(let i = 0; i < (reduce ? 1 : 4); i++) spark(x + (Math.random() - .5) * 10, y + (Math.random() - .5) * 10, (Math.random() - .5) * .6, (Math.random() - .5) * .6 + .3, 500 + Math.random() * 400, Math.random() < .5 ? '#ffe680' : '#ff9ad5');
+        giftAt(cur, x, y, s, k * Math.PI * 4 * cur.side, 1);
+      } else {
+        const b = t - FLY;
+        if(!cur.burst){ cur.burst = true; for(let i = 0; i < (reduce ? 10 : 50); i++){ const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 4; spark(cx, cy, Math.cos(a) * v, Math.sin(a) * v, 600 + Math.random() * 600, ['#ffe680', '#fff', '#ff9ad5', '#9be7ff'][i % 4]); } }
+        const k = ease(Math.min(1, b / 700)), fade = b > HOLD ? Math.max(0, 1 - (b - HOLD) / OUT) : 1;
+        // flash
+        if(b < 220){ ctx.save(); ctx.globalAlpha = 1 - b / 220; const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120 * S); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S); ctx.restore(); }
+        // ring of gift pictures, and stars between them
+        const N = 12, R = (40 + 105 * k) * S, spin = b / 4000;
+        for(let i = 0; i < N; i++){ const a = i / N * Math.PI * 2 + spin; giftAt(cur, cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.92, 34 * S, a + Math.PI / 2, fade); }
+        for(let i = 0; i < N; i++){ const a = (i + .5) / N * Math.PI * 2 - spin * 1.4, r = R * 0.72; star(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.92, (8 + 3 * Math.sin(b / 180 + i)) * S, b / 500 + i, fade); }
+        // the donor's name, glowing
+        const nk = ease(Math.min(1, b / 500)), fs = Math.round(34 * S);
+        ctx.save(); ctx.globalAlpha = nk * fade; ctx.translate(cx, cy); ctx.scale(.6 + .4 * nk, .6 + .4 * nk); ctx.rotate(-0.05);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+        ctx.font = '900 ' + fs + 'px Adapter, Rubik, Heebo, sans-serif';
+        const name = cur.who.length > 16 ? cur.who.slice(0, 16) + '…' : cur.who;
+        ctx.shadowColor = nc; ctx.shadowBlur = 22; ctx.fillStyle = nc; ctx.fillText(name, 0, 0);
+        ctx.shadowBlur = 8; ctx.fillStyle = '#fffbe6'; ctx.globalAlpha = nk * fade * .55; ctx.fillText(name, 0, 0);
+        if(cur.count > 1){ ctx.globalAlpha = nk * fade; ctx.font = '700 ' + Math.round(fs * .7) + 'px FredokaNum, Rubik, sans-serif'; ctx.direction = 'ltr'; ctx.shadowBlur = 14; ctx.fillStyle = nc; ctx.fillText('x' + cur.count, 0, fs * 0.95); }
+        ctx.restore();
+        if(t >= TOTAL) cur = null;
+      }
+    }
+    // sparks
+    for(let i = sparks.length - 1; i >= 0; i--){
+      const p = sparks[i]; p.life -= 16; if(p.life <= 0){ sparks.splice(i, 1); continue; }
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= .985; p.vy *= .985;
+      ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.3); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if(cur || queue.length || sparks.length) raf = requestAnimationFrame(frame); else { raf = 0; ctx.clearRect(0, 0, W, H); }
+  }
+  addEventListener('resize', size); size();
+  return { add, size, setColor(c){ nc = c; }, setScale(s){ opt.scale = s; } };
+}
+/*BURST ENGINE END*/
 // ---------- Gift jar (for TikTok LIVE Studio) ----------
 {
 const JRBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
@@ -2604,7 +2648,7 @@ sbDraw();
 }
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen' };
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
