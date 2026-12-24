@@ -495,10 +495,12 @@ nav .acts{margin-inline-start:auto}
 .jrcoin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 
 /* ---- subathon timer page ---- */
-.sbstage{border-radius:22px;padding:18px 12px 70px;display:grid;place-items:start center;background:#2d0b40}
-.sbx{--c1:#4fe3ff;--c2:#b26bff;position:relative;width:100%;max-width:400px;padding:12px 14px 10px;border-radius:24px;background:linear-gradient(160deg,#151a3a,#0b0d22);box-shadow:0 0 0 2px color-mix(in srgb,var(--c1) 55%,transparent),0 0 24px color-mix(in srgb,var(--c2) 45%,transparent);display:grid;justify-items:center;gap:2px}
+.sbstage{border-radius:22px;padding:26px 12px;display:grid;place-items:center;background:#2d0b40}
+.sbx{--c1:#4fe3ff;--c2:#fff;display:grid;justify-items:center}
 .sbtitle{font:900 22px/1.1 Adapter,Rubik,sans-serif;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sbtime{font:700 64px/1 FredokaNum,Rubik,sans-serif;direction:ltr;color:#fff;text-shadow:0 0 10px var(--c1),0 0 24px color-mix(in srgb,var(--c2) 70%,transparent)}
+.sbtime{font:700 68px/1 FredokaNum,Rubik,sans-serif;direction:ltr;color:var(--c2);text-shadow:0 0 10px var(--c1),0 0 24px color-mix(in srgb,var(--c1) 60%,transparent)}
+.sbtime.bump{animation:sbbump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sbbump{40%{transform:scale(1.08)}}
 .sbrules{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .sbrule{padding:3px 10px;border-radius:999px;background:#ffffff12;font:700 14px/1.2 Adapter,Rubik,sans-serif;color:#dfe6ff}
 .sbrule b{font-family:FredokaNum,Rubik,sans-serif;color:#7dffb5;direction:ltr;unicode-bidi:isolate}
@@ -1049,7 +1051,7 @@ nav .acts{margin-inline-start:auto}
 <section class="band fxsec" id="subathon">
   <div class="wrap">
     <h2>טיימר סבאתון</h2>
-    <p class="lead">טיימר שסופר אחורה בלייב, וכל עוקב חדש וכל מטבע שתורמים מוסיפים לו זמן. ככה הצופים מאריכים את הלייב בעצמם.</p>
+    <p class="lead">טיימר שסופר אחורה בלייב, רק הספרות בלי רקע. כל עוקב חדש וכל מטבע שתורמים מוסיפים לו זמן. ככה הצופים מאריכים את הלייב בעצמם.</p>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>הזמן</h3>
@@ -1060,17 +1062,16 @@ nav .acts{margin-inline-start:auto}
         </div>
         <p class="hint" id="sbRuleHint"></p>
         <h3>עיצוב</h3>
-        <label for="sbTitle">כותרת<input id="sbTitle" type="text" maxlength="30"></label>
         <div class="fxtwo">
-          <label for="sbC1">צבע 1<input id="sbC1" type="color"></label>
-          <label for="sbC2">צבע 2<input id="sbC2" type="color"></label>
+          <label for="sbC2">צבע הספרות<input id="sbC2" type="color"></label>
+          <label for="sbC1">צבע הזוהר<input id="sbC1" type="color"></label>
         </div>
         <label for="sbSize"><span>גודל: <span id="sbSizeV"></span>%</span><input id="sbSize" type="range" min="50" max="160" step="5"></label>
         <label class="chk"><input type="checkbox" id="sbGreen">רקע ירוק (לחיתוך ב־OBS)</label>
       </div>
       <div class="fxbox">
         <h3>תצוגה מקדימה</h3>
-        <div class="sbstage"><div class="sbx" id="sbBox"><div class="sbtitle" id="sbTitleOut">סבאתון</div><div class="sbtime" id="sbTime">01:00:00</div><div class="sbrules" id="sbRules"></div><div class="sbpops" id="sbPops"></div></div></div>
+        <div class="sbstage"><div class="sbx" id="sbBox"><div class="sbtime" id="sbTime">01:00:00</div></div></div>
         <div class="row"><button class="btn alt" type="button" id="sbDemo">דוגמה: מישהו תרם</button></div>
         <h3>קישור ל־TikTok LIVE Studio</h3>
         <div class="fxlink"><input type="text" id="sbLink" readonly aria-label="קישור לטיימר סבאתון"><button class="btn dark" type="button" id="sbCopy">העתקה</button></div>
@@ -2557,7 +2558,8 @@ jrDraw(); if(location.hash === '#jar') setTimeout(jrDraw, 0);
 // ---------- Subathon timer (for TikTok LIVE Studio) ----------
 {
 const SBBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const sb = st.sb = Object.assign({ start:60, fs:60, cs:10, title:'סבאתון', c1:'#4fe3ff', c2:'#b26bff', size:100, green:false, topic:'' }, st.sb || {});
+const sb = st.sb = Object.assign({ start:60, fs:60, cs:10, title:'סבאתון', c1:'#4fe3ff', c2:'#ffffff', size:100, green:false, topic:'' }, st.sb || {});
+if(sb.c2 === '#b26bff') sb.c2 = '#ffffff';
 if(!/^glowup[a-z0-9]{6,40}$/.test(sb.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); sb.topic = 'glowupsb' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const sbAdd = s => { s = Math.round(Math.abs(s)); return s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const sbFmt = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
@@ -2567,17 +2569,14 @@ const sbUrl = (panel) => {
   const p = new URLSearchParams({ u:st.user.handle.toLowerCase(), t:sb.topic, start:String(sb.start) });
   if(panel){ p.set('panel', '1'); return SBBASE + '/subathon?' + p; }
   p.set('show', '1'); p.set('fs', String(sb.fs)); p.set('cs', String(sb.cs));
-  if(sb.title !== 'סבאתון') p.set('title', sb.title); p.set('c1', sb.c1); p.set('c2', sb.c2); if(+sb.size !== 100) p.set('size', String(sb.size)); if(sb.green) p.set('green', '1');
+  p.set('c1', sb.c1); p.set('c2', sb.c2); if(+sb.size !== 100) p.set('size', String(sb.size)); if(sb.green) p.set('green', '1');
   return SBBASE + '/subathon?' + p;
 };
 function sbDraw(){
-  $('sbStart').value = sb.start; $('sbFs').value = sb.fs; $('sbCs').value = sb.cs; $('sbTitle').value = sb.title; $('sbC1').value = sb.c1; $('sbC2').value = sb.c2;
+  $('sbStart').value = sb.start; $('sbFs').value = sb.fs; $('sbCs').value = sb.cs; $('sbC1').value = sb.c1; $('sbC2').value = sb.c2;
   $('sbSize').value = sb.size; $('sbSizeV').textContent = sb.size; $('sbGreen').checked = !!sb.green;
   const box = $('sbBox').style; box.setProperty('--c1', sb.c1); box.setProperty('--c2', sb.c2);
-  $('sbTitleOut').textContent = sb.title; $('sbTime').textContent = sbFmt(sb.start * 60 + sbPrev);
-  const r = $('sbRules'); r.textContent = '';
-  const rule = (label, sec) => { const d = document.createElement('div'); d.className = 'sbrule'; d.append(label + ' '); const b = document.createElement('b'); b.textContent = '+' + sbAdd(sec); d.append(b); r.append(d); };
-  if(+sb.fs) rule('עוקב', sb.fs); if(+sb.cs) rule('🪙 מטבע', sb.cs);
+  $('sbTime').textContent = sbFmt(sb.start * 60 + sbPrev);
   $('sbRuleHint').textContent = 'למשל: ורד (מטבע 1) מוסיף ' + sbAdd(sb.cs) + ', ומתנה של 100 מטבעות מוסיפה ' + sbAdd(sb.cs * 100) + '.';
   const u = sbUrl(false), o = $('sbOpen'), pn = $('sbPanel'); $('sbLink').value = u;
   if(u){ o.href = u; pn.href = sbUrl(true); } else { o.removeAttribute('href'); pn.removeAttribute('href'); }
@@ -2586,7 +2585,6 @@ function sbDraw(){
 }
 const sbNum = (id, key, lo, hi) => $(id).addEventListener('input', () => { const v = Math.floor(+$(id).value); if($(id).value !== '' && v >= lo && v <= hi){ sb[key] = v; sbPrev = 0; persist(); sbDraw(); } });
 sbNum('sbStart', 'start', 1, 6000); sbNum('sbFs', 'fs', 0, 3600); sbNum('sbCs', 'cs', 0, 3600);
-$('sbTitle').addEventListener('input', () => { sb.title = $('sbTitle').value.trim() || 'סבאתון'; persist(); sbDraw(); });
 $('sbC1').addEventListener('input', () => { sb.c1 = $('sbC1').value; persist(); sbDraw(); });
 $('sbC2').addEventListener('input', () => { sb.c2 = $('sbC2').value; persist(); sbDraw(); });
 $('sbSize').addEventListener('input', () => { sb.size = +$('sbSize').value; persist(); sbDraw(); });
@@ -2595,8 +2593,7 @@ $('sbDemo').addEventListener('click', () => {
   const ex = [['Zerody', 5], ['מסיקה', 1], ['Snoke', 30], ['עוקב חדש', 0]][Math.floor(Math.random() * 4)];
   const sec = ex[1] ? ex[1] * sb.cs : +sb.fs; if(!sec) return;
   sbPrev += sec; sbDraw();
-  const p = document.createElement('div'); p.className = 'sbpop'; p.append(ex[0] + ' '); const b = document.createElement('b'); b.textContent = '+' + sbAdd(sec); p.append(b);
-  p.style.marginLeft = (Math.random() * 140 - 70) + 'px'; $('sbPops').append(p); setTimeout(() => p.remove(), 2500);
+  const t = $('sbTime'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump');
 });
 $('sbCopy').addEventListener('click', async () => {
   const u = sbUrl(false); if(!u){ sbDraw(); return; }
