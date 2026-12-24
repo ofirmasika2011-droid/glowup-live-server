@@ -2098,6 +2098,13 @@ function fxLinks2(){
   if(fxBurst) fxBurst.setColor(/^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447');
 }
 let fxBurst = null;
+// the firework preview plays by itself every few seconds while the effects page is open
+setInterval(() => {
+  if(location.hash !== '#effects' || document.hidden) return;
+  const cv = $('fxCv3'); if(!cv || !cv.clientWidth) return;
+  if(!fxBurst) fxBurst = createBurst(cv, { nc: /^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447', scale: 1 });
+  const d = fxDemoGift; fxBurst.add({ who: d.who || 'Snoke', gift: d.gift || 'Rose', count: 1, img: d.pic || '', emoji: '🎁' });
+}, 5500);
 $('fxCopy3').addEventListener('click', async () => {
   const u = fxUrl3(); if(!u){ fxDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של זיקוק המתנה הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
