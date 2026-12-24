@@ -116,7 +116,7 @@ function speakLine(line, he, end){
   }
   const a = new Audio('/tts?l=' + (he || !cfg.auto ? 'iw' : 'en') + '&q=' + encodeURIComponent(line.slice(0, 200)));
   a.volume = cfg.vol; a.playbackRate = cfg.rate; a.onended = end; a.onerror = end;
-  a.play().catch(() => { if(!OV) say('הדפדפן חסם את הקול. לוחצים פעם אחת על "הפעלת ההקראה".'); end(); });
+  a.play().catch(e => { if(!OV) say(e && e.name === 'NotAllowedError' ? 'הדפדפן חסם את הקול. לוחצים פעם אחת על "הפעלת ההקראה".' : 'לא הצלחנו להשמיע את התגובה. מנסים את הבאה.'); end(); });
   current = a;
 }
 let current = null;
@@ -135,7 +135,8 @@ function onChat(m){
   next();
 }
 // ---- live connection ----
-let es = null, retry = 0, poll = 0;
+let es = null, retry = 0, poll = 0, live = false, chats = 0;
+const liveText = () => `מחובר ללייב של @${cfg.user}.` + (on ? ' התגובות מוקראות בקול.' : ' לוחצים "הפעלת ההקראה" כדי לשמוע.') + (chats ? ` (התקבלו ${chats} תגובות)` : '');
 const q = () => `?user=${encodeURIComponent(cfg.user)}&topic=${cfg.topic}`;
 function listen(){
   if(es) return;
@@ -147,21 +148,20 @@ async function start(){
   if(!/^[a-z0-9._]{2,24}$/.test(cfg.user)) return;
   listen();
   if(!OV) say('מתחברים ללייב… (אם השרת ישן, זה יכול לקחת עד דקה)');
-  try { const r = await (await fetch('/start' + q())).json(); if(!OV) say(r.state === 'connected' ? `מחובר ללייב של @${cfg.user}. התגובות יוקראו בקול.` : r.state === 'offline' ? `הלייב של @${cfg.user} לא פעיל כרגע. כשתפתחו לייב זה יתחבר לבד.` : 'החיבור נכשל, מנסים שוב בעוד רגע.', r.state === 'connected'); } catch(e) { if(!OV) say('לא הצלחנו להגיע לשרת. מנסים שוב בעוד רגע.'); }
+  try { const r = await (await fetch('/start' + q())).json(); live = r.state === 'connected'; if(!OV) say(live ? liveText() : `הלייב של @${cfg.user} לא פעיל כרגע, או שטיקטוק עוד לא נתן להתחבר. מנסים שוב לבד כל כמה שניות.`, live); } catch(e) { if(!OV) say('לא הצלחנו להגיע לשרת. מנסים שוב בעוד רגע.'); }
   clearInterval(poll);
-  poll = setInterval(async () => { try { const s = await (await fetch('/status' + q())).json(); if(s.state !== 'connected') fetch('/start' + q()).catch(() => {}); else if(!OV) say(`מחובר ללייב של @${cfg.user}. התגובות יוקראו בקול.`, true); } catch(e) {} }, 20000);
+  poll = setInterval(async () => { try { const s = await (await fetch('/status' + q())).json(); live = s.state === 'connected'; chats = s.chats || 0; if(!live) fetch('/start' + q()).catch(() => {}); if(!OV) say(live ? liveText() : `מחכים ללייב של @${cfg.user}… מנסים להתחבר שוב.`, live); } catch(e) {} }, 10000);
 }
-if(OV) start();
-else {
+start(); // connect right away: comments show up in the list even before the sound is on
+if(!OV){
   $('go').addEventListener('click', () => {
     on = !on;
     $('go').textContent = on ? '⏸ עצירת ההקראה' : '▶ הפעלת ההקראה';
-    if(on){ if(synth) synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume:0 })); start(); next(); }
+    if(on){ if(synth) synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume:0 })); new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play().catch(() => {}); say(liveText(), live); next(); }
     else { queue = []; if(synth) synth.cancel(); speaking = false; say('ההקראה עצורה.'); }
   });
   $('test').addEventListener('click', () => speakLine('שלום! ככה תישמע ההקראה של הצ\'אט.', true, () => {}));
   $('skip').addEventListener('click', () => { if(synth) synth.cancel(); if(current){ current.pause(); current.onended && current.onended(); current = null; } });
-  say('לוחצים על "הפעלת ההקראה" כדי להתחיל.');
 }
 }
 </script>

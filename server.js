@@ -120,15 +120,17 @@ const topLikers = room => [...(room.likers || new Map()).values()].sort((a, b) =
 
 async function start(user, topic) {
   const old = rooms.get(user);
+  let keep = [];
   if (old) {
     old.topics.add(topic); old.last = Date.now();
     if (old.state === 'connected' || old.state === 'connecting') return old;
+    keep = [...old.topics]; // reconnecting: every page that was listening keeps getting messages
     try { await old.conn.disconnect(); } catch (e) {}
     rooms.delete(user);
   }
   if (rooms.size >= MAX_ROOMS) return { state: 'full' };
   const conn = new TikTokLiveConnection(user, { enableExtendedGiftInfo: true });
-  const room = { conn, topics: new Set([topic]), state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
+  const room = { conn, topics: new Set([...keep, topic]), chats: 0, state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
   rooms.set(user, room);
   conn.on(WebcastEvent.GIFT, d => {
     let g; try { g = giftOf(d, room); } catch (e) { console.error('gift parse', e.message); return; }
@@ -164,7 +166,8 @@ async function start(user, topic) {
   // chat comments, for the read-aloud chat ("צ'אט מוקרא")
   conn.on(WebcastEvent.CHAT, d => {
     const cu = d.user || {}; const text = String(d.comment || '').slice(0, 300); if (!text.trim()) return;
-    room.last = Date.now();
+    room.last = Date.now(); room.chats = (room.chats || 0) + 1;
+    if (room.chats <= 3) console.log(`[${user}] chat from ${cu.nickname || cu.uniqueId || '?'}: ${text.slice(0, 40)}`);
     const msg = { kind: 'chat', who: cu.nickname || cu.uniqueId || '', handle: cu.uniqueId || '', avatar: avatarOf(cu), text, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
@@ -294,7 +297,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, chats: r.chats || 0, topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
