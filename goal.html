@@ -49,7 +49,10 @@ body.green{background:#00b140}
   <div class="bar" id="bar"><div class="fill" id="fill"></div><div class="btext" id="btext">0 / 50</div></div>
   <div class="donel" id="donel" hidden>המטרה הושלמה!</div>
 </div>
+<script src="/sounds.js"></script>
 <script>
+const SND = new URLSearchParams(location.search).get('snd') || 'none', SV = Math.max(0, Math.min(100, +(new URLSearchParams(location.search).get('sv') || 80))) / 100; // donation sound
+const ding = () => window.GlowSound && GlowSound.play(SND, SV);
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -109,6 +112,7 @@ function listen(){
     let m; try { m = JSON.parse(e.data); } catch(err) { return; }
     if(!m || m.kind || !m.gift || !same(m.gift)) return;
     if(m.img) setPic(m.img);
+    ding();
     count += Math.max(1, +m.count || 1); store.set(KEY, count); draw(true);
   };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };

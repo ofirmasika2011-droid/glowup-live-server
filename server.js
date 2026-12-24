@@ -14,6 +14,7 @@ const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift b
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
+const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
@@ -225,6 +226,10 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SUBATHON);
+  }
+  if (url.pathname === '/sounds.js' && SOUNDS && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(SOUNDS);
   }
   if ((url.pathname === '/burst' || url.pathname === '/burst.html') && BURST && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });

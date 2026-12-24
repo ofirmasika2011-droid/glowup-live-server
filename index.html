@@ -446,6 +446,8 @@ nav .acts{margin-inline-start:auto}
 #fxPill{display:none}
 
 .fxh2{margin-top:14px}
+.sndbox{display:grid;gap:10px}.sndbox h3{margin:0}
+.sndrow{display:flex;gap:8px;align-items:center}.sndrow select{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .fxbstage{padding:0;min-height:0}
 #fxCv3{width:100%;height:300px;display:block}
 .fxgem{display:grid;justify-items:center;gap:calc(var(--gs) * .35)}
@@ -847,6 +849,7 @@ nav .acts{margin-inline-start:auto}
           <label for="fxNc">צבע השם<input id="fxNc" type="color"></label>
           <label for="fxGc">צבע שם המתנה<input id="fxGc" type="color"></label>
         </div>
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="fxGreen">רקע ירוק (לחיתוך ב־OBS)</label>
         <div class="row"><button class="btn alt" type="button" id="fxDemo">הצגת דוגמה</button></div>
         <p class="hint">ההגדרות חלות על שני העיצובים. בצד בוחרים איזה מהם להוסיף ללייב, כל אחד עם קישור משלו.</p>
@@ -966,6 +969,7 @@ nav .acts{margin-inline-start:auto}
           <label for="glTc">צבע הכותרת<input id="glTc" type="color"></label>
         </div>
         <label for="glSize"><span>גודל: <span id="glSizeV"></span>%</span><input id="glSize" type="range" min="60" max="160" step="5"></label>
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="glGreen">רקע ירוק (לחיתוך ב־OBS)</label>
         <div class="row"><a class="fxlivebtn" id="glOpen" target="_blank" rel="noopener">חיבור ללייב</a><button class="btn alt" type="button" id="glReset">איפוס הספירה</button></div>
         <p class="hint" id="glResetMsg" role="status"></p>
@@ -998,6 +1002,7 @@ nav .acts{margin-inline-start:auto}
         <label for="jrItem"><span>גודל המתנות בצנצנת: <span id="jrItemV"></span></span><input id="jrItem" type="range" min="8" max="24" step="1"></label>
         <label class="chk"><input type="checkbox" id="jrTop">להראות מי תרם הכי הרבה</label>
         <label class="chk"><input type="checkbox" id="jrTot">להראות כמה מטבעות יש בסך הכול</label>
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="jrGreen">רקע ירוק (לחיתוך ב־OBS)</label>
         <div class="row"><a class="fxlivebtn" id="jrOpen" target="_blank" rel="noopener">חיבור ללייב</a><button class="btn alt" type="button" id="jrReset">ריקון הצנצנת</button></div>
         <p class="hint" id="jrResetMsg" role="status"></p>
@@ -1041,6 +1046,7 @@ nav .acts{margin-inline-start:auto}
           <label for="sbC1">צבע הזוהר<input id="sbC1" type="color"></label>
         </div>
         <label for="sbSize"><span>גודל: <span id="sbSizeV"></span>%</span><input id="sbSize" type="range" min="50" max="160" step="5"></label>
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="sbGreen">רקע ירוק (לחיתוך ב־OBS)</label>
       </div>
       <div class="fxbox">
@@ -2038,7 +2044,7 @@ const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, ti
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
 fx.mode = 'big'; if(fx.modeV !== 4){ fx.fname = true; fx.look = 'gem'; fx.modeV = 4; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fxUrl = (look) => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); if(look === 'bar') p.set('st', 'bar'); return FXBASE + '/effects?' + p; };
+const fxUrl = (look) => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); if(look === 'bar') p.set('st', 'bar'); sndSet(p); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -2089,7 +2095,7 @@ $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked;
 const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc'};
 for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
-const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); return FXBASE + '/burst?' + p; };
+const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); sndSet(p); return FXBASE + '/burst?' + p; };
 function fxLinks2(){
   const u = fxUrl('bar'), o = $('fxOpen2'); $('fxLink2').value = u; $('fxCTitle2').textContent = fx.title;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
@@ -2098,6 +2104,7 @@ function fxLinks2(){
   if(fxBurst) fxBurst.setColor(/^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447');
 }
 let fxBurst = null;
+addEventListener('glowup-snd', () => fxDraw());
 // the firework preview plays by itself every few seconds while the effects page is open
 // nonstop: a new firework as soon as the last one ends, with different viewers and gifts
 let fxLoopAt = 0, fxLoopN = 0;
@@ -2292,7 +2299,7 @@ const glUrl = () => {
   const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:gl.topic, gift:gl.gift, goal:String(gl.goal), r:gl.r });
   if(gl.title) p.set('title', gl.title); p.set('bc', gl.bc); p.set('tc', gl.tc); if(+gl.size !== 100) p.set('size', String(gl.size)); if(gl.green) p.set('green', '1');
   const pic = glPicOf(gl.gift); if(pic) p.set('pic', pic);
-  return GLBASE + '/goal?' + p;
+  sndSet(p); return GLBASE + '/goal?' + p;
 };
 function glList(){
   // popular gifts, plus the chosen one, plus what matches the search box (TikTok has hundreds)
@@ -2351,6 +2358,7 @@ $('glCopy').addEventListener('click', async () => {
 });
 if(!IN_CLAUDE && !OFFLINE) fetch(GLBASE + '/giftpics').then(r => r.json()).then(l => { if(Array.isArray(l) && l.length){ glPics = l.filter(g => g && /^https:\/\//.test(g.img) && g.name); try { localStorage.setItem('glowup-giftpics', JSON.stringify(glPics)); } catch(e) {} glList(); glDraw(); } }).catch(() => {});
 addEventListener('hashchange', () => { if(location.hash === '#goal'){ glList(); glDraw(); } });
+addEventListener('glowup-snd', () => glDraw());
 glList(); glDraw();
 }
 /*JAR ENGINE START*/
@@ -2567,6 +2575,75 @@ function createBurst(cv, opt){
   return { add, size, setColor(c){ nc = c; }, setScale(s){ opt.scale = s; } };
 }
 /*BURST ENGINE END*/
+/*SOUNDS START*/
+// Donation sounds, made in the browser (no sound files): GlowSound.play(id, volume 0-1)
+window.GlowSound = (() => {
+  const LIST = [
+    ['dingdong', 'דינג דונג'], ['bell', 'פעמון'], ['coins', 'מטבעות'], ['kaching', 'קופה רושמת'], ['magic', 'קסם'],
+    ['pop', 'פופ'], ['tada', 'טה־דה!'], ['levelup', 'עליית שלב'], ['laser', 'לייזר'], ['boing', 'בוינג'], ['applause', 'מחיאות כפיים'], ['harp', 'נבל']
+  ];
+  let ctx = null, last = 0;
+  function ac(){
+    if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ctx = new C(); }
+    if(ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(c, out, { f = 440, f2 = 0, type = 'sine', t = 0, d = .4, a = .005, v = .5 }){
+    const o = c.createOscillator(), g = c.createGain(), s = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, s); if(f2) o.frequency.exponentialRampToValueAtTime(f2, s + d);
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+    o.connect(g); g.connect(out); o.start(s); o.stop(s + d + .05);
+  }
+  function bellTone(c, out, f, t, d, v){ tone(c, out, { f, t, d, v }); tone(c, out, { f: f * 2.76, t, d: d * .5, v: v * .35 }); tone(c, out, { f: f * 5.4, t, d: d * .25, v: v * .15 }); }
+  function noise(c, out, { t = 0, d = .1, v = .4, lo = 800, hi = 6000 }){
+    const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for(let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), st = c.currentTime + t;
+    s.buffer = b; f.type = 'bandpass'; f.frequency.value = Math.sqrt(lo * hi); f.Q.value = .8; g.gain.value = v;
+    s.connect(f); f.connect(g); g.connect(out); s.start(st);
+  }
+  const SOUNDS = {
+    dingdong(c, o){ bellTone(c, o, 659, 0, 1.1, .5); bellTone(c, o, 523, .42, 1.4, .5); },
+    bell(c, o){ bellTone(c, o, 988, 0, 1.6, .5); },
+    coins(c, o){ for(let i = 0; i < 6; i++) tone(c, o, { f: 1800 + Math.random() * 1400, type: 'triangle', t: i * .07 + Math.random() * .03, d: .18, v: .25 }); },
+    kaching(c, o){ noise(c, o, { d: .08, v: .5, lo: 2000, hi: 8000 }); bellTone(c, o, 1319, .08, .9, .45); bellTone(c, o, 1760, .14, .9, .3); },
+    magic(c, o){ [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(c, o, { f, t: i * .06, d: .5, v: .25 })); },
+    pop(c, o){ tone(c, o, { f: 700, f2: 140, d: .14, v: .6 }); },
+    tada(c, o){ [[523, 659, 784], [523, 659, 784, 1047]].forEach((ch, k) => ch.forEach(f => tone(c, o, { f, type: 'sawtooth', t: k * .18, d: k ? .9 : .15, v: .09 }))); },
+    levelup(c, o){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(c, o, { f, type: 'square', t: i * .07, d: .12, v: .12 })); },
+    laser(c, o){ tone(c, o, { f: 1400, f2: 180, type: 'square', d: .3, v: .15 }); },
+    boing(c, o){ tone(c, o, { f: 120, f2: 520, type: 'triangle', d: .35, v: .5 }); tone(c, o, { f: 520, f2: 260, type: 'triangle', t: .2, d: .3, v: .3 }); },
+    applause(c, o){ for(let i = 0; i < 26; i++) noise(c, o, { t: Math.random() * 1.2, d: .05, v: .35 * (1 - i / 40), lo: 900, hi: 5000 }); },
+    harp(c, o){ [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(c, o, { f, type: 'triangle', t: i * .05, d: .9, v: .2 })); }
+  };
+  function play(id, vol){
+    if(!id || id === 'none' || !SOUNDS[id]) return;
+    const now = Date.now(); if(now - last < 220) return; last = now; // a burst of gifts: not a wall of noise
+    const c = ac(); if(!c) return;
+    const g = c.createGain(); g.gain.value = Math.max(0, Math.min(1, vol == null ? .8 : +vol)); g.connect(c.destination);
+    try { SOUNDS[id](c, g); } catch(e) {}
+  }
+  return { LIST, play, unlock: ac };
+})();
+/*SOUNDS END*/
+
+// ---------- donation sound: one choice for every donation page ----------
+function sndCfg(){ return (st.snd = Object.assign({ id:'dingdong', vol:80 }, st.snd || {})); }
+function sndSet(p){ const c = sndCfg(); p.set('snd', c.id); if(c.id !== 'none' && +c.vol !== 80) p.set('sv', String(c.vol)); }
+function sndMount(){
+  const c = sndCfg();
+  document.querySelectorAll('[data-snd]').forEach(box => {
+    const sel = box.querySelector('select'), btn = box.querySelector('button'), vol = box.querySelector('input'), vv = box.querySelector('.sndv');
+    if(!box.dataset.ready){
+      box.dataset.ready = '1';
+      sel.append(new Option('בלי צליל', 'none')); for(const [id, name] of GlowSound.LIST) sel.append(new Option(name, id));
+      sel.addEventListener('change', () => { sndCfg().id = sel.value; persist(); sndMount(); dispatchEvent(new Event('glowup-snd')); GlowSound.play(sel.value, sndCfg().vol / 100); });
+      vol.addEventListener('input', () => { sndCfg().vol = +vol.value; persist(); sndMount(); dispatchEvent(new Event('glowup-snd')); });
+      btn.addEventListener('click', () => { const k = sndCfg(); GlowSound.play(k.id === 'none' ? 'dingdong' : k.id, k.vol / 100); });
+    }
+    sel.value = c.id; vol.value = c.vol; vv.textContent = c.vol; vol.disabled = c.id === 'none';
+  });
+}
 // ---------- Gift jar (for TikTok LIVE Studio) ----------
 {
 const JRBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
@@ -2578,7 +2655,7 @@ const jrUrl = () => {
   const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:jr.topic, r:jr.r });
   if(+jr.size !== 100) p.set('size', String(jr.size)); if(+jr.item !== 13) p.set('item', String(jr.item));
   if(!jr.top) p.set('top', '0'); if(!jr.tot) p.set('tot', '0'); if(jr.green) p.set('green', '1');
-  return JRBASE + '/jar?' + p;
+  sndSet(p); return JRBASE + '/jar?' + p;
 };
 let jarPrev = null, jrTop = 0, jrTot = 0;
 const jrPics = () => { try { return JSON.parse(localStorage.getItem('glowup-giftpics') || '[]').filter(g => g && g.img && g.coins <= 100); } catch(e) { return []; } };
@@ -2610,6 +2687,7 @@ $('jrCopy').addEventListener('click', async () => {
   catch(e) { $('jrLink').select(); $('jrMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
 addEventListener('hashchange', () => { if(location.hash === '#jar') setTimeout(jrDraw, 0); });
+addEventListener('glowup-snd', () => jrDraw());
 jrDraw(); if(location.hash === '#jar') setTimeout(jrDraw, 0);
 }
 // ---------- Subathon timer (for TikTok LIVE Studio) ----------
@@ -2627,7 +2705,7 @@ const sbUrl = (panel) => {
   if(panel){ p.set('panel', '1'); return SBBASE + '/subathon?' + p; }
   p.set('show', '1'); p.set('fs', String(sb.fs)); p.set('cs', String(sb.cs));
   p.set('c1', sb.c1); p.set('c2', sb.c2); if(+sb.size !== 100) p.set('size', String(sb.size)); if(sb.green) p.set('green', '1');
-  return SBBASE + '/subathon?' + p;
+  sndSet(p); return SBBASE + '/subathon?' + p;
 };
 function sbDraw(){
   $('sbStart').value = sb.start; $('sbFs').value = sb.fs; $('sbCs').value = sb.cs; $('sbC1').value = sb.c1; $('sbC2').value = sb.c2;
@@ -2657,6 +2735,7 @@ $('sbCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(u); $('sbMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
   catch(e) { $('sbLink').select(); $('sbMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
+addEventListener('glowup-snd', () => sbDraw());
 sbDraw();
 }
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
@@ -2669,6 +2748,7 @@ $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').hr
 for(const id of Object.values(PAGE_BTN)) new MutationObserver(syncTop).observe($(id), { attributes:true, attributeFilter:['href'] });
 addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop, 0);
 }
+sndMount();
 drawAll(); drawRules(); routeLive();
 }
 </script>

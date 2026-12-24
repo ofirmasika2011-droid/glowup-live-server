@@ -14,7 +14,10 @@ body.green{background:#00b140}
 </head>
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
+<script src="/sounds.js"></script>
 <script>
+const SND = new URLSearchParams(location.search).get('snd') || 'none', SV = Math.max(0, Math.min(100, +(new URLSearchParams(location.search).get('sv') || 80))) / 100; // donation sound
+const ding = () => window.GlowSound && GlowSound.play(SND, SV);
 /*BURST ENGINE START*/
 // Gift firework: the gift picture swoops in with a trail of sparks, bursts into a ring of its pictures and stars,
 // and the donor's name glows in the middle.
@@ -114,7 +117,7 @@ const q = () => `?user=${encodeURIComponent(cfg.user)}&topic=${cfg.topic}`;
 function listen(){
   if(es) return;
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
-  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m && !m.kind && m.gift) fx.add({ who: m.donor || 'צופה', gift: m.gift, count: Math.max(1, +m.count || 1), img: m.img }); };
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m && !m.kind && m.gift && (ding(), true)) fx.add({ who: m.donor || 'צופה', gift: m.gift, count: Math.max(1, +m.count || 1), img: m.img }); };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
 async function start(){

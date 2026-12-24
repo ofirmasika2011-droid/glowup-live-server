@@ -34,7 +34,10 @@ body.green{background:#00b140}
   </div>
   <div class="pill total" id="totalPill" hidden><span class="coins"><span class="coin"></span><span id="total">0</span></span></div>
 </div>
+<script src="/sounds.js"></script>
 <script>
+const SND = new URLSearchParams(location.search).get('snd') || 'none', SV = Math.max(0, Math.min(100, +(new URLSearchParams(location.search).get('sv') || 80))) / 100; // donation sound
+const ding = () => window.GlowSound && GlowSound.play(SND, SV);
 /*JAR ENGINE START*/
 // Gift jar: a glass jar drawn on a canvas; every gift drops in as its picture and piles up (simple physics).
 function createJar(cv, opt){
@@ -197,6 +200,7 @@ for(const src of S.items) jar.drop(/^https:/.test(src) ? src : '', 1, /^https:/.
 paint(false);
 
 function onGift(m){
+  ding();
   const n = Math.max(1, Math.min(200, +m.count || 1)), worth = Math.max(1, +m.coins || 1) * n, key = m.donor || 'צופה';
   jar.drop(m.img || '', n, '🎁');
   S.total += worth;

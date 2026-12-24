@@ -57,7 +57,10 @@ body.panel{background:#0a0e1f;overflow:auto}
   <div class="row"><button type="button" data-add="60">+1 דק'</button><button type="button" data-add="300">+5 דק'</button><button type="button" data-add="600">+10 דק'</button><button type="button" data-add="3600">+שעה</button></div>
   <div class="row"><button type="button" data-add="-60">−1 דק'</button><button type="button" data-add="-300">−5 דק'</button><button type="button" id="pnReset">איפוס לזמן ההתחלה</button></div>
 </div>
+<script src="/sounds.js"></script>
 <script>
+const SND = new URLSearchParams(location.search).get('snd') || 'none', SV = Math.max(0, Math.min(100, +(new URLSearchParams(location.search).get('sv') || 80))) / 100; // donation sound
+const ding = () => window.GlowSound && GlowSound.play(SND, SV);
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -160,6 +163,7 @@ function listen(){
     let m; try { m = JSON.parse(e.data); } catch(err) { return; }
     if(!m) return;
     if(m.kind === 'follow'){ if(cfg.fs) addTime(cfg.fs, m.who, m.avatar); return; }
+    if(!m.kind && m.gift) ding();
     if(!m.kind && m.gift && cfg.cs){ const coins = Math.max(1, +m.coins || 1) * Math.max(1, +m.count || 1); addTime(coins * cfg.cs, m.donor, m.avatar); }
   };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
