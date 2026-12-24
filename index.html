@@ -959,7 +959,7 @@ nav .acts{margin-inline-start:auto}
       <div class="fxbox">
         <h3>איזו מתנה סופרים</h3>
         <div class="glgrid" id="glList" role="radiogroup" aria-label="בחירת מתנה"></div>
-        <label for="glName">או כתבו את שם המתנה באנגלית, כמו שהיא בטיקטוק<input id="glName" type="text" maxlength="40" dir="ltr" autocomplete="off" spellcheck="false"></label>
+        <label for="glName">חיפוש מתנה אחרת: כותבים שם באנגלית ולוחצים על המתנה (או Enter)<input id="glName" placeholder="למשל: Panda" type="text" maxlength="40" dir="ltr" autocomplete="off" spellcheck="false"></label>
         <label for="glGoal">המטרה: כמה מתנות<input id="glGoal" type="number" min="1" max="1000000" step="1" inputmode="numeric"></label>
         <label for="glTitle">כותרת מעל התמונה (לא חובה)<input id="glTitle" type="text" maxlength="30" placeholder="למשל: מטרה של היום"></label>
         <h3>עיצוב</h3>
@@ -2225,8 +2225,12 @@ const glUrl = () => {
   return GLBASE + '/goal?' + p;
 };
 function glList(){
-  const names = new Map(GLDEF.map(([n, c]) => [n.toLowerCase(), { name:n, coins:c }]));
-  for(const g of glPics) if(g && g.name && !names.has(String(g.name).toLowerCase())) names.set(String(g.name).toLowerCase(), { name:g.name, coins:+g.coins || 0 });
+  // popular gifts, plus the chosen one, plus what matches the search box (TikTok has hundreds)
+  const names = new Map(GLDEF.map(([n, c]) => [n.toLowerCase(), { name:n, coins:(glPics.find(g => String(g.name).toLowerCase() === n.toLowerCase()) || {}).coins || c }]));
+  const q = ($('glName').value || '').trim().toLowerCase();
+  const extra = glPics.filter(g => g && g.name && (String(g.name).toLowerCase() === gl.gift.toLowerCase() || (q.length >= 2 && (String(g.name).toLowerCase().includes(q) || String(glHe(g.name)).includes(q)))));
+  for(const g of extra.slice(0, 40)) if(!names.has(String(g.name).toLowerCase())) names.set(String(g.name).toLowerCase(), { name:g.name, coins:+g.coins || 0 });
+  if(!names.has(gl.gift.toLowerCase())) names.set(gl.gift.toLowerCase(), { name:gl.gift, coins:0 });
   const list = [...names.values()].sort((a, b) => a.coins - b.coins);
   const box = $('glList'); box.textContent = '';
   for(const g of list){
@@ -2237,12 +2241,12 @@ function glList(){
     else { const e = document.createElement('span'); e.className = 'ge'; e.textContent = '🎁'; b.append(e); }
     const t = document.createElement('span'); t.textContent = glHe(g.name); b.append(t);
     if(g.coins){ const c = document.createElement('small'); c.textContent = g.coins === 1 ? 'מטבע 1' : g.coins.toLocaleString('en-US') + ' מטבעות'; b.append(c); }
-    b.addEventListener('click', () => { gl.gift = g.name; $('glName').value = g.name; persist(); glDraw(); });
+    b.addEventListener('click', () => { gl.gift = g.name; persist(); glDraw(); });
     box.append(b);
   }
 }
 function glDraw(anim){
-  $('glName').value = gl.gift; $('glGoal').value = gl.goal; $('glTitle').value = gl.title; $('glBc').value = gl.bc; $('glTc').value = gl.tc;
+  $('glGoal').value = gl.goal; $('glTitle').value = gl.title; $('glBc').value = gl.bc; $('glTc').value = gl.tc;
   $('glSize').value = gl.size; $('glSizeV').textContent = gl.size; $('glGreen').checked = !!gl.green;
   const box = $('glBox').style; box.setProperty('--bc', gl.bc); $('glText').style.color = glCount >= gl.goal ? '' : gl.bc; box.setProperty('--tc', gl.tc);
   $('glTitleOut').textContent = gl.title; $('glTitleOut').hidden = !gl.title;
@@ -2259,7 +2263,9 @@ function glDraw(anim){
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   $('glMsg').textContent = st.user ? 'סופרים רק את "' + glHe(gl.gift) + '". כל מתנה כזאת מעלה את המספר, כולל כמה לחיצות ברצף.' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
 }
-$('glName').addEventListener('change', () => { gl.gift = $('glName').value.trim() || 'Rose'; persist(); glList(); glDraw(); });
+$('glName').addEventListener('input', () => glList());
+// Enter picks what was typed (for a gift that is not in the list)
+$('glName').addEventListener('keydown', e => { if(e.key !== 'Enter') return; e.preventDefault(); const v = $('glName').value.trim(); if(!v) return; const hit = glPics.find(g => String(g.name).toLowerCase() === v.toLowerCase()); gl.gift = hit ? hit.name : v; persist(); glList(); glDraw(); });
 $('glGoal').addEventListener('input', () => { const v = Math.floor(+$('glGoal').value); if(v >= 1 && v <= 1000000){ gl.goal = v; persist(); glDraw(); } });
 $('glTitle').addEventListener('input', () => { gl.title = $('glTitle').value.trim(); persist(); glDraw(); });
 $('glBc').addEventListener('input', () => { gl.bc = $('glBc').value; persist(); glDraw(); });

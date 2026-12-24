@@ -59,7 +59,7 @@ function avatarOf(u) {
 const GIFTPICS = new Map();
 function rememberGift(name, img, coins) {
   if (!name || !/^https:\/\//.test(img || '') || /\.heic/i.test(img)) return;
-  if (!GIFTPICS.has(name) && GIFTPICS.size >= 400) return;
+  if (!GIFTPICS.has(name) && GIFTPICS.size >= 1500) return;
   GIFTPICS.set(name, { name, img, coins: +coins || 0 });
 }
 function rememberRoomGifts(conn) {
