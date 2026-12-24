@@ -16,7 +16,6 @@ const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers 
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
 const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
-const BATTLE = page(['./battle.html']); // "קרבות מפורסמים": two-sided gift battle
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -208,7 +207,7 @@ http.createServer(async (req, res) => {
     if (m[1] === 'pub') {
       if (req.method !== 'POST' || c.endsWith('-gifts')) return send(res, 405, { state: 'method' });
       let body = '';
-      req.on('data', d => { body += d; if (body.length > 65536) req.destroy(); });
+      req.on('data', d => { body += d; if (body.length > 16384) req.destroy(); });
       req.on('end', () => { broadcast(c, body, true); send(res, 200, { ok: true }); });
       return;
     }
@@ -235,10 +234,6 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/burst' || url.pathname === '/burst.html') && BURST && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(BURST);
-  }
-  if ((url.pathname === '/battle' || url.pathname === '/battle.html') && BATTLE && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(BATTLE);
   }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
