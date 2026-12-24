@@ -484,6 +484,15 @@ nav .acts{margin-inline-start:auto}
 .glbar.done .glfill{background:linear-gradient(180deg,#ffe785,#ffc21a 55%,#e09a00)}
 .gltext{color:#fff;font:700 42px/1.1 FredokaNum,Adapter,Rubik,sans-serif;-webkit-text-stroke:8px #000;paint-order:stroke fill;direction:ltr}
 .glbar.done .gltext{color:#ffd84a}
+
+/* ---- gift jar page ---- */
+.jrstage{border-radius:22px;padding:14px 10px;display:grid;justify-items:center;gap:8px;background:#2d0b40}
+#jrCv{width:300px;height:370px;max-width:100%;display:block}
+.jrpill{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 12px;border-radius:999px;background:#1e1a2bdd;color:#fff;font:800 16px/1.1 Adapter,Rubik,sans-serif;direction:rtl}
+.jrmedal{font-size:18px}
+.jrav{width:32px;height:32px;border-radius:50%;background:#3a64c8;display:grid;place-items:center;font:800 14px Rubik,sans-serif}
+.jrcoins{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#ffffff14;color:#ffd447;font:700 16px/1 FredokaNum,Rubik,sans-serif;direction:ltr}
+.jrcoin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 </style>
 </head>
 <body>
@@ -503,7 +512,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -983,6 +992,41 @@ nav .acts{margin-inline-start:auto}
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד וסופר רק את המתנה שבחרתם.</li>
           <li>משנים מתנה או מטרה? מעתיקים את הקישור מחדש. הספירה מתחילה מ־0.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="jar">
+  <div class="wrap">
+    <h2>צנצנת מתנות</h2>
+    <p class="lead">כל מתנה שנשלחת בלייב נופלת לצנצנת כתמונה שלה. מתנה אחת היא תמונה אחת, ו־10 ורדים הם 10 תמונות. מתחת לצנצנת רואים מי תרם הכי הרבה, וכמה מטבעות יש בסך הכול.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגדרות</h3>
+        <label for="jrSize"><span>גודל הצנצנת: <span id="jrSizeV"></span>%</span><input id="jrSize" type="range" min="50" max="160" step="5"></label>
+        <label for="jrItem"><span>גודל המתנות בצנצנת: <span id="jrItemV"></span></span><input id="jrItem" type="range" min="8" max="24" step="1"></label>
+        <label class="chk"><input type="checkbox" id="jrTop">להראות מי תרם הכי הרבה</label>
+        <label class="chk"><input type="checkbox" id="jrTot">להראות כמה מטבעות יש בסך הכול</label>
+        <label class="chk"><input type="checkbox" id="jrGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="jrOpen" target="_blank" rel="noopener">חיבור ללייב</a><button class="btn alt" type="button" id="jrReset">ריקון הצנצנת</button></div>
+        <p class="hint" id="jrResetMsg" role="status"></p>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="jrstage"><canvas id="jrCv" aria-label="תצוגה מקדימה של צנצנת המתנות"></canvas>
+          <div class="jrpill" id="jrTopP"><span class="jrmedal" aria-hidden="true">🏅</span><span class="jrav">Z</span><span class="jrnm">Zerody</span><span class="jrcoins"><span class="jrcoin"></span><span id="jrTopC">0</span></span></div>
+          <div class="jrpill" id="jrTotP"><span class="jrcoins"><span class="jrcoin"></span><span id="jrTotC">0</span></span></div>
+        </div>
+        <div class="row"><button class="btn alt" type="button" id="jrDemo">דוגמה: לשלוח מתנות</button></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="jrLink" readonly aria-label="קישור לצנצנת המתנות"><button class="btn dark" type="button" id="jrCopy">העתקה</button></div>
+        <p class="hint" id="jrMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>הקישור מתחבר ללייב לבד. הצנצנת נשארת מלאה גם אחרי רענון, עד שלוחצים "ריקון הצנצנת".</li>
+          <li>כשהצנצנת מתמלאת, המתנות הישנות מפנות מקום לחדשות.</li>
         </ol>
       </div>
     </div>
@@ -1804,7 +1848,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal','jar'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1816,7 +1860,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal','jar'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -2283,9 +2327,183 @@ if(!IN_CLAUDE && !OFFLINE) fetch(GLBASE + '/giftpics').then(r => r.json()).then(
 addEventListener('hashchange', () => { if(location.hash === '#goal'){ glList(); glDraw(); } });
 glList(); glDraw();
 }
+/*JAR ENGINE START*/
+// Gift jar: a glass jar drawn on a canvas; every gift drops in as its picture and piles up (simple physics).
+function createJar(cv, opt){
+  if(!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h){ this.rect(x, y, w, h); }; // older browsers
+  const ctx = cv.getContext('2d'), items = [], pics = new Map();
+  let W = 0, H = 0, dpr = 1, R = opt.item || 17, J = {}, running = false, queue = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pic(src){
+    if(!/^https:\/\//.test(src || '')) return null;
+    let p = pics.get(src); if(p) return p;
+    p = new Image(); p.referrerPolicy = 'no-referrer'; p.src = src; pics.set(src, p); return p;
+  }
+  function geo(){
+    const w = Math.min(W * 0.84, H * 0.66);
+    J = { cx: W / 2, w, l: W / 2 - w / 2 + 6, r: W / 2 + w / 2 - 6, top: H * 0.06, lidH: H * 0.075, bot: H * 0.975, rad: w * 0.17 };
+    J.nl = J.cx - w * 0.37; J.nr = J.cx + w * 0.37; J.neck = J.top + J.lidH + H * 0.03; J.sh = J.neck + H * 0.1;
+    J.max = Math.max(30, Math.floor(((J.r - J.l) * (J.bot - J.sh)) / (Math.PI * R * R) * 0.72));
+  }
+  function size(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); geo(); draw();
+  }
+  function add(src, emoji){
+    const x = J.cx + (Math.random() - .5) * (J.nr - J.nl - R * 2) * .8, y = J.top - R * 2 - Math.random() * 20;
+    items.push({ x, y, px: x - (Math.random() - .5) * 2, py: y - 2, a: Math.random() * 6.3, va: (Math.random() - .5) * .2, src, emoji: emoji || '🎁', img: pic(src), r: R * (0.92 + Math.random() * 0.16) });
+    while(items.length > J.max) items.shift(); // the jar is full: the oldest gift makes room
+    kick();
+  }
+  // drop n gifts, a little apart so they fall like a stream
+  function drop(src, n, emoji, gap){
+    n = Math.max(1, Math.min(200, n | 0)); gap = gap == null ? 70 : gap;
+    for(let i = 0; i < n; i++) queue.push({ src, emoji, t: performance.now() + i * gap + (queue.length ? queue[queue.length - 1].t - performance.now() + gap : 0) * 0 });
+    queue.sort((a, b) => a.t - b.t); kick();
+  }
+  function inside(p){
+    const r = p.r;
+    if(p.y < J.sh){ // neck and shoulder
+      const t = Math.max(0, Math.min(1, (p.y - J.neck) / (J.sh - J.neck)));
+      const L = J.nl + (J.l - J.nl) * t + r, Rr = J.nr + (J.r - J.nr) * t - r;
+      if(p.y > J.top){ if(p.x < L){ p.x = L; } if(p.x > Rr){ p.x = Rr; } }
+      return;
+    }
+    if(p.y > J.bot - J.rad){
+      for(const cx of [J.l + J.rad, J.r - J.rad]){
+        if((cx < J.cx && p.x < cx) || (cx > J.cx && p.x > cx)){
+          const cy = J.bot - J.rad, dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), m = J.rad - r;
+          if(d > m && d > 0){ p.x = cx + dx / d * m; p.y = cy + dy / d * m; }
+        }
+      }
+    }
+    if(p.y > J.bot - r) p.y = J.bot - r;
+    if(p.x < J.l + r) p.x = J.l + r;
+    if(p.x > J.r - r) p.x = J.r - r;
+  }
+  function step(){
+    const g = 0.45;
+    for(const p of items){
+      const vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985;
+      p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + g;
+      p.va = p.va * 0.96 + vx * 0.012; p.a += p.va;
+    }
+    for(let it = 0; it < 4; it++){
+      for(let i = 0; i < items.length; i++){
+        const a = items[i];
+        for(let j = i + 1; j < items.length; j++){
+          const b = items[j], dx = b.x - a.x, dy = b.y - a.y, m = a.r + b.r;
+          if(dx > m || dx < -m || dy > m || dy < -m) continue;
+          const d = Math.hypot(dx, dy);
+          if(d < m && d > 0.01){ const k = (m - d) / d * 0.5; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; }
+        }
+        inside(a);
+      }
+    }
+  }
+  function jarPath(){
+    ctx.beginPath();
+    ctx.moveTo(J.nl, J.top + J.lidH); ctx.lineTo(J.nl, J.neck);
+    ctx.quadraticCurveTo(J.l - 6, J.neck + 4, J.l - 6, J.sh);
+    ctx.lineTo(J.l - 6, J.bot - J.rad); ctx.quadraticCurveTo(J.l - 6, J.bot + 6, J.l + J.rad, J.bot + 6);
+    ctx.lineTo(J.r - J.rad, J.bot + 6); ctx.quadraticCurveTo(J.r + 6, J.bot + 6, J.r + 6, J.bot - J.rad);
+    ctx.lineTo(J.r + 6, J.sh); ctx.quadraticCurveTo(J.r + 6, J.neck + 4, J.nr, J.neck); ctx.lineTo(J.nr, J.top + J.lidH);
+  }
+  function draw(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if(!J.w) return;
+    // glass, back
+    jarPath(); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+    // gifts
+    for(const p of items){
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      if(p.img && p.img.complete && p.img.naturalWidth) ctx.drawImage(p.img, -p.r * 1.15, -p.r * 1.15, p.r * 2.3, p.r * 2.3);
+      else { ctx.font = (p.r * 1.7) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.emoji, 0, p.r * 0.08); }
+      ctx.restore();
+    }
+    // glass, front: outline and shine
+    jarPath(); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(235,235,245,0.75)'; ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(120,120,140,0.6)'; ctx.stroke();
+    const sx = J.l + 12, sg = ctx.createLinearGradient(sx, 0, sx + 26, 0);
+    sg.addColorStop(0, 'rgba(255,255,255,0.0)'); sg.addColorStop(.5, 'rgba(255,255,255,0.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(sx, J.sh + 10, 26, (J.bot - J.sh) * 0.62, 13); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.roundRect(J.r - 26, J.sh + 24, 9, (J.bot - J.sh) * 0.4, 5); ctx.fill();
+    // lid ring
+    const lg = ctx.createLinearGradient(0, J.top, 0, J.top + J.lidH);
+    lg.addColorStop(0, '#d9d9e2'); lg.addColorStop(.5, '#8d8d9c'); lg.addColorStop(1, '#c4c4cf');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.roundRect(J.nl - 8, J.top, J.nr - J.nl + 16, J.lidH, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,60,70,0.55)'; ctx.lineWidth = 1.5;
+    for(let k = 1; k <= 3; k++){ const y = J.top + J.lidH * k / 4; ctx.beginPath(); ctx.moveTo(J.nl - 6, y); ctx.lineTo(J.nr + 6, y); ctx.stroke(); }
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.roundRect(J.nl - 8, J.top, J.nr - J.nl + 16, J.lidH, 10); ctx.stroke();
+  }
+  function moving(){
+    for(const p of items) if(Math.abs(p.x - p.px) + Math.abs(p.y - p.py) > 0.04 || p.y < J.sh) return true;
+    return false;
+  }
+  let still = 0;
+  function frame(){
+    const now = performance.now();
+    while(queue.length && queue[0].t <= now){ const q = queue.shift(); add(q.src, q.emoji); }
+    step(); if(!reduce) step(); draw();
+    still = moving() || queue.length ? 0 : still + 1;
+    if(still > 30){ running = false; return; } // everything settled: stop drawing until the next gift
+    requestAnimationFrame(frame);
+  }
+  function kick(){ still = 0; if(!running){ running = true; requestAnimationFrame(frame); } }
+  function clear(){ items.length = 0; queue.length = 0; draw(); }
+  addEventListener('resize', size);
+  size();
+  return { drop, clear, size, setItem(r){ R = r; geo(); for(const p of items) p.r = R; kick(); }, count: () => items.length, list: () => items.map(p => p.src || p.emoji) };
+}
+/*JAR ENGINE END*/
+// ---------- Gift jar (for TikTok LIVE Studio) ----------
+{
+const JRBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const jr = st.jr = Object.assign({ size:100, item:13, top:true, tot:true, green:false, r:'', topic:'' }, st.jr || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(jr.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); jr.topic = 'glowupjr' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+if(!jr.r) jr.r = Date.now().toString(36);
+const jrUrl = () => {
+  if(!st.user) return '';
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:jr.topic, r:jr.r });
+  if(+jr.size !== 100) p.set('size', String(jr.size)); if(+jr.item !== 13) p.set('item', String(jr.item));
+  if(!jr.top) p.set('top', '0'); if(!jr.tot) p.set('tot', '0'); if(jr.green) p.set('green', '1');
+  return JRBASE + '/jar?' + p;
+};
+let jarPrev = null, jrTop = 0, jrTot = 0;
+const jrPics = () => { try { return JSON.parse(localStorage.getItem('glowup-giftpics') || '[]').filter(g => g && g.img && g.coins <= 100); } catch(e) { return []; } };
+function jrDraw(){
+  $('jrSize').value = jr.size; $('jrSizeV').textContent = jr.size; $('jrItem').value = jr.item; $('jrItemV').textContent = jr.item;
+  $('jrTop').checked = !!jr.top; $('jrTot').checked = !!jr.tot; $('jrGreen').checked = !!jr.green;
+  $('jrTopP').hidden = !jr.top; $('jrTotP').hidden = !jr.tot;
+  $('jrTopC').textContent = jrTop.toLocaleString('en-US'); $('jrTotC').textContent = jrTot.toLocaleString('en-US');
+  const u = jrUrl(), o = $('jrOpen'); $('jrLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('jrMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+  if(location.hash === '#jar'){ if(!jarPrev) jarPrev = createJar($('jrCv'), { item: jr.item * 0.8 }); else { jarPrev.size(); jarPrev.setItem(jr.item * 0.8); } }
+}
+$('jrSize').addEventListener('input', () => { jr.size = +$('jrSize').value; persist(); jrDraw(); });
+$('jrItem').addEventListener('input', () => { jr.item = +$('jrItem').value; persist(); jrDraw(); });
+$('jrTop').addEventListener('change', () => { jr.top = $('jrTop').checked; persist(); jrDraw(); });
+$('jrTot').addEventListener('change', () => { jr.tot = $('jrTot').checked; persist(); jrDraw(); });
+$('jrGreen').addEventListener('change', () => { jr.green = $('jrGreen').checked; persist(); jrDraw(); });
+$('jrDemo').addEventListener('click', () => {
+  if(!jarPrev) jarPrev = createJar($('jrCv'), { item: jr.item * 0.8 });
+  const pics = jrPics(), g = pics.length ? pics[Math.floor(Math.random() * Math.min(pics.length, 40))] : null, n = [1, 5, 10][Math.floor(Math.random() * 3)];
+  jarPrev.drop(g ? g.img : '', n, ['🌹','💖','🍩','🎁'][Math.floor(Math.random() * 4)]);
+  const worth = (g ? Math.max(1, +g.coins || 1) : 1) * n; jrTot += worth; jrTop += Math.ceil(worth * 0.6); jrDraw();
+});
+$('jrReset').addEventListener('click', () => { jr.r = Date.now().toString(36); persist(); if(jarPrev) jarPrev.clear(); jrTop = jrTot = 0; jrDraw(); $('jrResetMsg').textContent = 'הצנצנת רוקנה. מעתיקים את הקישור החדש ל־LIVE Studio, והיא תתחיל ריקה.'; });
+$('jrCopy').addEventListener('click', async () => {
+  const u = jrUrl(); if(!u){ jrDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('jrMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('jrLink').select(); $('jrMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+addEventListener('hashchange', () => { if(location.hash === '#jar') setTimeout(jrDraw, 0); });
+jrDraw(); if(location.hash === '#jar') setTimeout(jrDraw, 0);
+}
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen' };
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen', jar:'jrOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
