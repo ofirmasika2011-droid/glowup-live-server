@@ -521,6 +521,7 @@ nav .acts{margin-inline-start:auto}
 .btwho{display:flex;align-items:center;gap:10px}
 .btph{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#33407e;display:grid;place-items:center;font:900 26px Rubik,sans-serif;flex:none}
 .btup{display:inline-grid;place-items:center;cursor:pointer}
+.btlive{margin:0;font-weight:700;font-size:15px}.btlive.ok{color:#5fe0a0}.btlive.bad{color:#ffb35c}
 .btctl{justify-content:center}.btctl .btn{min-width:120px}
 .btside .btn{min-height:42px;padding:4px 12px;font-size:14px;white-space:normal;line-height:1.2;text-align:center}
 .btside select{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
@@ -1161,6 +1162,7 @@ nav .acts{margin-inline-start:auto}
         <div class="fxlink"><input type="text" id="btLink" readonly aria-label="קישור לקרב"><button class="btn dark" type="button" id="btCopy">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="btOpen" target="_blank" rel="noopener">חיבור ללייב</a><a class="btn alt" id="btPanel" target="_blank" rel="noopener">פאנל שליטה</a></div>
         <p class="hint" id="btMsg" role="status"></p>
+        <p class="btlive" id="btLive" role="status"></p>
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור. הסיבוב הראשון מתחיל לבד.</li>
           <li>תמונה ושם שמחליפים כאן מתעדכנים בקרב בלייב תוך שנייה. את התמונות מעלים מהאתר עצמו, לא מהחלון שבצד.</li>
@@ -2970,6 +2972,16 @@ $('btCopy').addEventListener('click', async () => {
   catch(e) { $('btLink').select(); $('btMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
 $('btOpen').addEventListener('click', () => btSend());
+// is the gift server connected to the live right now? (gifts only count when it is)
+setInterval(async () => {
+  if(location.hash !== '#battle' || document.hidden || !st.user || IN_CLAUDE || OFFLINE) return;
+  try {
+    const r = await (await fetch(BTBASE + '/status?user=' + encodeURIComponent(st.user.handle.toLowerCase()) + '&topic=' + bt.topic)).json(), el = $('btLive');
+    const ok = r.state === 'connected';
+    el.className = 'btlive ' + (ok ? 'ok' : 'bad');
+    el.textContent = ok ? '● מחובר ללייב של @' + st.user.handle + '. מתנות נספרות.' : r.state === 'idle' ? '' : '● לא מחובר ללייב כרגע, ולכן מתנות לא נספרות. אם הלייב פתוח, השרת מנסה להתחבר שוב לבד (טיקטוק לפעמים חוסם לכמה דקות).';
+  } catch(e) {}
+}, 8000);
 // start / stop the battle in LIVE Studio from here (and run the preview timer too)
 function btCmd(act, sec){
   fetch(BTBASE + '/pub/' + bt.topic + '-ctl', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: Date.now() + Math.random(), act, sec: sec || 0 }) })

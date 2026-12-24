@@ -124,7 +124,9 @@ if(PANEL){
 } else {
 // ---- the battle (TikTok LIVE Studio) ----
 if(T.green) document.body.classList.add('green'); else if(T.bg) document.body.classList.add('bg');
-$('bt').style.setProperty('--gs', T.size / 100);
+// fit the whole battle inside the LIVE Studio source, whatever its size
+function fit(){ const el = $('bt'); el.style.setProperty('--gs', 1); const h = el.offsetHeight + 12, w = 560; el.style.setProperty('--gs', Math.min(innerWidth / w, innerHeight / h) * T.size / 100); }
+addEventListener('resize', fit);
 const KEY = 'battle|' + T.topic;
 const side = (n, g, he) => ({ name: n || '', photo: '', gift: g || '', giftHe: he || '', giftImg: '', coins: 1 });
 // the two sides: names and gifts come in the link; pictures come from the site (and are kept here)
@@ -200,7 +202,7 @@ setInterval(() => {
 function report(){ post(T.topic + '-state', { phase:S.phase, remain:Math.max(0, left()), t:Date.now(), sa:S.sa, sb:S.sb, a:C.a.name, b:C.b.name }); }
 setInterval(report, 3000);
 if(S.phase === 'idle' && T.auto) newRound(); // the first round starts by itself
-looks(); draw();
+looks(); draw(); fit(); setTimeout(fit, 300); document.fonts && document.fonts.ready.then(fit);
 // real TikTok pictures of the two gifts (from the gift list the server loads from TikTok)
 fetch('/giftpics').then(r => r.json()).then(list => {
   let changed = false;
