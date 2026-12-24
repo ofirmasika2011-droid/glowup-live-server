@@ -102,14 +102,24 @@ function next(){
   bubble(cur);
   const body = cur.text.length > cfg.max ? cur.text.slice(0, cfg.max) : cur.text;
   const line = cfg.nm && cur.who ? `${clean(cur.who) || 'צופה'}: ${body}` : body;
-  if(!synth){ setTimeout(done, 2500); return; }
-  const u = new SpeechSynthesisUtterance(line); const v = voiceFor(body);
-  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = HEB.test(body) ? 'he-IL' : 'en-US';
-  u.rate = cfg.rate; u.volume = cfg.vol;
   let fin = false; const end = () => { if(fin) return; fin = true; done(); };
-  u.onend = end; u.onerror = end; setTimeout(end, 4000 + line.length * 180 / cfg.rate); // never get stuck
-  synth.speak(u);
+  setTimeout(end, 5000 + line.length * 180 / cfg.rate); // never get stuck
+  speakLine(line, HEB.test(body), end);
 }
+// the computer's own voice when it has one for that language, otherwise the server's voice (works everywhere)
+function speakLine(line, he, end){
+  const v = cfg.voice === '__g' ? null : voiceFor(he ? 'א' : 'a');
+  const fits = v && (he ? /^he|^iw/i.test(v.lang) : /^en/i.test(v.lang) || !cfg.auto);
+  if(synth && fits){
+    const u = new SpeechSynthesisUtterance(line); u.voice = v; u.lang = v.lang; u.rate = cfg.rate; u.volume = cfg.vol;
+    u.onend = end; u.onerror = end; synth.speak(u); return;
+  }
+  const a = new Audio('/tts?l=' + (he || !cfg.auto ? 'iw' : 'en') + '&q=' + encodeURIComponent(line.slice(0, 200)));
+  a.volume = cfg.vol; a.playbackRate = cfg.rate; a.onended = end; a.onerror = end;
+  a.play().catch(() => { if(!OV) say('הדפדפן חסם את הקול. לוחצים פעם אחת על "הפעלת ההקראה".'); end(); });
+  current = a;
+}
+let current = null;
 function done(){
   // on screen, each comment stays at least a few seconds, even if the sound was blocked
   const wait = OV && cur ? Math.max(0, cur.shown + 2500 + cur.text.length * 45 - Date.now()) : 0;
@@ -143,21 +153,14 @@ async function start(){
 }
 if(OV) start();
 else {
-  if(!synth) say('הדפדפן הזה לא יודע להקריא. פתחו את הדף ב־Chrome או ב־Edge.');
   $('go').addEventListener('click', () => {
     on = !on;
     $('go').textContent = on ? '⏸ עצירת ההקראה' : '▶ הפעלת ההקראה';
     if(on){ if(synth) synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume:0 })); start(); next(); }
     else { queue = []; if(synth) synth.cancel(); speaking = false; say('ההקראה עצורה.'); }
   });
-  $('test').addEventListener('click', () => {
-    if(!synth) return;
-    const t = 'שלום! ככה תישמע ההקראה של הצ\'אט.', u = new SpeechSynthesisUtterance(t), v = voiceFor(t);
-    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'he-IL';
-    u.rate = cfg.rate; u.volume = cfg.vol; synth.speak(u);
-    if(!voices.some(v => /^he|^iw/i.test(v.lang))) say('לא נמצא במחשב קול בעברית. ב־Edge יש קולות עבריים טובים (Avri, Hila), או שמוסיפים עברית בהגדרות השפה של Windows.');
-  });
-  $('skip').addEventListener('click', () => { if(synth) synth.cancel(); });
+  $('test').addEventListener('click', () => speakLine('שלום! ככה תישמע ההקראה של הצ\'אט.', true, () => {}));
+  $('skip').addEventListener('click', () => { if(synth) synth.cancel(); if(current){ current.pause(); current.onended && current.onended(); current = null; } });
   say('לוחצים על "הפעלת ההקראה" כדי להתחיל.');
 }
 }

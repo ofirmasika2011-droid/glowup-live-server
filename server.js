@@ -59,6 +59,7 @@ function avatarOf(u) {
 
 // Gift pictures seen in any live (name -> picture and price), so the site's preview can show real TikTok gifts.
 const GIFTPICS = new Map();
+const TTS = new Map(); // small cache of spoken lines
 function rememberGift(name, img, coins) {
   if (!name || !/^https:\/\//.test(img || '') || /\.heic/i.test(img)) return;
   if (!GIFTPICS.has(name) && GIFTPICS.size >= 1500) return;
@@ -264,6 +265,18 @@ http.createServer(async (req, res) => {
     return res.end(SITE);
   }
   if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { ok: true, rooms: rooms.size, streams: subCount });
+  // Text to speech for the read-aloud chat: a Hebrew (or English) voice that works on every computer.
+  if (url.pathname === '/tts' && req.method === 'GET') {
+    const q = (url.searchParams.get('q') || '').slice(0, 200).trim(), l = url.searchParams.get('l') === 'en' ? 'en' : 'iw';
+    if (!q) return send(res, 400, { state: 'bad_request' });
+    const key = l + '|' + q, hit = TTS.get(key);
+    const out = buf => { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' }); res.end(buf); };
+    if (hit) return out(hit);
+    fetch(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${l}&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://translate.google.com/' } })
+      .then(async r => { if (!r.ok) throw new Error('tts ' + r.status); const buf = Buffer.from(await r.arrayBuffer()); TTS.set(key, buf); if (TTS.size > 150) TTS.delete(TTS.keys().next().value); out(buf); })
+      .catch(e => { console.log('[tts] failed:', e.message); send(res, 502, { state: 'tts_failed' }); });
+    return;
+  }
   if (url.pathname === '/giftpics') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify([...GIFTPICS.values()].sort((a, b) => a.coins - b.coins)));

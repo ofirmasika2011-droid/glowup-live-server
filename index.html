@@ -2550,10 +2550,11 @@ function chVoices(){
   const sel = $('chVoice'), vs = synth ? synth.getVoices() : [];
   const he = vs.filter(v => /^he|^iw/i.test(v.lang)), rest = vs.filter(v => !/^he|^iw/i.test(v.lang));
   sel.textContent = '';
-  sel.append(new Option(he.length ? 'אוטומטי (קול עברי)' : 'אוטומטי', ''));
+  sel.append(new Option(he.length ? 'אוטומטי: הקול העברי של המחשב' : 'אוטומטי: קול עברי מהשרת (אין במחשב קול עברי)', ''));
+  sel.append(new Option('קול עברי מהשרת (עובד בכל מחשב)', '__g'));
   for(const v of [...he, ...rest]) sel.append(new Option(v.name + ' (' + v.lang + ')', v.name));
   sel.value = ch.voice; if(sel.value !== ch.voice) sel.value = '';
-  $('chVoiceMsg').textContent = !synth ? 'הדפדפן הזה לא יודע להקריא. פתחו את האתר ב־Chrome או ב־Edge.' : (vs.length && !he.length ? 'לא נמצא קול בעברית בדפדפן הזה. ב־Edge יש קולות עבריים טובים (Avri, Hila), או שמוסיפים עברית בהגדרות השפה של Windows.' : '');
+  $('chVoiceMsg').textContent = he.length ? '' : 'במחשב הזה אין קול בעברית, אז ההקראה תשתמש בקול העברי של השרת.';
 }
 function chDraw(){
   $('chRate').value = ch.rate; $('chRateV').textContent = (+ch.rate).toFixed(1); $('chVol').value = ch.vol; $('chVolV').textContent = ch.vol;
@@ -2570,12 +2571,16 @@ $('chAuto').addEventListener('change', () => { ch.auto = $('chAuto').checked; pe
 $('chMax').addEventListener('input', () => { ch.max = +$('chMax').value; persist(); chDraw(); });
 $('chBlock').addEventListener('input', () => { ch.block = $('chBlock').value; persist(); chDraw(); });
 $('chGreen').addEventListener('change', () => { ch.green = $('chGreen').checked; persist(); chDraw(); });
+let chAudio = null;
 $('chTest').addEventListener('click', () => {
-  if(!synth) return;
-  const t = 'מסיקה: שלום לכולם! ככה תישמע ההקראה של הצ\'אט.', u = new SpeechSynthesisUtterance(t), vs = synth.getVoices();
-  const v = (ch.voice && vs.find(x => x.name === ch.voice)) || vs.find(x => /^he|^iw/i.test(x.lang) && /natural|online/i.test(x.name)) || vs.find(x => /^he|^iw/i.test(x.lang));
-  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'he-IL';
-  u.rate = +ch.rate; u.volume = ch.vol / 100; synth.cancel(); synth.speak(u);
+  const t = 'מסיקה: שלום לכולם! ככה תישמע ההקראה של הצ\'אט.', vs = synth ? synth.getVoices() : [];
+  const pick = ch.voice && ch.voice !== '__g' && vs.find(x => x.name === ch.voice);
+  const v = ch.voice === '__g' ? null : (pick && /^he|^iw/i.test(pick.lang) ? pick : vs.find(x => /^he|^iw/i.test(x.lang) && /natural|online/i.test(x.name)) || vs.find(x => /^he|^iw/i.test(x.lang)));
+  if(synth) synth.cancel(); if(chAudio) chAudio.pause();
+  if(v){ setTimeout(() => { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = +ch.rate; u.volume = ch.vol / 100; synth.speak(u); }, 60); return; }
+  // no Hebrew voice on this computer: the server's Hebrew voice
+  chAudio = new Audio(CHBASE + '/tts?l=iw&q=' + encodeURIComponent(t)); chAudio.volume = ch.vol / 100; chAudio.playbackRate = +ch.rate;
+  chAudio.play().then(() => { $('chVoiceMsg').textContent = 'משמיע בקול העברי של השרת.'; }).catch(() => { $('chVoiceMsg').textContent = IN_CLAUDE ? 'בחלון הצד הקול לא יכול לעבוד. פתחו את האתר עצמו (הקישור למטה) ונסו שם.' : 'לא הצלחנו להשמיע. בדקו שהרמקולים פועלים ונסו שוב בעוד רגע (אם השרת ישן, הוא מתעורר תוך דקה).'; });
 });
 $('chCopy').addEventListener('click', async () => {
   const u = chUrl(true); if(!u){ chDraw(); return; }
