@@ -493,6 +493,19 @@ nav .acts{margin-inline-start:auto}
 .jrav{width:32px;height:32px;border-radius:50%;background:#3a64c8;display:grid;place-items:center;font:800 14px Rubik,sans-serif}
 .jrcoins{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#ffffff14;color:#ffd447;font:700 16px/1 FredokaNum,Rubik,sans-serif;direction:ltr}
 .jrcoin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
+
+/* ---- subathon timer page ---- */
+.sbstage{border-radius:22px;padding:18px 12px 70px;display:grid;place-items:start center;background:#2d0b40}
+.sbx{--c1:#4fe3ff;--c2:#b26bff;position:relative;width:100%;max-width:400px;padding:12px 14px 10px;border-radius:24px;background:linear-gradient(160deg,#151a3a,#0b0d22);box-shadow:0 0 0 2px color-mix(in srgb,var(--c1) 55%,transparent),0 0 24px color-mix(in srgb,var(--c2) 45%,transparent);display:grid;justify-items:center;gap:2px}
+.sbtitle{font:900 22px/1.1 Adapter,Rubik,sans-serif;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sbtime{font:700 64px/1 FredokaNum,Rubik,sans-serif;direction:ltr;color:#fff;text-shadow:0 0 10px var(--c1),0 0 24px color-mix(in srgb,var(--c2) 70%,transparent)}
+.sbrules{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.sbrule{padding:3px 10px;border-radius:999px;background:#ffffff12;font:700 14px/1.2 Adapter,Rubik,sans-serif;color:#dfe6ff}
+.sbrule b{font-family:FredokaNum,Rubik,sans-serif;color:#7dffb5;direction:ltr;unicode-bidi:isolate}
+.sbpops{position:absolute;left:0;right:0;top:100%;height:0}
+.sbpop{position:absolute;left:50%;top:8px;padding:4px 12px;border-radius:999px;background:#0e1a2c;box-shadow:0 0 0 2px #7dffb5aa;white-space:nowrap;font:800 16px/1.2 Adapter,Rubik,sans-serif;color:#fff;animation:sbup 2.4s ease-out forwards;transform:translateX(-50%)}
+.sbpop b{color:#7dffb5;font-family:FredokaNum,Rubik,sans-serif;direction:ltr;unicode-bidi:isolate}
+@keyframes sbup{0%{opacity:0;transform:translate(-50%,-12px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,50px)}}
 </style>
 </head>
 <body>
@@ -512,7 +525,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -1027,6 +1040,46 @@ nav .acts{margin-inline-start:auto}
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>הקישור מתחבר ללייב לבד. הצנצנת נשארת מלאה גם אחרי רענון, עד שלוחצים "ריקון הצנצנת".</li>
           <li>כשהצנצנת מתמלאת, המתנות הישנות מפנות מקום לחדשות.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="subathon">
+  <div class="wrap">
+    <h2>טיימר סבאתון</h2>
+    <p class="lead">טיימר שסופר אחורה בלייב, וכל עוקב חדש וכל מטבע שתורמים מוסיפים לו זמן. ככה הצופים מאריכים את הלייב בעצמם.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הזמן</h3>
+        <label for="sbStart">זמן התחלה (בדקות)<input id="sbStart" type="number" min="1" max="6000" step="1" inputmode="numeric"></label>
+        <div class="fxtwo">
+          <label for="sbFs">כל עוקב מוסיף (שניות)<input id="sbFs" type="number" min="0" max="3600" step="1" inputmode="numeric"></label>
+          <label for="sbCs">כל מטבע מוסיף (שניות)<input id="sbCs" type="number" min="0" max="3600" step="1" inputmode="numeric"></label>
+        </div>
+        <p class="hint" id="sbRuleHint"></p>
+        <h3>עיצוב</h3>
+        <label for="sbTitle">כותרת<input id="sbTitle" type="text" maxlength="30"></label>
+        <div class="fxtwo">
+          <label for="sbC1">צבע 1<input id="sbC1" type="color"></label>
+          <label for="sbC2">צבע 2<input id="sbC2" type="color"></label>
+        </div>
+        <label for="sbSize"><span>גודל: <span id="sbSizeV"></span>%</span><input id="sbSize" type="range" min="50" max="160" step="5"></label>
+        <label class="chk"><input type="checkbox" id="sbGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="sbstage"><div class="sbx" id="sbBox"><div class="sbtitle" id="sbTitleOut">סבאתון</div><div class="sbtime" id="sbTime">01:00:00</div><div class="sbrules" id="sbRules"></div><div class="sbpops" id="sbPops"></div></div></div>
+        <div class="row"><button class="btn alt" type="button" id="sbDemo">דוגמה: מישהו תרם</button></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="sbLink" readonly aria-label="קישור לטיימר סבאתון"><button class="btn dark" type="button" id="sbCopy">העתקה</button></div>
+        <div class="row"><a class="fxlivebtn" id="sbOpen" target="_blank" rel="noopener">חיבור ללייב</a><a class="btn alt" id="sbPanel" target="_blank" rel="noopener">פאנל שליטה</a></div>
+        <p class="hint" id="sbMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור. הטיימר מתחיל לרוץ ומתחבר ללייב לבד.</li>
+          <li>ב<b>פאנל השליטה</b> (בטלפון או במחשב) עוצרים וממשיכים, מוסיפים או מורידים זמן, ומאפסים.</li>
+          <li>הטיימר זוכר איפה הוא עצר גם אחרי רענון. משנים הגדרות? מעתיקים את הקישור מחדש.</li>
         </ol>
       </div>
     </div>
@@ -1848,7 +1901,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal','jar'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','alerts','goal','jar','subathon'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1860,7 +1913,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal','jar'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','alerts','goal','jar','subathon'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -2501,9 +2554,60 @@ $('jrCopy').addEventListener('click', async () => {
 addEventListener('hashchange', () => { if(location.hash === '#jar') setTimeout(jrDraw, 0); });
 jrDraw(); if(location.hash === '#jar') setTimeout(jrDraw, 0);
 }
+// ---------- Subathon timer (for TikTok LIVE Studio) ----------
+{
+const SBBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const sb = st.sb = Object.assign({ start:60, fs:60, cs:10, title:'סבאתון', c1:'#4fe3ff', c2:'#b26bff', size:100, green:false, topic:'' }, st.sb || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(sb.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); sb.topic = 'glowupsb' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const sbAdd = s => { s = Math.round(Math.abs(s)); return s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const sbFmt = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
+let sbPrev = 0;
+const sbUrl = (panel) => {
+  if(!st.user) return '';
+  const p = new URLSearchParams({ u:st.user.handle.toLowerCase(), t:sb.topic, start:String(sb.start) });
+  if(panel){ p.set('panel', '1'); return SBBASE + '/subathon?' + p; }
+  p.set('show', '1'); p.set('fs', String(sb.fs)); p.set('cs', String(sb.cs));
+  if(sb.title !== 'סבאתון') p.set('title', sb.title); p.set('c1', sb.c1); p.set('c2', sb.c2); if(+sb.size !== 100) p.set('size', String(sb.size)); if(sb.green) p.set('green', '1');
+  return SBBASE + '/subathon?' + p;
+};
+function sbDraw(){
+  $('sbStart').value = sb.start; $('sbFs').value = sb.fs; $('sbCs').value = sb.cs; $('sbTitle').value = sb.title; $('sbC1').value = sb.c1; $('sbC2').value = sb.c2;
+  $('sbSize').value = sb.size; $('sbSizeV').textContent = sb.size; $('sbGreen').checked = !!sb.green;
+  const box = $('sbBox').style; box.setProperty('--c1', sb.c1); box.setProperty('--c2', sb.c2);
+  $('sbTitleOut').textContent = sb.title; $('sbTime').textContent = sbFmt(sb.start * 60 + sbPrev);
+  const r = $('sbRules'); r.textContent = '';
+  const rule = (label, sec) => { const d = document.createElement('div'); d.className = 'sbrule'; d.append(label + ' '); const b = document.createElement('b'); b.textContent = '+' + sbAdd(sec); d.append(b); r.append(d); };
+  if(+sb.fs) rule('עוקב', sb.fs); if(+sb.cs) rule('🪙 מטבע', sb.cs);
+  $('sbRuleHint').textContent = 'למשל: ורד (מטבע 1) מוסיף ' + sbAdd(sb.cs) + ', ומתנה של 100 מטבעות מוסיפה ' + sbAdd(sb.cs * 100) + '.';
+  const u = sbUrl(false), o = $('sbOpen'), pn = $('sbPanel'); $('sbLink').value = u;
+  if(u){ o.href = u; pn.href = sbUrl(true); } else { o.removeAttribute('href'); pn.removeAttribute('href'); }
+  o.setAttribute('aria-disabled', u ? 'false' : 'true'); pn.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('sbMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישורים יופיעו כאן.';
+}
+const sbNum = (id, key, lo, hi) => $(id).addEventListener('input', () => { const v = Math.floor(+$(id).value); if($(id).value !== '' && v >= lo && v <= hi){ sb[key] = v; sbPrev = 0; persist(); sbDraw(); } });
+sbNum('sbStart', 'start', 1, 6000); sbNum('sbFs', 'fs', 0, 3600); sbNum('sbCs', 'cs', 0, 3600);
+$('sbTitle').addEventListener('input', () => { sb.title = $('sbTitle').value.trim() || 'סבאתון'; persist(); sbDraw(); });
+$('sbC1').addEventListener('input', () => { sb.c1 = $('sbC1').value; persist(); sbDraw(); });
+$('sbC2').addEventListener('input', () => { sb.c2 = $('sbC2').value; persist(); sbDraw(); });
+$('sbSize').addEventListener('input', () => { sb.size = +$('sbSize').value; persist(); sbDraw(); });
+$('sbGreen').addEventListener('change', () => { sb.green = $('sbGreen').checked; persist(); sbDraw(); });
+$('sbDemo').addEventListener('click', () => {
+  const ex = [['Zerody', 5], ['מסיקה', 1], ['Snoke', 30], ['עוקב חדש', 0]][Math.floor(Math.random() * 4)];
+  const sec = ex[1] ? ex[1] * sb.cs : +sb.fs; if(!sec) return;
+  sbPrev += sec; sbDraw();
+  const p = document.createElement('div'); p.className = 'sbpop'; p.append(ex[0] + ' '); const b = document.createElement('b'); b.textContent = '+' + sbAdd(sec); p.append(b);
+  p.style.marginLeft = (Math.random() * 140 - 70) + 'px'; $('sbPops').append(p); setTimeout(() => p.remove(), 2500);
+});
+$('sbCopy').addEventListener('click', async () => {
+  const u = sbUrl(false); if(!u){ sbDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('sbMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('sbLink').select(); $('sbMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+sbDraw();
+}
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen', jar:'jrOpen' };
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', alerts:'alOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });

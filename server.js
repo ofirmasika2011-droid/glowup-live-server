@@ -14,6 +14,7 @@ const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift b
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const ALERTS = page(['./alerts.html']); // "התראות": new-follower alert for TikTok LIVE Studio
+const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -25,7 +26,7 @@ const okTopic = t => /^glowup[a-z0-9]{6,40}$/.test(t);
 
 // --- relay: topic -> { last, subs:Set<res> } ---
 const chans = new Map();
-const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts)?$/.test(c);
+const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts|-ctl|-state)?$/.test(c); // -ctl / -state: the subathon timer's controls and its time
 const chan = c => { let x = chans.get(c); if (!x) { x = { last: null, subs: new Set(), at: Date.now() }; chans.set(c, x); } return x; };
 let subCount = 0;
 function broadcast(c, text, keep) {
@@ -221,6 +222,10 @@ http.createServer(async (req, res) => {
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
+  if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(SUBATHON);
+  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
