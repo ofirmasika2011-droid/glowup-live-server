@@ -14,7 +14,6 @@ const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift b
 const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const ALERTS = page(['./alerts.html']); // "התראות": new-follower alert for TikTok LIVE Studio
-const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -59,7 +58,6 @@ function avatarOf(u) {
 
 // Gift pictures seen in any live (name -> picture and price), so the site's preview can show real TikTok gifts.
 const GIFTPICS = new Map();
-const TTS = new Map(); // small cache of spoken lines
 function rememberGift(name, img, coins) {
   if (!name || !/^https:\/\//.test(img || '') || /\.heic/i.test(img)) return;
   if (!GIFTPICS.has(name) && GIFTPICS.size >= 1500) return;
@@ -130,7 +128,7 @@ async function start(user, topic) {
   }
   if (rooms.size >= MAX_ROOMS) return { state: 'full' };
   const conn = new TikTokLiveConnection(user, { enableExtendedGiftInfo: true });
-  const room = { conn, topics: new Set([...keep, topic]), chats: 0, state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
+  const room = { conn, topics: new Set([...keep, topic]), state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
   rooms.set(user, room);
   conn.on(WebcastEvent.GIFT, d => {
     let g; try { g = giftOf(d, room); } catch (e) { console.error('gift parse', e.message); return; }
@@ -161,14 +159,6 @@ async function start(user, topic) {
     const avatar = avatarOf(fu);
     console.log(`[${user}] follow from ${who} (followers now ${now || '?'})`);
     const msg = { kind: 'follow', who, avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
-    for (const t of room.topics) publish(t, msg);
-  });
-  // chat comments, for the read-aloud chat ("צ'אט מוקרא")
-  conn.on(WebcastEvent.CHAT, d => {
-    const cu = d.user || {}; const text = String(d.comment || '').slice(0, 300); if (!text.trim()) return;
-    room.last = Date.now(); room.chats = (room.chats || 0) + 1;
-    if (room.chats <= 3) console.log(`[${user}] chat from ${cu.nickname || cu.uniqueId || '?'}: ${text.slice(0, 40)}`);
-    const msg = { kind: 'chat', who: cu.nickname || cu.uniqueId || '', handle: cu.uniqueId || '', avatar: avatarOf(cu), text, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
@@ -230,15 +220,7 @@ http.createServer(async (req, res) => {
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
-  if (process.env.DEV_TEST && url.pathname === '/dev/chat') {
-    publish(url.searchParams.get('topic'), { kind: 'chat', who: url.searchParams.get('who') || 'צופה', handle: 'x', avatar: url.searchParams.get('avatar') || '', text: url.searchParams.get('text') || 'שלום', t: Date.now() });
-    return send(res, 200, { ok: true });
-  }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
-  if ((url.pathname === '/chat' || url.pathname === '/chat.html') && CHAT && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(CHAT);
-  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
@@ -268,18 +250,6 @@ http.createServer(async (req, res) => {
     return res.end(SITE);
   }
   if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { ok: true, rooms: rooms.size, streams: subCount });
-  // Text to speech for the read-aloud chat: a Hebrew (or English) voice that works on every computer.
-  if (url.pathname === '/tts' && req.method === 'GET') {
-    const q = (url.searchParams.get('q') || '').slice(0, 200).trim(), l = url.searchParams.get('l') === 'en' ? 'en' : 'iw';
-    if (!q) return send(res, 400, { state: 'bad_request' });
-    const key = l + '|' + q, hit = TTS.get(key);
-    const out = buf => { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' }); res.end(buf); };
-    if (hit) return out(hit);
-    fetch(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${l}&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://translate.google.com/' } })
-      .then(async r => { if (!r.ok) throw new Error('tts ' + r.status); const buf = Buffer.from(await r.arrayBuffer()); TTS.set(key, buf); if (TTS.size > 150) TTS.delete(TTS.keys().next().value); out(buf); })
-      .catch(e => { console.log('[tts] failed:', e.message); send(res, 502, { state: 'tts_failed' }); });
-    return;
-  }
   if (url.pathname === '/giftpics') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify([...GIFTPICS.values()].sort((a, b) => a.coins - b.coins)));
@@ -297,7 +267,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, chats: r.chats || 0, topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
