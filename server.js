@@ -19,7 +19,6 @@ const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
-const LIKEGOAL = page(['./likegoal.html']); // "מטרת לייקים": likes goal for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
@@ -149,11 +148,11 @@ async function start(user, topic) {
     const u = d.user || {}; const id = String(u.userId || u.uniqueId || u.nickname || ''); if (!id) return;
     const n = Math.max(1, +d.likeCount || 1);
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
-    e.likes += n; e.name = u.nickname || u.uniqueId || e.name; room.likeAdd = (room.likeAdd || 0) + n;
+    e.likes += n; e.name = u.nickname || u.uniqueId || e.name;
     if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
-    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), add: room.likeAdd || 0, t: Date.now() }; room.likeAdd = 0; for (const t of room.topics) publish(t, msg); }, 1000);
+    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1000);
   });
 
   // New followers in the live. TikTok also sends the creator's follower count with each one.
@@ -225,7 +224,6 @@ http.createServer(async (req, res) => {
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
-  if (process.env.DEV_TEST && url.pathname === '/dev/likes') { publish(topic, { kind: 'likes', top: [], add: +url.searchParams.get('n') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
   if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
@@ -258,10 +256,6 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
-  }
-  if ((url.pathname === '/likegoal' || url.pathname === '/likegoal.html') && LIKEGOAL && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(LIKEGOAL);
   }
   if ((url.pathname === '/goal' || url.pathname === '/goal.html') && GOAL && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
