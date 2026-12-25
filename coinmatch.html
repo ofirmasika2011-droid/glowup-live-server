@@ -105,7 +105,7 @@ const S = Object.assign({ phase:'idle', remain:T.len, t:Date.now(), donors:{}, l
 const save = () => store.set(KEY, S);
 const left = () => S.phase === 'run' ? S.remain - (Date.now() - S.t) / 1000 : S.remain;
 const ranked = () => Object.values(S.donors).sort((a, b) => b.c - a.c || a.at - b.at);
-function fit(){ const el = $('cm'); el.style.setProperty('--gs', 1); el.style.setProperty('--gs', Math.min(innerWidth / 360, innerHeight / (el.offsetHeight + 14)) * T.size / 100); }
+function fit(){ const el = $('cm'); el.style.setProperty('--gs', 1); el.style.setProperty('--gs', Math.min(1, innerWidth / 360, innerHeight / (el.offsetHeight + 14)) * T.size / 100); } // shrink to fit, never blow up to fill the screen
 addEventListener('resize', fit);
 const MEDAL = ['#ffcf3a', '#c9ccd6', '#d98a3f'];
 function medal(i){ return '<svg class="medal" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#e0564f"/><circle cx="12" cy="15" r="6.5" fill="' + MEDAL[i] + '" stroke="#0004" stroke-width="1.2"/><path d="M12 11.5l1.1 2.3 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#fff8"/></svg>'; }
