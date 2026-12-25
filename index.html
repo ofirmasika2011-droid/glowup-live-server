@@ -2994,7 +2994,7 @@ function createWheel(cv, opt){
     };
     anim = requestAnimationFrame(step);
   }
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); if(window.ResizeObserver) new ResizeObserver(() => { if(cv.clientWidth && (Math.round(cv.clientWidth * dpr) !== cv.width || Math.round(cv.clientHeight * dpr) !== cv.height)) size(); }).observe(cv); size();
   return { spin, size, draw, setItems(list, w){ items = list; weights = w || []; draw(); }, busy: () => !!anim };
 }
 /*WHEEL ENGINE END*/

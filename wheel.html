@@ -16,6 +16,15 @@ body.green{background:#00b140}
 .who{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#1b1440e6;font:800 18px/1.2 Adapter,Rubik,sans-serif;max-width:94vw;min-height:44px}
 .who img,.who .av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#3a64c8;display:grid;place-items:center;font:800 14px Adapter,Rubik,sans-serif;flex:none}
 .who.idle{opacity:.85;font-weight:700}
+/* who is spinning now: above the wheel, big, with the TikTok profile picture */
+.spinner{display:flex;align-items:center;gap:12px;padding:7px 20px 7px 8px;border-radius:999px;background:linear-gradient(135deg,#ffd447,#ff8a1f);color:#2a1505;box-shadow:0 0 0 3px #fff,0 8px 24px #0009;max-width:94vw;animation:sin .45s cubic-bezier(.2,1.5,.4,1)}
+.spinner .sav{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 3px #fff;display:grid;place-items:center;font:900 24px Adapter,Rubik,sans-serif;color:#fff;flex:none}
+.spinner .stx{display:grid;min-width:0}
+.spinner small{font:700 15px/1.1 Adapter,Rubik,sans-serif;opacity:.8}
+.spinner b{font:900 26px/1.15 Adapter,Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes sin{from{transform:scale(.4);opacity:0}}
+.spinner.off{visibility:hidden;animation:none}
+.spinner{min-height:58px}
 .wrap{transition:opacity .45s, transform .45s}
 body.hide .wrap{opacity:0;transform:scale(.85)} body.hide.on .wrap{opacity:1;transform:none}
 .res.lose{background:linear-gradient(135deg,#d9dde8,#9aa3b8);color:#1c2030}
@@ -29,6 +38,7 @@ body.hide .wrap{opacity:0;transform:scale(.85)} body.hide.on .wrap{opacity:1;tra
 <body>
 <div class="wrap">
   <div class="ttl" id="ttl" hidden></div>
+  <div class="spinner off" id="spinner"></div>
   <canvas id="cv" aria-label="גלגל מזל"></canvas>
   <div class="who idle" id="who"></div>
 </div>
@@ -96,7 +106,7 @@ function createWheel(cv, opt){
     };
     anim = requestAnimationFrame(step);
   }
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); if(window.ResizeObserver) new ResizeObserver(() => { if(cv.clientWidth && (Math.round(cv.clientWidth * dpr) !== cv.width || Math.round(cv.clientHeight * dpr) !== cv.height)) size(); }).observe(cv); size();
   return { spin, size, draw, setItems(list, w){ items = list; weights = w || []; draw(); }, busy: () => !!anim };
 }
 /*WHEEL ENGINE END*/
@@ -119,6 +129,7 @@ let lastTick = 0;
 const wheel = createWheel($('cv'), { items, weights, onTick(){ const n = performance.now(); if(n - lastTick > 70 && window.GlowSound && T.snd !== 'none'){ lastTick = n; GlowSound.play('pop', T.sv * 0.25); } } });
 document.fonts && document.fonts.ready.then(() => wheel.size()); setTimeout(() => wheel.size(), 100);
 function idle(){
+  $('spinner').classList.add('off');
   const w = $('who'); w.className = 'who idle'; w.textContent = '';
   const parts = [];
   if(T.gift) parts.push('שלחו ' + (T.giftHe || T.gift) + ' כדי לסובב');
@@ -135,7 +146,12 @@ function enqueue(m){ queue.push(m); if(queue.length > 30) queue.splice(0, queue.
 function next(){
   if(busy || !queue.length) return;
   busy = true; const m = queue.shift(); document.body.classList.add('on');
-  const w = $('who'); w.className = 'who'; w.textContent = ''; w.append(avatarEl(m, 'av'), ' ' + (m.who || 'צופה') + ' מסובב' + (m.why ? ' (' + m.why + ')' : '') + (queue.length ? ' · עוד ' + queue.length + ' בתור' : ''));
+  // above the wheel: whose spin this is (name + profile picture)
+  const sp = $('spinner'); sp.textContent = ''; sp.classList.remove('off'); sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
+  const tx = document.createElement('div'); tx.className = 'stx';
+  tx.append(Object.assign(document.createElement('small'), { textContent: 'הגלגל של' + (m.why ? ' · ' + m.why : '') }), Object.assign(document.createElement('b'), { textContent: m.who || 'צופה' }));
+  sp.append(avatarEl(m, 'sav'), tx);
+  const w = $('who'); w.className = 'who idle'; w.textContent = queue.length ? 'עוד ' + queue.length + ' בתור' : 'מסתובב…';
   if(window.GlowSound && T.snd !== 'none') GlowSound.play(T.snd, T.sv);
   wheel.spin(T.dur * 1000, i => {
     // a prize marked "winner" plays the winning sound; if none are marked, every result counts as a win
