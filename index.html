@@ -533,7 +533,15 @@ nav .acts{margin-inline-start:auto}
 .cmctl{justify-content:center}.cmctl .btn{min-width:120px}
 
 /* ---- wheel of fortune page ---- */
-#whItems{width:100%;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:10px 12px;font:inherit;resize:vertical}
+#whList{display:grid;gap:8px}
+.whrow,.whhead{display:grid;grid-template-columns:1fr 92px 40px;gap:8px;align-items:center}
+.whhead{font-size:13px;opacity:.75;margin:4px 2px 2px}
+.whrow input{width:100%;min-width:0;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:9px 10px;font:inherit}
+.whpct{position:relative}.whpct input{padding-left:24px;text-align:center}.whpct span{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.7;pointer-events:none}
+.whdel{height:40px;border-radius:12px;border:2px solid var(--line,#28305a);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.whdel:hover{border-color:#ff5c7a;color:#ff5c7a}
+.whfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.whsum{margin:8px 2px 0;font-size:14px}.whsum.bad{color:#ffb347}
 #whGift{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .whstage{position:relative;border-radius:22px;padding:8px;background:#2d0b40;display:grid;place-items:center}
 #whCv{width:100%;max-width:380px;aspect-ratio:1;display:block}
@@ -1138,7 +1146,11 @@ nav .acts{margin-inline-start:auto}
     <div class="fxgrid">
       <div class="fxbox">
         <h3>מה יש בגלגל</h3>
-        <label for="whItems">פרס בכל שורה (עד 16)<textarea id="whItems" rows="8" maxlength="800"></textarea></label>
+        <p class="hint">לכל פרס כותבים כמה אחוז סיכוי יש לזכות בו. ככה אפשר לשים פרס גדול עם סיכוי קטן. הפרוסה בגלגל גדולה או קטנה לפי הסיכוי.</p>
+        <div class="whhead" aria-hidden="true"><span>פרס</span><span>סיכוי</span><span></span></div>
+        <div id="whList"></div>
+        <div class="whfoot"><button type="button" class="btn ghost" id="whAdd">+ עוד פרס</button><button type="button" class="btn ghost" id="whEven">סיכוי שווה לכולם</button></div>
+        <p class="whsum" id="whSum" role="status"></p>
         <h3>מה מסובב את הגלגל</h3>
         <label for="whGift">המתנה שמסובבת<select id="whGift"></select></label>
         <p class="hint" id="whGiftHint"></p>
@@ -2915,17 +2927,21 @@ cmDraw();
 function createWheel(cv, opt){
   const ctx = cv.getContext('2d');
   const PAL = ['#ff4d6d','#ffb703','#3ccf91','#4cc9f0','#a06cff','#ff7ac6','#ff8a3d','#2ec4b6','#ffd447','#5d7bff','#e85d75','#7bd389','#f48c06','#00b4d8','#c77dff','#ef476f'];
-  let items = opt.items || [], angle = 0, W = 0, dpr = 1, anim = null;
+  let items = opt.items || [], weights = opt.weights || [], angle = 0, W = 0, dpr = 1, anim = null;
+  // each prize's slice is as big as its chance to win
+  const wts = () => items.map((_, i) => Math.max(0, +weights[i] || 0)).map((w, i, a) => a.some(x => x > 0) ? w : 1);
+  const starts = () => { const w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1; let acc = 0; return w.map(x => { const st = acc; acc += x / tot * Math.PI * 2; return [st, x / tot * Math.PI * 2]; }); };
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
   function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
   function draw(){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
-    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2 + W * 0.03, R = W * 0.44, n = Math.max(1, items.length), seg = Math.PI * 2 / n;
+    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2 + W * 0.03, R = W * 0.44, n = Math.max(1, items.length), sl = starts();
     // rim
     ctx.beginPath(); ctx.arc(cx, cy, R + W * 0.03, 0, Math.PI * 2); ctx.fillStyle = '#1b1440'; ctx.fill();
     ctx.lineWidth = W * 0.012; ctx.strokeStyle = '#ffd447'; ctx.stroke();
     for(let i = 0; i < n; i++){
-      const a0 = angle + i * seg - Math.PI / 2;
+      const [st0, seg] = sl[i] || [0, 0]; if(seg <= 0) continue;
+      const a0 = angle + st0 - Math.PI / 2;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a0 + seg); ctx.closePath();
       ctx.fillStyle = (opt.colors && opt.colors[i]) || PAL[i % PAL.length]; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#ffffffaa'; ctx.stroke();
@@ -2933,7 +2949,7 @@ function createWheel(cv, opt){
       const mid = a0 + seg / 2, flip = Math.cos(mid) < 0;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
       ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
-      const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
+      const t = fitText(items[i] || '', R * 0.68, Math.round(W * Math.min(0.055, 0.02 + seg * 0.06))), x = flip ? -R * 0.92 : R * 0.92;
       ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
       ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
     }
@@ -2948,9 +2964,12 @@ function createWheel(cv, opt){
   }
   // spin for `ms` milliseconds and land on a random prize; done(index) when it stops
   function spin(ms, done){
-    const n = Math.max(1, items.length), seg = Math.PI * 2 / n, pick = Math.floor(Math.random() * n);
-    // the pointer is at the top: the middle of `pick` must end there (with a little random offset inside the slice)
-    const target = -(pick * seg + seg / 2) + (Math.random() - .5) * seg * 0.7;
+    // pick by chance (the chances are the slices' sizes)
+    const sl = starts(), w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1;
+    let r = Math.random() * tot, pick = 0; for(; pick < w.length - 1; pick++){ if((r -= w[pick]) < 0) break; }
+    const [st0, seg] = sl[pick] || [0, Math.PI * 2];
+    // the pointer is at the top: somewhere inside the picked slice must end there
+    const target = -(st0 + seg / 2) + (Math.random() - .5) * seg * 0.7;
     const base = angle % (Math.PI * 2), turns = 6 + Math.floor(Math.random() * 3);
     let end = target - Math.PI * 2 * turns; while(end > base - Math.PI * 2 * 5) end -= Math.PI * 2;
     const start = angle, t0 = performance.now(), dur = Math.max(1500, ms || 5000);
@@ -2958,7 +2977,7 @@ function createWheel(cv, opt){
     const step = now => {
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
       angle = start + (end - start) * e;
-      const cur = Math.floor((((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+      const pos = (((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); let cur = 0; while(cur < sl.length - 1 && pos >= sl[cur][0] + sl[cur][1]) cur++;
       if(cur !== lastSeg){ lastSeg = cur; opt.onTick && opt.onTick(); }
       draw();
       if(k < 1) anim = requestAnimationFrame(step); else { anim = null; angle = end % (Math.PI * 2); draw(); done && done(pick); }
@@ -2966,13 +2985,16 @@ function createWheel(cv, opt){
     anim = requestAnimationFrame(step);
   }
   addEventListener('resize', size); size();
-  return { spin, size, draw, setItems(list){ items = list; draw(); }, busy: () => !!anim };
+  return { spin, size, draw, setItems(list, w){ items = list; weights = w || []; draw(); }, busy: () => !!anim };
 }
 /*WHEEL ENGINE END*/
 // ---------- Wheel of fortune (for TikTok LIVE Studio) ----------
 {
 const WHBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const wh = st.wh = Object.assign({ items:['10 סקוואטים','שיר לבחירתך','עוקב ממני','שאלה אישית','שוב סיבוב!','ריקוד'], gift:'Rose', fol:true, title:'', dur:6, green:false, topic:'' }, st.wh || {});
+const wh = st.wh = Object.assign({ items:['10 סקוואטים','שיר לבחירתך','עוקב ממני','שאלה אישית','שוב סיבוב!','ריקוד'], pct:[25,20,5,20,10,20], gift:'Rose', fol:true, title:'', dur:6, green:false, topic:'' }, st.wh || {});
+if(!Array.isArray(wh.pct) || wh.pct.length !== wh.items.length) wh.pct = whEvenPct(wh.items.length);
+function whEvenPct(n){ const b = Math.floor(100 / n), r = 100 - b * n; return Array.from({ length: n }, (_, i) => b + (i < r ? 1 : 0)); }
+const whTotal = () => wh.pct.reduce((a, b) => a + (+b || 0), 0);
 if(!/^glowup[a-z0-9]{6,40}$/.test(wh.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); wh.topic = 'glowupwh' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const WHHE = {'rose':'ורד','tiktok':'טיקטוק','heart me':'לב','gg':'GG','ice cream cone':'גלידה','finger heart':'לב באצבעות','rosa':'זר ורדים','perfume':'בושם','doughnut':'סופגנייה','hand hearts':'לב בידיים','confetti':'קונפטי','corgi':'קורגי','money gun':'אקדח כסף','galaxy':'גלקסיה','lion':'אריה','universe':'יקום'};
 const whHe = n => { const c = typeof catBy === 'function' && catBy(n); return c ? c[0] : (WHHE[String(n).toLowerCase()] || n); };
@@ -2980,7 +3002,7 @@ const WHDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone'
 let whPrev = null;
 const whUrl = () => {
   if(!st.user) return '';
-  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.join('|') });
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.map((x, i) => x + '~' + (+wh.pct[i] || 0)).join('|') });
   if(wh.gift){ p.set('gift', wh.gift); p.set('gh', whHe(wh.gift)); } if(wh.fol) p.set('fol', '1'); if(wh.title) p.set('title', wh.title); if(+wh.dur !== 6) p.set('dur', String(wh.dur)); if(wh.green) p.set('green', '1');
   sndSet(p); return WHBASE + '/wheel?' + p;
 };
@@ -2994,22 +3016,42 @@ function whGifts(){
   sel.value = wh.gift;
 }
 function whDraw(){
-  if(document.activeElement !== $('whItems')) $('whItems').value = wh.items.join('\n'); // don't fight the person while they type
+  if(!$('whList').contains(document.activeElement) || $('whList').children.length !== wh.items.length) whRows(); // don't fight the person while they type
+  const tot = whTotal(), sum = $('whSum'); sum.classList.toggle('bad', tot !== 100);
+  sum.textContent = tot === 100 ? 'סה״כ 100% ✓' : 'סה״כ ' + tot + '% (כדאי שיצא 100%. אם לא, הגלגל מחלק לפי היחס בין המספרים)';
+  $('whAdd').disabled = wh.items.length >= 16;
   whGifts(); $('whFol').checked = !!wh.fol; $('whTitle').value = wh.title; $('whDur').value = wh.dur; $('whDurV').textContent = wh.dur; $('whGreen').checked = !!wh.green;
   $('whGiftHint').textContent = wh.gift ? 'כל ' + whHe(wh.gift) + ' שנשלח מסובב את הגלגל פעם אחת.' : (wh.fol ? 'רק עוקבים חדשים יסובבו את הגלגל.' : 'שימי לב: בלי מתנה ובלי עוקבים, שום דבר לא יסובב את הגלגל.');
-  if(location.hash === '#wheel'){ if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items }); else { whPrev.setItems(wh.items); whPrev.size(); } }
+  if(location.hash === '#wheel'){ if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items, weights: wh.pct }); else { whPrev.setItems(wh.items, wh.pct); whPrev.size(); } }
   const u = whUrl(), o = $('whOpen'); $('whLink').value = u;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   $('whMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
 }
-$('whItems').addEventListener('input', () => { const list = $('whItems').value.split('\n').map(x => x.replace(/\|/g, '/').trim()).filter(Boolean).slice(0, 16); wh.items = list.length ? list : ['פרס']; persist(); whDraw(); });
+function whRows(){
+  const box = $('whList'); box.textContent = '';
+  wh.items.forEach((name, i) => {
+    const row = document.createElement('div'); row.className = 'whrow';
+    const t = document.createElement('input'); t.type = 'text'; t.maxLength = 40; t.value = name; t.setAttribute('aria-label', 'פרס ' + (i + 1));
+    t.addEventListener('input', () => { wh.items[i] = t.value.replace(/[|~]/g, '/').trim() || 'פרס'; persist(); whDraw(); });
+    const pw = document.createElement('label'); pw.className = 'whpct';
+    const n = document.createElement('input'); n.type = 'number'; n.min = 0; n.max = 100; n.step = 1; n.inputMode = 'numeric'; n.value = wh.pct[i]; n.setAttribute('aria-label', 'סיכוי לזכות ב' + name + ' באחוזים');
+    n.addEventListener('input', () => { wh.pct[i] = Math.max(0, Math.min(100, Math.round(+n.value || 0))); persist(); whDraw(); });
+    const pc = document.createElement('span'); pc.textContent = '%'; pw.append(n, pc);
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'whdel'; d.textContent = '✕'; d.setAttribute('aria-label', 'למחוק את ' + name);
+    d.disabled = wh.items.length <= 2;
+    d.addEventListener('click', () => { wh.items.splice(i, 1); wh.pct.splice(i, 1); persist(); whRows(); whDraw(); });
+    row.append(t, pw, d); box.append(row);
+  });
+}
+$('whAdd').addEventListener('click', () => { if(wh.items.length >= 16) return; wh.items.push('פרס חדש'); wh.pct.push(Math.max(0, 100 - whTotal())); persist(); whRows(); whDraw(); const ins = $('whList').querySelectorAll('input[type=text]'); ins[ins.length - 1].select(); });
+$('whEven').addEventListener('click', () => { wh.pct = whEvenPct(wh.items.length); persist(); whRows(); whDraw(); });
 $('whGift').addEventListener('change', () => { wh.gift = $('whGift').value; persist(); whDraw(); });
 $('whFol').addEventListener('change', () => { wh.fol = $('whFol').checked; persist(); whDraw(); });
 $('whTitle').addEventListener('input', () => { wh.title = $('whTitle').value.trim(); persist(); whDraw(); });
 $('whDur').addEventListener('input', () => { wh.dur = +$('whDur').value; persist(); whDraw(); });
 $('whGreen').addEventListener('change', () => { wh.green = $('whGreen').checked; persist(); whDraw(); });
 $('whSpin').addEventListener('click', () => {
-  if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items });
+  if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items, weights: wh.pct });
   if(whPrev.busy()) return; $('whRes').hidden = true;
   const k = sndCfg(); if(k.id !== 'none') GlowSound.play(k.id, k.vol / 100);
   whPrev.spin(wh.dur * 1000, i => { $('whRes').textContent = 'Zerody זכה ב: ' + wh.items[i]; $('whRes').hidden = false; if(k.id !== 'none') GlowSound.play('tada', k.vol / 100); setTimeout(() => { $('whRes').hidden = true; }, 3500); });
