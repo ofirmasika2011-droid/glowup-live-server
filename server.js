@@ -227,6 +227,14 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SUBATHON);
   }
+  // the Adapter font for the LIVE Studio pages
+  const fm = url.pathname.match(/^\/fonts\/(adapter-(?:400|600|700|800|900)\.woff2)$/);
+  if (fm && req.method === 'GET') {
+    const f = page(['./fonts/' + fm[1]]);
+    if (!f) return send(res, 404, { state: 'not_found' });
+    res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
+    return res.end(f);
+  }
   if (url.pathname === '/sounds.js' && SOUNDS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SOUNDS);
