@@ -17,6 +17,7 @@ const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subath
 const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
+const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -161,7 +162,7 @@ async function start(user, topic) {
     const fu = d.user || {}; const who = fu.nickname || fu.uniqueId || '';
     const avatar = avatarOf(fu);
     console.log(`[${user}] follow from ${who} (followers now ${now || '?'})`);
-    const msg = { kind: 'follow', who, avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
+    const msg = { kind: 'follow', who, handle: fu.uniqueId || '', avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
@@ -248,6 +249,10 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(COINMATCH);
   }
+  if ((url.pathname === '/wheel' || url.pathname === '/wheel.html') && WHEEL && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(WHEEL);
+  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
@@ -290,7 +295,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);

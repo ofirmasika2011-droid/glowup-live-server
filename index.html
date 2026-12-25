@@ -531,6 +531,13 @@ nav .acts{margin-inline-start:auto}
 .cmwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;padding:14px;border-radius:18px;background:linear-gradient(135deg,#ffd447,#ff9a1f);color:#2a1505;text-align:center;font:900 22px/1.2 Adapter,Rubik,sans-serif;box-shadow:0 0 0 4px #fff,0 10px 30px #000a}
 #cmN{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .cmctl{justify-content:center}.cmctl .btn{min-width:120px}
+
+/* ---- wheel of fortune page ---- */
+#whItems{width:100%;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:10px 12px;font:inherit;resize:vertical}
+#whGift{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
+.whstage{position:relative;border-radius:22px;padding:8px;background:#2d0b40;display:grid;place-items:center}
+#whCv{width:100%;max-width:380px;aspect-ratio:1;display:block}
+.whres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;padding:14px;border-radius:18px;background:linear-gradient(135deg,#ffd447,#ff8a1f);color:#2a1505;text-align:center;font:900 22px/1.25 Adapter,Rubik,sans-serif;box-shadow:0 0 0 4px #fff,0 10px 30px #000a}
 </style>
 </head>
 <body>
@@ -550,7 +557,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#followers" data-side="followers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M17 8v6M14 11h6"/></svg><span>עוקבים</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות</span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -1118,6 +1125,42 @@ nav .acts{margin-inline-start:auto}
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>לוחצים <b>"התחלת קרב"</b> כאן או בפאנל השליטה (גם מהטלפון). רק מתנות שנשלחות בזמן הקרב נספרות.</li>
           <li>כשהזמן נגמר, המקום הראשון מנצח. "התחלת קרב" שוב מתחיל קרב חדש מאפס.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band fxsec" id="wheel">
+  <div class="wrap">
+    <h2>גלגל מזל</h2>
+    <p class="lead">גלגל עם פרסים שאת בוחרת. הוא מסתובב כשמישהו שולח את המתנה שבחרת, וגם כשמישהו עושה עוקב (אם מסמנים). בסוף מופיע מי זכה ומה יצא לו.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>מה יש בגלגל</h3>
+        <label for="whItems">פרס בכל שורה (עד 16)<textarea id="whItems" rows="8" maxlength="800"></textarea></label>
+        <h3>מה מסובב את הגלגל</h3>
+        <label for="whGift">המתנה שמסובבת<select id="whGift"></select></label>
+        <p class="hint" id="whGiftHint"></p>
+        <label class="chk"><input type="checkbox" id="whFol">כל עוקב חדש מסובב את הגלגל (פעם אחת לכל אדם בלייב, גם אם הוא מוריד ושם עוקב שוב)</label>
+        <h3>עוד</h3>
+        <label for="whTitle">כותרת מעל הגלגל (לא חובה)<input id="whTitle" type="text" maxlength="30"></label>
+        <label for="whDur"><span>כמה זמן הגלגל מסתובב: <span id="whDurV"></span> שניות</span><input id="whDur" type="range" min="3" max="12" step="1"></label>
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
+        <label class="chk"><input type="checkbox" id="whGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="whstage"><canvas id="whCv" aria-label="תצוגה מקדימה של הגלגל"></canvas><div class="whres" id="whRes" hidden></div></div>
+        <div class="row"><button class="btn" type="button" id="whSpin">סיבוב לדוגמה</button></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="whLink" readonly aria-label="קישור לגלגל המזל"><button class="btn dark" type="button" id="whCopy">העתקה</button></div>
+        <div class="row"><a class="fxlivebtn" id="whOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+        <p class="hint" id="whMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור. כדאי לתת לו מקום מרובע.</li>
+          <li>כמה סיבובים ביחד נכנסים לתור ומסתובבים אחד אחרי השני. 5 מתנות ברצף = 5 סיבובים (עד 10 בפעם).</li>
+          <li>משנים פרסים או מתנה? מעתיקים את הקישור מחדש.</li>
         </ol>
       </div>
     </div>
@@ -1939,7 +1982,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','goal','jar','subathon','coinmatch'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','followers','toplikes','goal','jar','subathon','coinmatch','wheel'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -1951,7 +1994,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','goal','jar','subathon','coinmatch'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','followers','toplikes','goal','jar','subathon','coinmatch','wheel'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -2867,9 +2910,122 @@ $('cmCopy').addEventListener('click', async () => {
 addEventListener('glowup-snd', () => cmDraw());
 cmDraw();
 }
+/*WHEEL ENGINE START*/
+// Wheel of fortune drawn on a canvas. spin() turns it and returns the prize it lands on.
+function createWheel(cv, opt){
+  const ctx = cv.getContext('2d');
+  const PAL = ['#ff4d6d','#ffb703','#3ccf91','#4cc9f0','#a06cff','#ff7ac6','#ff8a3d','#2ec4b6','#ffd447','#5d7bff','#e85d75','#7bd389','#f48c06','#00b4d8','#c77dff','#ef476f'];
+  let items = opt.items || [], angle = 0, W = 0, dpr = 1, anim = null;
+  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
+  function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
+  function draw(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2 + W * 0.03, R = W * 0.44, n = Math.max(1, items.length), seg = Math.PI * 2 / n;
+    // rim
+    ctx.beginPath(); ctx.arc(cx, cy, R + W * 0.03, 0, Math.PI * 2); ctx.fillStyle = '#1b1440'; ctx.fill();
+    ctx.lineWidth = W * 0.012; ctx.strokeStyle = '#ffd447'; ctx.stroke();
+    for(let i = 0; i < n; i++){
+      const a0 = angle + i * seg - Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a0 + seg); ctx.closePath();
+      ctx.fillStyle = (opt.colors && opt.colors[i]) || PAL[i % PAL.length]; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#ffffffaa'; ctx.stroke();
+      // text along the slice, always the right way up (slices on the left half are turned around)
+      const mid = a0 + seg / 2, flip = Math.cos(mid) < 0;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
+      ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
+      const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
+      ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
+      ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
+    }
+    // lights on the rim
+    for(let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2 + (anim ? performance.now() / 300 : 0) % (Math.PI / 12); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (R + W * 0.015), cy + Math.sin(a) * (R + W * 0.015), W * 0.008, 0, 6.3); ctx.fillStyle = i % 2 ? '#fff6c8' : '#ffd447'; ctx.fill(); }
+    // hub
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.13, 0, 6.3); ctx.fillStyle = '#ffd447'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#1b1440'; ctx.stroke();
+    // pointer at the top
+    const py = cy - R - W * 0.035;
+    ctx.beginPath(); ctx.moveTo(cx - W * 0.045, py - W * 0.03); ctx.lineTo(cx + W * 0.045, py - W * 0.03); ctx.lineTo(cx, py + W * 0.06); ctx.closePath();
+    ctx.fillStyle = '#ff2e4d'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
+  // spin for `ms` milliseconds and land on a random prize; done(index) when it stops
+  function spin(ms, done){
+    const n = Math.max(1, items.length), seg = Math.PI * 2 / n, pick = Math.floor(Math.random() * n);
+    // the pointer is at the top: the middle of `pick` must end there (with a little random offset inside the slice)
+    const target = -(pick * seg + seg / 2) + (Math.random() - .5) * seg * 0.7;
+    const base = angle % (Math.PI * 2), turns = 6 + Math.floor(Math.random() * 3);
+    let end = target - Math.PI * 2 * turns; while(end > base - Math.PI * 2 * 5) end -= Math.PI * 2;
+    const start = angle, t0 = performance.now(), dur = Math.max(1500, ms || 5000);
+    let lastSeg = -1;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      angle = start + (end - start) * e;
+      const cur = Math.floor((((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+      if(cur !== lastSeg){ lastSeg = cur; opt.onTick && opt.onTick(); }
+      draw();
+      if(k < 1) anim = requestAnimationFrame(step); else { anim = null; angle = end % (Math.PI * 2); draw(); done && done(pick); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  addEventListener('resize', size); size();
+  return { spin, size, draw, setItems(list){ items = list; draw(); }, busy: () => !!anim };
+}
+/*WHEEL ENGINE END*/
+// ---------- Wheel of fortune (for TikTok LIVE Studio) ----------
+{
+const WHBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const wh = st.wh = Object.assign({ items:['10 סקוואטים','שיר לבחירתך','עוקב ממני','שאלה אישית','שוב סיבוב!','ריקוד'], gift:'Rose', fol:true, title:'', dur:6, green:false, topic:'' }, st.wh || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(wh.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); wh.topic = 'glowupwh' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const WHHE = {'rose':'ורד','tiktok':'טיקטוק','heart me':'לב','gg':'GG','ice cream cone':'גלידה','finger heart':'לב באצבעות','rosa':'זר ורדים','perfume':'בושם','doughnut':'סופגנייה','hand hearts':'לב בידיים','confetti':'קונפטי','corgi':'קורגי','money gun':'אקדח כסף','galaxy':'גלקסיה','lion':'אריה','universe':'יקום'};
+const whHe = n => { const c = typeof catBy === 'function' && catBy(n); return c ? c[0] : (WHHE[String(n).toLowerCase()] || n); };
+const WHDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone',1],['Finger Heart',5],['Rosa',10],['Perfume',20],['Doughnut',30],['Hand Hearts',100],['Confetti',100],['Corgi',299],['Money Gun',500],['Galaxy',1000],['Lion',29999],['Universe',34999]];
+let whPrev = null;
+const whUrl = () => {
+  if(!st.user) return '';
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.join('|') });
+  if(wh.gift){ p.set('gift', wh.gift); p.set('gh', whHe(wh.gift)); } if(wh.fol) p.set('fol', '1'); if(wh.title) p.set('title', wh.title); if(+wh.dur !== 6) p.set('dur', String(wh.dur)); if(wh.green) p.set('green', '1');
+  sndSet(p); return WHBASE + '/wheel?' + p;
+};
+function whGifts(){
+  const sel = $('whGift'); let pics = []; try { pics = JSON.parse(localStorage.getItem('glowup-giftpics') || '[]'); } catch(e) {}
+  const names = new Map(WHDEF.map(([n, c]) => [n.toLowerCase(), [n, c]]));
+  for(const g of pics) if(g && g.name && !names.has(String(g.name).toLowerCase()) && names.size < 140) names.set(String(g.name).toLowerCase(), [g.name, +g.coins || 0]);
+  if(wh.gift && !names.has(wh.gift.toLowerCase())) names.set(wh.gift.toLowerCase(), [wh.gift, 0]);
+  sel.textContent = ''; sel.append(new Option('בלי מתנה (רק עוקבים)', ''));
+  for(const [n, c] of [...names.values()].sort((x, y) => x[1] - y[1])) sel.append(new Option(whHe(n) + (c ? ' (' + c.toLocaleString('en-US') + ' מטבעות)' : ''), n));
+  sel.value = wh.gift;
+}
+function whDraw(){
+  if(document.activeElement !== $('whItems')) $('whItems').value = wh.items.join('\n'); // don't fight the person while they type
+  whGifts(); $('whFol').checked = !!wh.fol; $('whTitle').value = wh.title; $('whDur').value = wh.dur; $('whDurV').textContent = wh.dur; $('whGreen').checked = !!wh.green;
+  $('whGiftHint').textContent = wh.gift ? 'כל ' + whHe(wh.gift) + ' שנשלח מסובב את הגלגל פעם אחת.' : (wh.fol ? 'רק עוקבים חדשים יסובבו את הגלגל.' : 'שימי לב: בלי מתנה ובלי עוקבים, שום דבר לא יסובב את הגלגל.');
+  if(location.hash === '#wheel'){ if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items }); else { whPrev.setItems(wh.items); whPrev.size(); } }
+  const u = whUrl(), o = $('whOpen'); $('whLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('whMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+}
+$('whItems').addEventListener('input', () => { const list = $('whItems').value.split('\n').map(x => x.replace(/\|/g, '/').trim()).filter(Boolean).slice(0, 16); wh.items = list.length ? list : ['פרס']; persist(); whDraw(); });
+$('whGift').addEventListener('change', () => { wh.gift = $('whGift').value; persist(); whDraw(); });
+$('whFol').addEventListener('change', () => { wh.fol = $('whFol').checked; persist(); whDraw(); });
+$('whTitle').addEventListener('input', () => { wh.title = $('whTitle').value.trim(); persist(); whDraw(); });
+$('whDur').addEventListener('input', () => { wh.dur = +$('whDur').value; persist(); whDraw(); });
+$('whGreen').addEventListener('change', () => { wh.green = $('whGreen').checked; persist(); whDraw(); });
+$('whSpin').addEventListener('click', () => {
+  if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items });
+  if(whPrev.busy()) return; $('whRes').hidden = true;
+  const k = sndCfg(); if(k.id !== 'none') GlowSound.play(k.id, k.vol / 100);
+  whPrev.spin(wh.dur * 1000, i => { $('whRes').textContent = 'Zerody זכה ב: ' + wh.items[i]; $('whRes').hidden = false; if(k.id !== 'none') GlowSound.play('tada', k.vol / 100); setTimeout(() => { $('whRes').hidden = true; }, 3500); });
+});
+$('whCopy').addEventListener('click', async () => {
+  const u = whUrl(); if(!u){ whDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('whMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('whLink').select(); $('whMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+addEventListener('glowup-snd', () => whDraw());
+addEventListener('hashchange', () => { if(location.hash === '#wheel') setTimeout(whDraw, 0); });
+whDraw(); if(location.hash === '#wheel') setTimeout(whDraw, 0);
+}
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen' };
+const PAGE_BTN = { effects:'fxOpen', followers:'fwOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen', wheel:'whOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });

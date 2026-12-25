@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גלגל מזל</title>
+<style>
+@font-face{font-family:Adapter;src:url(/fonts/adapter-400.woff2) format('woff2');font-weight:400;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-600.woff2) format('woff2');font-weight:600;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-700.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-800.woff2) format('woff2');font-weight:800;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-900.woff2) format('woff2');font-weight:900;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Adapter,Rubik,Heebo,sans-serif;color:#fff}
+body.green{background:#00b140}
+[hidden]{display:none!important}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}
+.ttl{padding:6px 18px;border-radius:999px;background:#1b1440e6;font:900 24px/1.2 Adapter,Rubik,sans-serif;box-shadow:0 0 0 3px #ffd447;margin-bottom:4px}
+#cv{width:100%;flex:1 1 0;min-height:0;display:block}
+.who{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#1b1440e6;font:800 18px/1.2 Adapter,Rubik,sans-serif;max-width:94vw;min-height:44px}
+.who img,.who .av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#3a64c8;display:grid;place-items:center;font:800 14px Adapter,Rubik,sans-serif;flex:none}
+.who.idle{opacity:.85;font-weight:700}
+.res{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,420px);padding:16px;border-radius:22px;background:linear-gradient(135deg,#ffd447,#ff8a1f);color:#2a1505;text-align:center;box-shadow:0 0 0 5px #fff,0 14px 40px #000b;animation:pop .6s cubic-bezier(.2,1.6,.4,1);display:grid;justify-items:center;gap:6px;z-index:5}
+.res .rav{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 4px #fff;display:grid;place-items:center;font:900 28px Adapter,Rubik,sans-serif;color:#fff}
+.res span{font:800 19px/1.2 Adapter,Rubik,sans-serif}
+.res b{font:900 32px/1.15 Adapter,Rubik,sans-serif}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ttl" id="ttl" hidden></div>
+  <canvas id="cv" aria-label="גלגל מזל"></canvas>
+  <div class="who idle" id="who"></div>
+</div>
+<script src="/sounds.js"></script>
+<script>
+/*WHEEL ENGINE START*/
+// Wheel of fortune drawn on a canvas. spin() turns it and returns the prize it lands on.
+function createWheel(cv, opt){
+  const ctx = cv.getContext('2d');
+  const PAL = ['#ff4d6d','#ffb703','#3ccf91','#4cc9f0','#a06cff','#ff7ac6','#ff8a3d','#2ec4b6','#ffd447','#5d7bff','#e85d75','#7bd389','#f48c06','#00b4d8','#c77dff','#ef476f'];
+  let items = opt.items || [], angle = 0, W = 0, dpr = 1, anim = null;
+  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
+  function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
+  function draw(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2 + W * 0.03, R = W * 0.44, n = Math.max(1, items.length), seg = Math.PI * 2 / n;
+    // rim
+    ctx.beginPath(); ctx.arc(cx, cy, R + W * 0.03, 0, Math.PI * 2); ctx.fillStyle = '#1b1440'; ctx.fill();
+    ctx.lineWidth = W * 0.012; ctx.strokeStyle = '#ffd447'; ctx.stroke();
+    for(let i = 0; i < n; i++){
+      const a0 = angle + i * seg - Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a0 + seg); ctx.closePath();
+      ctx.fillStyle = (opt.colors && opt.colors[i]) || PAL[i % PAL.length]; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#ffffffaa'; ctx.stroke();
+      // text along the slice, always the right way up (slices on the left half are turned around)
+      const mid = a0 + seg / 2, flip = Math.cos(mid) < 0;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
+      ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
+      const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
+      ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
+      ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
+    }
+    // lights on the rim
+    for(let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2 + (anim ? performance.now() / 300 : 0) % (Math.PI / 12); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (R + W * 0.015), cy + Math.sin(a) * (R + W * 0.015), W * 0.008, 0, 6.3); ctx.fillStyle = i % 2 ? '#fff6c8' : '#ffd447'; ctx.fill(); }
+    // hub
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.13, 0, 6.3); ctx.fillStyle = '#ffd447'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#1b1440'; ctx.stroke();
+    // pointer at the top
+    const py = cy - R - W * 0.035;
+    ctx.beginPath(); ctx.moveTo(cx - W * 0.045, py - W * 0.03); ctx.lineTo(cx + W * 0.045, py - W * 0.03); ctx.lineTo(cx, py + W * 0.06); ctx.closePath();
+    ctx.fillStyle = '#ff2e4d'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
+  // spin for `ms` milliseconds and land on a random prize; done(index) when it stops
+  function spin(ms, done){
+    const n = Math.max(1, items.length), seg = Math.PI * 2 / n, pick = Math.floor(Math.random() * n);
+    // the pointer is at the top: the middle of `pick` must end there (with a little random offset inside the slice)
+    const target = -(pick * seg + seg / 2) + (Math.random() - .5) * seg * 0.7;
+    const base = angle % (Math.PI * 2), turns = 6 + Math.floor(Math.random() * 3);
+    let end = target - Math.PI * 2 * turns; while(end > base - Math.PI * 2 * 5) end -= Math.PI * 2;
+    const start = angle, t0 = performance.now(), dur = Math.max(1500, ms || 5000);
+    let lastSeg = -1;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      angle = start + (end - start) * e;
+      const cur = Math.floor((((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+      if(cur !== lastSeg){ lastSeg = cur; opt.onTick && opt.onTick(); }
+      draw();
+      if(k < 1) anim = requestAnimationFrame(step); else { anim = null; angle = end % (Math.PI * 2); draw(); done && done(pick); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  addEventListener('resize', size); size();
+  return { spin, size, draw, setItems(list){ items = list; draw(); }, busy: () => !!anim };
+}
+/*WHEEL ENGINE END*/
+{
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+if(Q.get('show') !== '1'){ location.replace('/#wheel'); }
+const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+const items = (Q.get('items') || 'פרס 1|פרס 2|פרס 3|פרס 4|פרס 5|פרס 6').split('|').map(x => x.trim()).filter(Boolean).slice(0, 16);
+const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', gift:(Q.get('gift') || '').trim(), giftHe:Q.get('gh') || '', fol:Q.get('fol') === '1', dur:num(Q.get('dur'), 6, 2, 20), title:Q.get('title') || '',
+  green:Q.get('green') === '1', snd:Q.get('snd') || 'none', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
+if(T.green) document.body.classList.add('green');
+if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; }
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+let lastTick = 0;
+const wheel = createWheel($('cv'), { items, onTick(){ const n = performance.now(); if(n - lastTick > 70 && window.GlowSound && T.snd !== 'none'){ lastTick = n; GlowSound.play('pop', T.sv * 0.25); } } });
+document.fonts && document.fonts.ready.then(() => wheel.size()); setTimeout(() => wheel.size(), 100);
+function idle(){
+  const w = $('who'); w.className = 'who idle'; w.textContent = '';
+  const parts = [];
+  if(T.gift) parts.push('שלחו ' + (T.giftHe || T.gift) + ' כדי לסובב');
+  if(T.fol) parts.push('כל עוקב חדש מסובב');
+  w.textContent = parts.join(' · ') || 'הגלגל מחכה';
+}
+idle();
+function avatarEl(m, cls){
+  if(/^https:\/\//.test(m.avatar || '')){ const im = new Image(); im.className = cls; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = m.avatar; return im; }
+  const s = document.createElement('span'); s.className = cls; s.textContent = (m.who || '?').trim().slice(0, 1).toUpperCase(); return s;
+}
+const queue = []; let busy = false;
+function enqueue(m){ queue.push(m); if(queue.length > 30) queue.splice(0, queue.length - 30); next(); }
+function next(){
+  if(busy || !queue.length) return;
+  busy = true; const m = queue.shift();
+  const w = $('who'); w.className = 'who'; w.textContent = ''; w.append(avatarEl(m, 'av'), ' ' + (m.who || 'צופה') + ' מסובב' + (m.why ? ' (' + m.why + ')' : '') + (queue.length ? ' · עוד ' + queue.length + ' בתור' : ''));
+  if(window.GlowSound && T.snd !== 'none') GlowSound.play(T.snd, T.sv);
+  wheel.spin(T.dur * 1000, i => {
+    const r = document.createElement('div'); r.className = 'res';
+    r.append(avatarEl(m, 'rav'));
+    const a = document.createElement('span'); a.append(Object.assign(document.createElement('bdi'), { textContent: m.who || 'צופה' }), ' זכה ב:'); r.append(a);
+    const b = document.createElement('b'); b.textContent = items[i]; r.append(b);
+    document.body.append(r);
+    if(window.GlowSound && T.snd !== 'none') GlowSound.play('tada', Math.max(.4, T.sv));
+    setTimeout(() => { r.remove(); busy = false; if(!queue.length) idle(); next(); }, 4500);
+  });
+}
+// a follower spins only once per live: following, unfollowing and following again doesn't give more spins
+const KEY = 'wheel|' + T.topic, seenF = new Set(store.get(KEY + '|fol', []));
+function onMsg(m){
+  if(m.kind === 'follow'){
+    if(!T.fol) return;
+    const id = (m.handle || m.who || '').toLowerCase(); if(!id || seenF.has(id)) return;
+    seenF.add(id); store.set(KEY + '|fol', [...seenF].slice(-2000));
+    enqueue({ who: m.who, avatar: m.avatar, why: 'עוקב חדש' }); return;
+  }
+  if(!m.kind && m.gift && T.gift && String(m.gift).toLowerCase() === T.gift.toLowerCase()){
+    const n = Math.max(1, Math.min(10, +m.count || 1));
+    for(let i = 0; i < n; i++) enqueue({ who: m.donor, avatar: m.avatar, why: T.giftHe || T.gift });
+  }
+}
+let es = null, retry = 0, poll = 0;
+const q = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
+function listen(){
+  if(es) return;
+  es = new EventSource('/sub/' + T.topic + '-gifts');
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m) onMsg(m); };
+  es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
+}
+async function start(){
+  if(!/^[a-z0-9._]{2,24}$/.test(T.user) || !/^glowup[a-z0-9]{6,40}$/.test(T.topic)) return;
+  listen();
+  try { await fetch('/start' + q()); } catch(e) {}
+  clearInterval(poll);
+  poll = setInterval(async () => { try { const s = await (await fetch('/status' + q())).json(); newLive(s); if(s.state !== 'connected') fetch('/start' + q()).catch(() => {}); } catch(e) {} }, 20000);
+}
+// a new live = new followers can spin again
+function newLive(s){ const live = s && s.roomId; if(live && store.get(KEY + '|room', '') !== String(live)){ store.set(KEY + '|room', String(live)); seenF.clear(); store.set(KEY + '|fol', []); } }
+fetch('/status' + q()).then(r => r.json()).then(newLive).catch(() => {});
+start();
+}
+</script>
+</body>
+</html>
