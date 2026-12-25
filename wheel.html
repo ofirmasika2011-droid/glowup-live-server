@@ -16,6 +16,9 @@ body.green{background:#00b140}
 .who{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#1b1440e6;font:800 18px/1.2 Adapter,Rubik,sans-serif;max-width:94vw;min-height:44px}
 .who img,.who .av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#3a64c8;display:grid;place-items:center;font:800 14px Adapter,Rubik,sans-serif;flex:none}
 .who.idle{opacity:.85;font-weight:700}
+.wrap{transition:opacity .45s, transform .45s}
+body.hide .wrap{opacity:0;transform:scale(.85)} body.hide.on .wrap{opacity:1;transform:none}
+.res.lose{background:linear-gradient(135deg,#d9dde8,#9aa3b8);color:#1c2030}
 .res{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,420px);padding:16px;border-radius:22px;background:linear-gradient(135deg,#ffd447,#ff8a1f);color:#2a1505;text-align:center;box-shadow:0 0 0 5px #fff,0 14px 40px #000b;animation:pop .6s cubic-bezier(.2,1.6,.4,1);display:grid;justify-items:center;gap:6px;z-index:5}
 .res .rav{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 4px #fff;display:grid;place-items:center;font:900 28px Adapter,Rubik,sans-serif;color:#fff}
 .res span{font:800 19px/1.2 Adapter,Rubik,sans-serif}
@@ -37,9 +40,9 @@ function createWheel(cv, opt){
   const ctx = cv.getContext('2d');
   const PAL = ['#ff4d6d','#ffb703','#3ccf91','#4cc9f0','#a06cff','#ff7ac6','#ff8a3d','#2ec4b6','#ffd447','#5d7bff','#e85d75','#7bd389','#f48c06','#00b4d8','#c77dff','#ef476f'];
   let items = opt.items || [], weights = opt.weights || [], angle = 0, W = 0, dpr = 1, anim = null;
-  // each prize's slice is as big as its chance to win
+  // all slices look the same size; the chances (weights) only decide, secretly, where it stops
   const wts = () => items.map((_, i) => Math.max(0, +weights[i] || 0)).map((w, i, a) => a.some(x => x > 0) ? w : 1);
-  const starts = () => { const w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1; let acc = 0; return w.map(x => { const st = acc; acc += x / tot * Math.PI * 2; return [st, x / tot * Math.PI * 2]; }); };
+  const starts = () => { const n = Math.max(1, items.length), seg = Math.PI * 2 / n; return items.map((_, i) => [i * seg, seg]); };
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
   function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
   function draw(){
@@ -58,7 +61,7 @@ function createWheel(cv, opt){
       const mid = a0 + seg / 2, flip = Math.cos(mid) < 0;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
       ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
-      const t = fitText(items[i] || '', R * 0.68, Math.round(W * Math.min(0.055, 0.02 + seg * 0.06))), x = flip ? -R * 0.92 : R * 0.92;
+      const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
       ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
       ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
     }
@@ -73,7 +76,7 @@ function createWheel(cv, opt){
   }
   // spin for `ms` milliseconds and land on a random prize; done(index) when it stops
   function spin(ms, done){
-    // pick by chance (the chances are the slices' sizes)
+    // pick by chance
     const sl = starts(), w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1;
     let r = Math.random() * tot, pick = 0; for(; pick < w.length - 1; pick++){ if((r -= w[pick]) < 0) break; }
     const [st0, seg] = sl[pick] || [0, Math.PI * 2];
@@ -103,9 +106,12 @@ const Q = new URLSearchParams(location.search);
 if(Q.get('show') !== '1'){ location.replace('/#wheel'); }
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 const raw = (Q.get('items') || 'פרס 1|פרס 2|פרס 3|פרס 4|פרס 5|פרס 6').split('|').map(x => x.trim()).filter(Boolean).slice(0, 16);
-const items = raw.map(x => x.split('~')[0].trim()), weights = raw.map(x => x.includes('~') ? Math.max(0, +x.split('~')[1] || 0) : 1); // prize~chance
+// prize~chance~1 (the last "1" marks a winning prize)
+const items = raw.map(x => x.split('~')[0].trim()), weights = raw.map(x => x.includes('~') ? Math.max(0, +x.split('~')[1] || 0) : 1), wins = raw.map(x => x.split('~')[2] === '1');
+const anyWin = wins.some(Boolean);
 const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', gift:(Q.get('gift') || '').trim(), giftHe:Q.get('gh') || '', fol:Q.get('fol') === '1', dur:num(Q.get('dur'), 6, 2, 20), title:Q.get('title') || '',
-  green:Q.get('green') === '1', snd:Q.get('snd') || 'none', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
+  green:Q.get('green') === '1', snd:Q.get('snd') || 'none', sv:num(Q.get('sv'), 80, 0, 100) / 100, ws:Q.get('ws') || 'tada', hide:Q.get('hide') === '1' };
+if(T.hide) document.body.classList.add('hide');
 if(T.green) document.body.classList.add('green');
 if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; }
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -128,17 +134,19 @@ const queue = []; let busy = false;
 function enqueue(m){ queue.push(m); if(queue.length > 30) queue.splice(0, queue.length - 30); next(); }
 function next(){
   if(busy || !queue.length) return;
-  busy = true; const m = queue.shift();
+  busy = true; const m = queue.shift(); document.body.classList.add('on');
   const w = $('who'); w.className = 'who'; w.textContent = ''; w.append(avatarEl(m, 'av'), ' ' + (m.who || 'צופה') + ' מסובב' + (m.why ? ' (' + m.why + ')' : '') + (queue.length ? ' · עוד ' + queue.length + ' בתור' : ''));
   if(window.GlowSound && T.snd !== 'none') GlowSound.play(T.snd, T.sv);
   wheel.spin(T.dur * 1000, i => {
-    const r = document.createElement('div'); r.className = 'res';
+    // a prize marked "winner" plays the winning sound; if none are marked, every result counts as a win
+    const won = anyWin ? wins[i] : true;
+    const r = document.createElement('div'); r.className = 'res' + (won ? '' : ' lose');
     r.append(avatarEl(m, 'rav'));
-    const a = document.createElement('span'); a.append(Object.assign(document.createElement('bdi'), { textContent: m.who || 'צופה' }), ' זכה ב:'); r.append(a);
+    const a = document.createElement('span'); a.append(Object.assign(document.createElement('bdi'), { textContent: m.who || 'צופה' }), won ? ' זכה ב:' : ' קיבל:'); r.append(a);
     const b = document.createElement('b'); b.textContent = items[i]; r.append(b);
     document.body.append(r);
-    if(window.GlowSound && T.snd !== 'none') GlowSound.play('tada', Math.max(.4, T.sv));
-    setTimeout(() => { r.remove(); busy = false; if(!queue.length) idle(); next(); }, 4500);
+    if(window.GlowSound && won && T.ws !== 'none') GlowSound.play(T.ws, Math.max(.4, T.sv));
+    setTimeout(() => { r.remove(); busy = false; if(!queue.length){ idle(); document.body.classList.remove('on'); } next(); }, 4500);
   });
 }
 // a follower spins only once per live: following, unfollowing and following again doesn't give more spins

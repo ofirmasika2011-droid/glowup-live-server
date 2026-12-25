@@ -534,7 +534,12 @@ nav .acts{margin-inline-start:auto}
 
 /* ---- wheel of fortune page ---- */
 #whList{display:grid;gap:8px}
-.whrow,.whhead{display:grid;grid-template-columns:1fr 92px 40px;gap:8px;align-items:center}
+.whrow,.whhead{display:grid;grid-template-columns:1fr 80px 84px 40px;gap:8px;align-items:center}
+.whhead span:nth-child(3){text-align:center}
+.whwin{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;justify-content:center;height:40px;border-radius:12px;border:2px solid var(--line,#28305a);cursor:pointer;font-size:13px;font-weight:800;gap:4px;user-select:none}
+#whList label.whwin{display:flex;flex-direction:row;gap:5px;margin:0;padding:0 6px}
+.whwin input{width:auto;margin:0;accent-color:#ffd447}
+.whwin:has(input:checked){border-color:#ffd447;background:#ffd44722;color:#ffd447}
 .whhead{font-size:13px;opacity:.75;margin:4px 2px 2px}
 .whrow input{width:100%;min-width:0;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:9px 10px;font:inherit}
 .whpct{position:relative}.whpct input{padding-left:24px;text-align:center}.whpct span{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.7;pointer-events:none}
@@ -545,6 +550,7 @@ nav .acts{margin-inline-start:auto}
 #whGift{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .whstage{position:relative;border-radius:22px;padding:8px;background:#2d0b40;display:grid;place-items:center}
 #whCv{width:100%;max-width:380px;aspect-ratio:1;display:block}
+.whres.lose{background:linear-gradient(135deg,#d9dde8,#9aa3b8);color:#1c2030}
 .whres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;padding:14px;border-radius:18px;background:linear-gradient(135deg,#ffd447,#ff8a1f);color:#2a1505;text-align:center;font:900 22px/1.25 Adapter,Rubik,sans-serif;box-shadow:0 0 0 4px #fff,0 10px 30px #000a}
 </style>
 </head>
@@ -1146,8 +1152,8 @@ nav .acts{margin-inline-start:auto}
     <div class="fxgrid">
       <div class="fxbox">
         <h3>מה יש בגלגל</h3>
-        <p class="hint">לכל פרס כותבים כמה אחוז סיכוי יש לזכות בו. ככה אפשר לשים פרס גדול עם סיכוי קטן. הפרוסה בגלגל גדולה או קטנה לפי הסיכוי.</p>
-        <div class="whhead" aria-hidden="true"><span>פרס</span><span>סיכוי</span><span></span></div>
+        <p class="hint">לכל פרס כותבים כמה אחוז סיכוי יש לזכות בו. בגלגל כל הפרוסות נראות באותו גודל, והסיכוי עובד בסתר. מסמנים <b>זוכה</b> על פרסים שהם זכייה, ואז כשהגלגל נעצר עליהם יש צליל זכייה.</p>
+        <div class="whhead" aria-hidden="true"><span>פרס</span><span>סיכוי</span><span>זוכה</span><span></span></div>
         <div id="whList"></div>
         <div class="whfoot"><button type="button" class="btn ghost" id="whAdd">+ עוד פרס</button><button type="button" class="btn ghost" id="whEven">סיכוי שווה לכולם</button></div>
         <p class="whsum" id="whSum" role="status"></p>
@@ -1159,6 +1165,10 @@ nav .acts{margin-inline-start:auto}
         <label for="whTitle">כותרת מעל הגלגל (לא חובה)<input id="whTitle" type="text" maxlength="30"></label>
         <label for="whDur"><span>כמה זמן הגלגל מסתובב: <span id="whDurV"></span> שניות</span><input id="whDur" type="range" min="3" max="12" step="1"></label>
         <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
+        <h3>צליל זכייה</h3>
+        <p class="hint">מתנגן כשהגלגל נעצר על פרס שסימנת עליו זוכה 🏆. אם לא סימנת אף פרס, הוא מתנגן בכל סיבוב.</p>
+        <div class="sndrow"><select id="whWs" aria-label="צליל זכייה"></select><button class="btn alt" type="button" id="whWsPlay">▶ השמעה</button></div>
+        <label class="chk"><input type="checkbox" id="whHide">לא להראות את הגלגל בזמן שהוא לא מסתובב (הוא מופיע רק כשמישהו מסובב, ונעלם אחרי התוצאה)</label>
         <label class="chk"><input type="checkbox" id="whGreen">רקע ירוק (לחיתוך ב־OBS)</label>
       </div>
       <div class="fxbox">
@@ -2928,9 +2938,9 @@ function createWheel(cv, opt){
   const ctx = cv.getContext('2d');
   const PAL = ['#ff4d6d','#ffb703','#3ccf91','#4cc9f0','#a06cff','#ff7ac6','#ff8a3d','#2ec4b6','#ffd447','#5d7bff','#e85d75','#7bd389','#f48c06','#00b4d8','#c77dff','#ef476f'];
   let items = opt.items || [], weights = opt.weights || [], angle = 0, W = 0, dpr = 1, anim = null;
-  // each prize's slice is as big as its chance to win
+  // all slices look the same size; the chances (weights) only decide, secretly, where it stops
   const wts = () => items.map((_, i) => Math.max(0, +weights[i] || 0)).map((w, i, a) => a.some(x => x > 0) ? w : 1);
-  const starts = () => { const w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1; let acc = 0; return w.map(x => { const st = acc; acc += x / tot * Math.PI * 2; return [st, x / tot * Math.PI * 2]; }); };
+  const starts = () => { const n = Math.max(1, items.length), seg = Math.PI * 2 / n; return items.map((_, i) => [i * seg, seg]); };
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
   function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
   function draw(){
@@ -2949,7 +2959,7 @@ function createWheel(cv, opt){
       const mid = a0 + seg / 2, flip = Math.cos(mid) < 0;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
       ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
-      const t = fitText(items[i] || '', R * 0.68, Math.round(W * Math.min(0.055, 0.02 + seg * 0.06))), x = flip ? -R * 0.92 : R * 0.92;
+      const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
       ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
       ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
     }
@@ -2964,7 +2974,7 @@ function createWheel(cv, opt){
   }
   // spin for `ms` milliseconds and land on a random prize; done(index) when it stops
   function spin(ms, done){
-    // pick by chance (the chances are the slices' sizes)
+    // pick by chance
     const sl = starts(), w = wts(), tot = w.reduce((a, b) => a + b, 0) || 1;
     let r = Math.random() * tot, pick = 0; for(; pick < w.length - 1; pick++){ if((r -= w[pick]) < 0) break; }
     const [st0, seg] = sl[pick] || [0, Math.PI * 2];
@@ -2991,8 +3001,9 @@ function createWheel(cv, opt){
 // ---------- Wheel of fortune (for TikTok LIVE Studio) ----------
 {
 const WHBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const wh = st.wh = Object.assign({ items:['10 סקוואטים','שיר לבחירתך','עוקב ממני','שאלה אישית','שוב סיבוב!','ריקוד'], pct:[25,20,5,20,10,20], gift:'Rose', fol:true, title:'', dur:6, green:false, topic:'' }, st.wh || {});
+const wh = st.wh = Object.assign({ items:['10 סקוואטים','שיר לבחירתך','עוקב ממני','שאלה אישית','שוב סיבוב!','ריקוד'], pct:[25,20,5,20,10,20], win:[], ws:'tada', hide:false, gift:'Rose', fol:true, title:'', dur:6, green:false, topic:'' }, st.wh || {});
 if(!Array.isArray(wh.pct) || wh.pct.length !== wh.items.length) wh.pct = whEvenPct(wh.items.length);
+if(!Array.isArray(wh.win) || wh.win.length !== wh.items.length) wh.win = wh.items.map(() => false);
 function whEvenPct(n){ const b = Math.floor(100 / n), r = 100 - b * n; return Array.from({ length: n }, (_, i) => b + (i < r ? 1 : 0)); }
 const whTotal = () => wh.pct.reduce((a, b) => a + (+b || 0), 0);
 if(!/^glowup[a-z0-9]{6,40}$/.test(wh.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); wh.topic = 'glowupwh' + Array.from(a, b => (b % 36).toString(36)).join(''); }
@@ -3002,8 +3013,8 @@ const WHDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone'
 let whPrev = null;
 const whUrl = () => {
   if(!st.user) return '';
-  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.map((x, i) => x + '~' + (+wh.pct[i] || 0)).join('|') });
-  if(wh.gift){ p.set('gift', wh.gift); p.set('gh', whHe(wh.gift)); } if(wh.fol) p.set('fol', '1'); if(wh.title) p.set('title', wh.title); if(+wh.dur !== 6) p.set('dur', String(wh.dur)); if(wh.green) p.set('green', '1');
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.map((x, i) => x + '~' + (+wh.pct[i] || 0) + (wh.win[i] ? '~1' : '')).join('|') });
+  if(wh.gift){ p.set('gift', wh.gift); p.set('gh', whHe(wh.gift)); } if(wh.fol) p.set('fol', '1'); if(wh.title) p.set('title', wh.title); if(+wh.dur !== 6) p.set('dur', String(wh.dur)); if(wh.green) p.set('green', '1'); if(wh.ws !== 'tada') p.set('ws', wh.ws); if(wh.hide) p.set('hide', '1');
   sndSet(p); return WHBASE + '/wheel?' + p;
 };
 function whGifts(){
@@ -3020,7 +3031,8 @@ function whDraw(){
   const tot = whTotal(), sum = $('whSum'); sum.classList.toggle('bad', tot !== 100);
   sum.textContent = tot === 100 ? 'סה״כ 100% ✓' : 'סה״כ ' + tot + '% (כדאי שיצא 100%. אם לא, הגלגל מחלק לפי היחס בין המספרים)';
   $('whAdd').disabled = wh.items.length >= 16;
-  whGifts(); $('whFol').checked = !!wh.fol; $('whTitle').value = wh.title; $('whDur').value = wh.dur; $('whDurV').textContent = wh.dur; $('whGreen').checked = !!wh.green;
+  whGifts(); $('whFol').checked = !!wh.fol; $('whTitle').value = wh.title; $('whDur').value = wh.dur; $('whDurV').textContent = wh.dur; $('whGreen').checked = !!wh.green; $('whHide').checked = !!wh.hide;
+  const ws = $('whWs'); if(!ws.options.length){ ws.append(new Option('בלי צליל', 'none')); for(const [id, nm] of GlowSound.LIST) ws.append(new Option(nm, id)); } ws.value = wh.ws;
   $('whGiftHint').textContent = wh.gift ? 'כל ' + whHe(wh.gift) + ' שנשלח מסובב את הגלגל פעם אחת.' : (wh.fol ? 'רק עוקבים חדשים יסובבו את הגלגל.' : 'שימי לב: בלי מתנה ובלי עוקבים, שום דבר לא יסובב את הגלגל.');
   if(location.hash === '#wheel'){ if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items, weights: wh.pct }); else { whPrev.setItems(wh.items, wh.pct); whPrev.size(); } }
   const u = whUrl(), o = $('whOpen'); $('whLink').value = u;
@@ -3037,24 +3049,31 @@ function whRows(){
     const n = document.createElement('input'); n.type = 'number'; n.min = 0; n.max = 100; n.step = 1; n.inputMode = 'numeric'; n.value = wh.pct[i]; n.setAttribute('aria-label', 'סיכוי לזכות ב' + name + ' באחוזים');
     n.addEventListener('input', () => { wh.pct[i] = Math.max(0, Math.min(100, Math.round(+n.value || 0))); persist(); whDraw(); });
     const pc = document.createElement('span'); pc.textContent = '%'; pw.append(n, pc);
+    const wl = document.createElement('label'); wl.className = 'whwin'; wl.title = 'זוכה: צליל זכייה כשהגלגל נעצר כאן';
+    const wc = document.createElement('input'); wc.type = 'checkbox'; wc.checked = !!wh.win[i]; wc.setAttribute('aria-label', 'זוכה: ' + name);
+    wc.addEventListener('change', () => { wh.win[i] = wc.checked; persist(); whDraw(); });
+    wl.append(wc, 'זוכה');
     const d = document.createElement('button'); d.type = 'button'; d.className = 'whdel'; d.textContent = '✕'; d.setAttribute('aria-label', 'למחוק את ' + name);
     d.disabled = wh.items.length <= 2;
-    d.addEventListener('click', () => { wh.items.splice(i, 1); wh.pct.splice(i, 1); persist(); whRows(); whDraw(); });
-    row.append(t, pw, d); box.append(row);
+    d.addEventListener('click', () => { wh.items.splice(i, 1); wh.pct.splice(i, 1); wh.win.splice(i, 1); persist(); whRows(); whDraw(); });
+    row.append(t, pw, wl, d); box.append(row);
   });
 }
-$('whAdd').addEventListener('click', () => { if(wh.items.length >= 16) return; wh.items.push('פרס חדש'); wh.pct.push(Math.max(0, 100 - whTotal())); persist(); whRows(); whDraw(); const ins = $('whList').querySelectorAll('input[type=text]'); ins[ins.length - 1].select(); });
+$('whAdd').addEventListener('click', () => { if(wh.items.length >= 16) return; wh.items.push('פרס חדש'); wh.pct.push(Math.max(0, 100 - whTotal())); wh.win.push(false); persist(); whRows(); whDraw(); const ins = $('whList').querySelectorAll('input[type=text]'); ins[ins.length - 1].select(); });
 $('whEven').addEventListener('click', () => { wh.pct = whEvenPct(wh.items.length); persist(); whRows(); whDraw(); });
 $('whGift').addEventListener('change', () => { wh.gift = $('whGift').value; persist(); whDraw(); });
 $('whFol').addEventListener('change', () => { wh.fol = $('whFol').checked; persist(); whDraw(); });
 $('whTitle').addEventListener('input', () => { wh.title = $('whTitle').value.trim(); persist(); whDraw(); });
 $('whDur').addEventListener('input', () => { wh.dur = +$('whDur').value; persist(); whDraw(); });
 $('whGreen').addEventListener('change', () => { wh.green = $('whGreen').checked; persist(); whDraw(); });
+$('whHide').addEventListener('change', () => { wh.hide = $('whHide').checked; persist(); whDraw(); });
+$('whWs').addEventListener('change', () => { wh.ws = $('whWs').value; persist(); whDraw(); if(wh.ws !== 'none') GlowSound.play(wh.ws, sndCfg().vol / 100); });
+$('whWsPlay').addEventListener('click', () => GlowSound.play(wh.ws === 'none' ? 'tada' : wh.ws, sndCfg().vol / 100));
 $('whSpin').addEventListener('click', () => {
   if(!whPrev) whPrev = createWheel($('whCv'), { items: wh.items, weights: wh.pct });
   if(whPrev.busy()) return; $('whRes').hidden = true;
   const k = sndCfg(); if(k.id !== 'none') GlowSound.play(k.id, k.vol / 100);
-  whPrev.spin(wh.dur * 1000, i => { $('whRes').textContent = 'Zerody זכה ב: ' + wh.items[i]; $('whRes').hidden = false; if(k.id !== 'none') GlowSound.play('tada', k.vol / 100); setTimeout(() => { $('whRes').hidden = true; }, 3500); });
+  whPrev.spin(wh.dur * 1000, i => { const won = wh.win.some(Boolean) ? !!wh.win[i] : true; const r = $('whRes'); r.textContent = 'Zerody ' + (won ? 'זכה ב: ' : 'קיבל: ') + wh.items[i]; r.classList.toggle('lose', !won); r.hidden = false; if(won && wh.ws !== 'none') GlowSound.play(wh.ws, k.vol / 100); setTimeout(() => { r.hidden = true; }, 3500); });
 });
 $('whCopy').addEventListener('click', async () => {
   const u = whUrl(); if(!u){ whDraw(); return; }
