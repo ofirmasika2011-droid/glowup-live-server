@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קרב תרומות</title>
+<style>
+@font-face{font-family:Adapter;src:url(/fonts/adapter-400.woff2) format('woff2');font-weight:400;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-600.woff2) format('woff2');font-weight:600;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-700.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-800.woff2) format('woff2');font-weight:800;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-900.woff2) format('woff2');font-weight:900;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:Adapter,Rubik,Heebo,sans-serif;color:#fff}
+body.green{background:#00b140}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cm{--gs:1;position:fixed;top:6px;left:50%;width:340px;transform:translateX(-50%) scale(var(--gs));transform-origin:top center;display:grid;gap:8px;direction:rtl}
+.ttl{justify-self:center;width:100%;padding:8px 14px;border-radius:12px;background:#2c2a38e6;text-align:center;font:800 19px/1.2 Adapter,Rubik,sans-serif;box-shadow:0 4px 12px #0006}
+.box{padding:8px;border-radius:14px;background:#2c2a38e6;display:grid;gap:8px;box-shadow:0 6px 18px #0007}
+.time{padding:8px;border-radius:12px;background:#3d3b4a;text-align:center;font:800 54px/1.05 Adapter,Rubik,sans-serif;direction:ltr;letter-spacing:1px}
+.time.low{color:#ff7a85;animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.04)}}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#4a4856;transition:transform .3s}
+.row.r1{background:linear-gradient(90deg,#8a6420,#6b4c17)}
+.row.r2{background:linear-gradient(90deg,#5b5a66,#4a4956)}
+.row.r3{background:linear-gradient(90deg,#7a5228,#5e3e1d)}
+.row.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{40%{transform:scale(1.04)}}
+.medal{width:24px;height:24px;flex:none}
+.pos{width:24px;text-align:center;font:800 16px Adapter,Rubik,sans-serif;flex:none;opacity:.8}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:#3a64c8;display:grid;place-items:center;font:800 15px Adapter,Rubik,sans-serif;box-shadow:0 0 0 2px #fff3}
+.nm{flex:1;min-width:0;font:700 17px/1.2 Adapter,Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coins{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#00000033;color:#ffd447;font:800 16px/1 Adapter,Rubik,sans-serif;direction:ltr;flex:none}
+.coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
+.empty{padding:10px;text-align:center;font:700 16px Adapter,Rubik,sans-serif;opacity:.7}
+.state{text-align:center;font:700 15px Adapter,Rubik,sans-serif;opacity:.85}
+.win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);padding:18px 16px;border-radius:22px;background:linear-gradient(135deg,#ffd447,#ff9a1f);color:#2a1505;text-align:center;box-shadow:0 0 0 5px #fff,0 14px 40px #000b;animation:pop .6s cubic-bezier(.2,1.6,.4,1);z-index:5;display:grid;justify-items:center;gap:6px}
+.win .wav{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 4px #fff;display:grid;place-items:center;font:900 34px Adapter,Rubik,sans-serif;color:#fff}
+.win b{font:900 28px/1.15 Adapter,Rubik,sans-serif}
+.win span{font:800 20px/1.2 Adapter,Rubik,sans-serif}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.cf{position:fixed;width:10px;height:14px;top:45%;left:50%;border-radius:2px;animation:cf 1.8s ease-out forwards;z-index:6}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* control panel */
+body.panel{background:#0a0e1f;overflow:auto}
+.pn{max-width:560px;margin:auto;padding:20px 16px 40px;display:grid;gap:14px}
+.pn h1{margin:0;font:900 30px Adapter,Rubik,sans-serif}
+.pn .big{font:800 60px/1 Adapter,Rubik,sans-serif;direction:ltr;text-align:center;padding:10px;border-radius:20px;background:#141a33}
+.pn .rw{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pn button{min-height:48px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font:800 17px Adapter,Heebo,sans-serif;background:#0c1128;color:#fff;box-shadow:inset 0 0 0 2px #28305a}
+.pn button.main{background:#ff4d6d;box-shadow:none}
+.pn p{margin:0;color:#a9b1d6;text-align:center;font-family:Adapter,Heebo,sans-serif}
+</style>
+</head>
+<body>
+<div class="cm" id="cm">
+  <div class="ttl" id="ttl">קרב תרומות</div>
+  <div class="box">
+    <div class="time" id="time">03:00</div>
+    <div class="rows" id="rows"></div>
+    <div class="state" id="state" hidden></div>
+  </div>
+</div>
+<div class="pn" id="pn" hidden>
+  <h1>שליטה בקרב התרומות</h1>
+  <div class="big" id="pnTime">--:--</div>
+  <p id="pnState">מחכים לקרב שפתוח ב־LIVE Studio…</p>
+  <div class="rw"><button class="main" type="button" id="pnStart">▶ התחלת קרב</button><button type="button" id="pnEnd">⏹ סיום עכשיו</button><button type="button" id="pnReset">↺ איפוס</button></div>
+  <div class="rw"><button type="button" data-add="30">+30 שנ'</button><button type="button" data-add="60">+דקה</button><button type="button" data-add="-30">−30 שנ'</button></div>
+</div>
+<script src="/sounds.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const PANEL = Q.get('panel') === '1';
+if(Q.get('show') !== '1' && !PANEL){ location.replace('/#coinmatch'); }
+const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', len:num(Q.get('len'), 180, 10, 7200), n:num(Q.get('n'), 3, 1, 10), title:Q.get('title') || 'קרב תרומות',
+  win:Q.get('win') || 'כל הכבוד {name}! ניצחת, מקום ראשון 🏆', size:num(Q.get('size'), 100, 50, 200), green:Q.get('green') === '1', snd:Q.get('snd') || 'none', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const post = (ch, body) => fetch('/pub/' + ch, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+
+if(PANEL){
+  document.body.classList.add('panel'); $('cm').hidden = true; $('pn').hidden = false;
+  const send = (act, sec) => post(T.topic + '-ctl', { id: Date.now() + Math.random(), act, sec: sec || 0 });
+  $('pnStart').addEventListener('click', () => send('start'));
+  $('pnEnd').addEventListener('click', () => send('end'));
+  $('pnReset').addEventListener('click', () => { if(confirm('לאפס את הקרב? כל המטבעות יימחקו.')) send('reset'); });
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => send('add', +b.dataset.add)));
+  let st = null, seen = 0;
+  const es = new EventSource('/sub/' + T.topic + '-state');
+  es.onmessage = e => { try { st = JSON.parse(e.data); seen = Date.now(); } catch(err) {} };
+  setInterval(() => {
+    if(!st) return;
+    const rem = st.phase === 'run' ? st.remain - (Date.now() - st.t) / 1000 : st.remain;
+    $('pnTime').textContent = mmss(rem);
+    $('pnState').textContent = Date.now() - seen > 8000 ? 'הקרב ב־LIVE Studio לא עונה. בדקו שהוא פתוח.' : st.phase === 'end' ? 'הקרב נגמר' + (st.lead ? ': ' + st.lead + ' במקום הראשון.' : '.') : st.phase === 'idle' ? 'מחכים להתחלה.' : 'הקרב רץ' + (st.lead ? ': ' + st.lead + ' מוביל.' : '.');
+  }, 250);
+} else {
+// ---- the match (TikTok LIVE Studio) ----
+if(T.green) document.body.classList.add('green');
+$('ttl').textContent = T.title;
+const KEY = 'coinmatch|' + T.topic;
+const S = Object.assign({ phase:'idle', remain:T.len, t:Date.now(), donors:{}, lastCmd:0, endAt:0 }, store.get(KEY, {}));
+const save = () => store.set(KEY, S);
+const left = () => S.phase === 'run' ? S.remain - (Date.now() - S.t) / 1000 : S.remain;
+const ranked = () => Object.values(S.donors).sort((a, b) => b.c - a.c || a.at - b.at);
+function fit(){ const el = $('cm'); el.style.setProperty('--gs', 1); el.style.setProperty('--gs', Math.min(innerWidth / 360, innerHeight / (el.offsetHeight + 14)) * T.size / 100); }
+addEventListener('resize', fit);
+const MEDAL = ['#ffcf3a', '#c9ccd6', '#d98a3f'];
+function medal(i){ return '<svg class="medal" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#e0564f"/><circle cx="12" cy="15" r="6.5" fill="' + MEDAL[i] + '" stroke="#0004" stroke-width="1.2"/><path d="M12 11.5l1.1 2.3 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#fff8"/></svg>'; }
+function avatar(d, cls){
+  if(/^https:\/\//.test(d.av || '')){ const im = new Image(); im.className = cls; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = d.av; return im; }
+  const s = document.createElement('span'); s.className = cls; s.textContent = (d.n || '?').trim().slice(0, 1).toUpperCase(); return s;
+}
+let lastOrder = '';
+function rows(bumpName){
+  const box = $('rows'), list = ranked().slice(0, T.n);
+  box.textContent = '';
+  if(!list.length){ const e = document.createElement('div'); e.className = 'empty'; e.textContent = S.phase === 'run' ? 'שולחים מתנות כדי להופיע כאן!' : 'עוד אין תורמים'; box.append(e); }
+  list.forEach((d, i) => {
+    const r = document.createElement('div'); r.className = 'row' + (i < 3 ? ' r' + (i + 1) : '') + (d.n === bumpName ? ' bump' : '');
+    if(i < 3) r.insertAdjacentHTML('beforeend', medal(i)); else { const p = document.createElement('span'); p.className = 'pos'; p.textContent = i + 1; r.append(p); }
+    r.append(avatar(d, 'av'));
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = d.n; r.append(n);
+    const c = document.createElement('span'); c.className = 'coins'; c.innerHTML = '<span class="coin"></span>'; c.append(d.c.toLocaleString('en-US')); r.append(c);
+    box.append(r);
+  });
+  fit();
+}
+function draw(){
+  const l = left();
+  $('time').textContent = mmss(S.phase === 'end' ? 0 : l);
+  $('time').classList.toggle('low', S.phase === 'run' && l <= 10);
+  const stx = S.phase === 'idle' ? 'הקרב מתחיל בקרוב' : S.phase === 'end' ? 'הקרב נגמר' : '';
+  $('state').hidden = !stx; $('state').textContent = stx;
+}
+function confetti(){
+  for(let i = 0; i < 100; i++){
+    const c = document.createElement('i'); c.className = 'cf'; c.style.background = ['#ffd447','#ff5a5f','#fff','#7be0b4','#a78bff'][i % 5];
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
+    c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d + 160 + 'px'); c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    document.body.append(c); setTimeout(() => c.remove(), 1900);
+  }
+}
+function showWinner(){
+  document.querySelectorAll('.win').forEach(e => e.remove());
+  const w = ranked()[0]; if(!w) return;
+  const box = document.createElement('div'); box.className = 'win';
+  box.append(avatar(w, 'wav'));
+  const parts = T.win.split('{name}'), b = document.createElement('b');
+  b.append(parts[0] || ''); if(parts.length > 1){ const n = document.createElement('bdi'); n.style.font = 'inherit'; n.textContent = w.n; b.append(n, parts.slice(1).join(w.n)); }
+  box.append(b);
+  const c = document.createElement('span'); c.textContent = w.c.toLocaleString('en-US') + ' מטבעות'; box.append(c);
+  document.body.append(box); setTimeout(() => box.remove(), 12000); confetti();
+  if(window.GlowSound && T.snd !== 'none') setTimeout(() => GlowSound.play('tada', Math.max(.5, T.sv)), 300); // a fanfare for the winner
+}
+function finish(){ S.remain = 0; S.phase = 'end'; S.endAt = Date.now(); save(); draw(); rows(); showWinner(); report(); }
+setInterval(() => { if(S.phase === 'run' && left() <= 0) finish(); draw(); }, 200);
+function report(){ const w = ranked()[0]; post(T.topic + '-state', { phase:S.phase, remain:Math.max(0, left()), t:Date.now(), lead: w ? w.n : '' }); }
+setInterval(report, 3000);
+draw(); rows(); fit(); setTimeout(fit, 300); document.fonts && document.fonts.ready.then(fit);
+function onGift(m){
+  if(S.phase !== 'run') return;
+  const who = m.donor || 'צופה', c = Math.max(1, +m.coins || 1) * Math.max(1, +m.count || 1);
+  const d = S.donors[who] = S.donors[who] || { n: who, c: 0, av: '', at: Date.now() };
+  d.c += c; if(m.avatar) d.av = m.avatar;
+  if(window.GlowSound) GlowSound.play(T.snd, T.sv);
+  save(); rows(who);
+}
+const ctl = new EventSource('/sub/' + T.topic + '-ctl');
+ctl.onmessage = e => {
+  let c; try { c = JSON.parse(e.data); } catch(err) { return; }
+  if(!c || !c.id || c.id <= S.lastCmd || Date.now() - c.id > 60000) return;
+  S.lastCmd = c.id;
+  if(c.act === 'start'){ document.querySelectorAll('.win').forEach(e => e.remove()); Object.assign(S, { phase:'run', remain:T.len, t:Date.now(), donors:{} }); }
+  else if(c.act === 'end' && S.phase === 'run'){ save(); finish(); return; }
+  else if(c.act === 'reset'){ document.querySelectorAll('.win').forEach(e => e.remove()); Object.assign(S, { phase:'idle', remain:T.len, t:Date.now(), donors:{} }); }
+  else if(c.act === 'add' && S.phase === 'run'){ S.remain = Math.max(1, left() + (+c.sec || 0)); S.t = Date.now(); }
+  save(); draw(); rows(); report();
+};
+let es = null, retry = 0, poll = 0;
+const q = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
+function listen(){
+  if(es) return;
+  es = new EventSource('/sub/' + T.topic + '-gifts');
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m && !m.kind && m.gift) onGift(m); };
+  es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
+}
+async function start(){
+  if(!/^[a-z0-9._]{2,24}$/.test(T.user) || !/^glowup[a-z0-9]{6,40}$/.test(T.topic)) return;
+  listen();
+  try { await fetch('/start' + q()); } catch(e) {}
+  clearInterval(poll);
+  poll = setInterval(async () => { try { const s = await (await fetch('/status' + q())).json(); if(s.state !== 'connected') fetch('/start' + q()).catch(() => {}); } catch(e) {} }, 20000);
+}
+start(); report();
+}
+}
+</script>
+</body>
+</html>

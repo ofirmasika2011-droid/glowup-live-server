@@ -16,6 +16,7 @@ const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers 
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
 const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
+const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
@@ -242,6 +243,10 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/burst' || url.pathname === '/burst.html') && BURST && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(BURST);
+  }
+  if ((url.pathname === '/coinmatch' || url.pathname === '/coinmatch.html') && COINMATCH && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(COINMATCH);
   }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
