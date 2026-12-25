@@ -482,6 +482,7 @@ nav .acts{margin-inline-start:auto}
 .lgttl{color:var(--tc);font:900 30px/1.1 Adapter,Rubik,Heebo,sans-serif;-webkit-text-stroke:6px #000;paint-order:stroke fill}
 .lgnum{color:var(--nc);font:700 36px/1.05 Fredoka,FredokaNum,Adapter,Rubik,sans-serif;-webkit-text-stroke:7px #000;paint-order:stroke fill;direction:ltr;unicode-bidi:isolate}
 .lgx.done .lgnum{color:#ffd84a}
+.lgx.card{background:var(--bg);padding:10px 22px 10px 14px;border-radius:24px;box-shadow:0 0 0 3px #00000022,0 8px 22px #0006}
 .glstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#11162c 0 25%,#0b0f22 0 50%) 0 0/32px 32px}
 .glx{--bc:#ff5a5f;--tc:#fff;width:300px;max-width:100%;display:grid;justify-items:center;gap:6px}
 .gltitle{color:var(--tc);font:900 28px/1.1 Adapter,Rubik,sans-serif;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-align:center}
@@ -1055,6 +1056,8 @@ nav .acts{margin-inline-start:auto}
           <label for="lgTc">צבע הכותרת<input id="lgTc" type="color"></label>
           <label for="lgNc">צבע המספרים<input id="lgNc" type="color"></label>
         </div>
+        <label class="chk"><input type="checkbox" id="lgBgOn">רקע מאחורי הלב והמספר</label>
+        <label for="lgBg">צבע הרקע<input id="lgBg" type="color"></label>
         <label for="lgSize"><span>גודל: <span id="lgSizeV"></span>%</span><input id="lgSize" type="range" min="60" max="200" step="5"></label>
         <h3>צליל כשמגיעים למטרה</h3>
         <div class="sndrow"><select id="lgWs" aria-label="צליל כשמגיעים למטרה"></select><button class="btn alt" type="button" id="lgWsPlay">▶ השמעה</button></div>
@@ -2816,7 +2819,7 @@ function sndMount(){
 // ---------- Likes goal (for TikTok LIVE Studio) ----------
 {
 const LGBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const lg = st.lg = Object.assign({ goal:1000, step:0, title:'מטרת לייקים', tc:'#ffffff', nc:'#ffffff', size:100, ws:'tada', green:false, r:'', topic:'' }, st.lg || {});
+const lg = st.lg = Object.assign({ goal:1000, step:0, title:'מטרת לייקים', tc:'#ffffff', nc:'#ffffff', size:100, ws:'tada', bgOn:true, bg:'#ffffff', green:false, r:'', topic:'' }, st.lg || {});
 if(!/^glowup[a-z0-9]{6,40}$/.test(lg.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); lg.topic = 'glowuplg' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 if(!lg.r) lg.r = Date.now().toString(36);
 let lgCount = Math.round(lg.goal / 4);
@@ -2824,7 +2827,7 @@ const lgUrl = () => {
   if(!st.user) return '';
   const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:lg.topic, goal:String(lg.goal), r:lg.r, title:lg.title });
   if(+lg.step) p.set('step', String(lg.step)); if(lg.tc !== '#ffffff') p.set('tc', lg.tc); if(lg.nc !== '#ffffff') p.set('nc', lg.nc);
-  if(+lg.size !== 100) p.set('size', String(lg.size)); if(lg.ws !== 'tada') p.set('ws', lg.ws); if(lg.green) p.set('green', '1');
+  if(+lg.size !== 100) p.set('size', String(lg.size)); if(lg.ws !== 'tada') p.set('ws', lg.ws); if(lg.green) p.set('green', '1'); if(lg.bgOn) p.set('bg', lg.bg);
   const c = sndCfg(); if(+c.vol !== 80) p.set('sv', String(c.vol));
   return LGBASE + '/likegoal?' + p;
 };
@@ -2832,9 +2835,9 @@ function lgDraw(){
   if(document.activeElement !== $('lgGoal')) $('lgGoal').value = lg.goal;
   if(document.activeElement !== $('lgStep')) $('lgStep').value = lg.step;
   if(document.activeElement !== $('lgTitle')) $('lgTitle').value = lg.title;
-  $('lgTc').value = lg.tc; $('lgNc').value = lg.nc; $('lgSize').value = lg.size; $('lgSizeV').textContent = lg.size; $('lgGreen').checked = !!lg.green;
+  $('lgTc').value = lg.tc; $('lgNc').value = lg.nc; $('lgSize').value = lg.size; $('lgSizeV').textContent = lg.size; $('lgGreen').checked = !!lg.green; $('lgBgOn').checked = !!lg.bgOn; $('lgBg').value = lg.bg; $('lgBg').disabled = !lg.bgOn;
   const ws = $('lgWs'); if(!ws.options.length){ ws.append(new Option('בלי צליל', 'none')); for(const [id, nm] of GlowSound.LIST) ws.append(new Option(nm, id)); } ws.value = lg.ws;
-  const b = $('lgBox'); b.style.setProperty('--tc', lg.tc); b.style.setProperty('--nc', lg.nc); b.style.transform = 'scale(' + Math.min(1.2, lg.size / 100) + ')';
+  const b = $('lgBox'); b.style.setProperty('--tc', lg.tc); b.style.setProperty('--nc', lg.nc); b.style.transform = 'scale(' + Math.min(1.2, lg.size / 100) + ')'; b.style.setProperty('--bg', lg.bg); b.classList.toggle('card', !!lg.bgOn);
   $('lgTitleOut').textContent = lg.title; $('lgTitleOut').hidden = !lg.title;
   $('lgNum').textContent = lgCount.toLocaleString('en-US') + '/' + (+lg.goal).toLocaleString('en-US'); b.classList.toggle('done', lgCount >= lg.goal);
   const u = lgUrl(), o = $('lgOpen'); $('lgLink').value = u;
@@ -2848,6 +2851,8 @@ $('lgTc').addEventListener('input', () => { lg.tc = $('lgTc').value; persist(); 
 $('lgNc').addEventListener('input', () => { lg.nc = $('lgNc').value; persist(); lgDraw(); });
 $('lgSize').addEventListener('input', () => { lg.size = +$('lgSize').value; persist(); lgDraw(); });
 $('lgGreen').addEventListener('change', () => { lg.green = $('lgGreen').checked; persist(); lgDraw(); });
+$('lgBgOn').addEventListener('change', () => { lg.bgOn = $('lgBgOn').checked; persist(); lgDraw(); });
+$('lgBg').addEventListener('input', () => { lg.bg = $('lgBg').value; persist(); lgDraw(); });
 $('lgWs').addEventListener('change', () => { lg.ws = $('lgWs').value; persist(); lgDraw(); if(lg.ws !== 'none') GlowSound.play(lg.ws, sndCfg().vol / 100); });
 $('lgWsPlay').addEventListener('click', () => GlowSound.play(lg.ws === 'none' ? 'tada' : lg.ws, sndCfg().vol / 100));
 $('lgDemo').addEventListener('click', () => {
