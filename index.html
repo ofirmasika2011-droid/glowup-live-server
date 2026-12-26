@@ -452,6 +452,7 @@ nav .acts{margin-inline-start:auto}
 #fxCv3{width:100%;height:300px;display:block}
 .fxgem{display:grid;justify-items:center;gap:calc(var(--gs) * .35)}
 .fxgem.pop{animation:fxbpop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fxbpop{from{opacity:0;transform:translateY(14px) scale(.9)}}
 .fxgem .fgg{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
 .fxgem .fgrow{display:flex;align-items:center;gap:calc(var(--gs) * .4);direction:rtl}
 .fxgem .fgav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;background:#3a64c8;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Adapter,Rubik,sans-serif;color:#fff}
@@ -459,14 +460,6 @@ nav .acts{margin-inline-start:auto}
 .fxgem .fgcoins{display:flex;align-items:center;gap:calc(var(--gs) * .35);padding:calc(var(--gs) * .2) calc(var(--gs) * .75);border-radius:999px;background:#170f33;box-shadow:0 0 0 2px #2c2160;color:var(--gc);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;direction:rtl}
 .fxgem .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 .fxgem .n{direction:ltr;unicode-bidi:isolate}
-.fxbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:100%;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;direction:rtl}
-.fxbar.pop{animation:fxbpop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes fxbpop{from{opacity:0;transform:translateY(14px) scale(.9)}}
-.fxbar .fbav{width:calc(var(--gs) * 2.9);height:calc(var(--gs) * 2.9);border-radius:50%;flex:none;object-fit:cover;background:#2b3a7a;box-shadow:0 0 0 calc(var(--gs) * .2) #fff;display:grid;place-items:center;font:800 calc(var(--gs) * 1.2) Adapter,Rubik,sans-serif;color:#fff}
-.fxbar .fbtx{color:var(--nc);font:800 calc(var(--gs) * 1.45)/1.1 Adapter,Rubik,sans-serif;white-space:nowrap}
-.fxbar .fbg{color:var(--gc);font:800 calc(var(--gs) * 1.45)/1.1 Adapter,Rubik,sans-serif;white-space:nowrap}
-.fxbar .fbgi{width:calc(var(--gs) * 2.6);height:calc(var(--gs) * 2.6);object-fit:contain;flex:none}
-.fxbar .fbx{color:var(--nc);font:800 calc(var(--gs) * 1.5)/1 Adapter,Rubik,sans-serif;direction:ltr}
 
 /* ---- donation goal page ---- */
 .glgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
@@ -899,11 +892,7 @@ nav .acts{margin-inline-start:auto}
         <div class="fxstage" id="fxStage"><div class="fxcard" id="fxCard"><h4 id="fxCTitle">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed"></div><div class="fxpill wait" id="fxPill"><div class="fxshine"></div><span class="fxwho">מחכים למתנה הראשונה…</span></div></div></div>
         <div class="fxlink"><input type="text" id="fxLink" readonly aria-label="קישור לעיצוב מתנה גדולה במרכז"><button class="btn dark" type="button" id="fxCopy">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
-        <h3 class="fxh2">עיצוב 2: פס שחור</h3>
-        <div class="fxstage"><div class="fxcard" id="fxCard2"><h4 id="fxCTitle2">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed2"></div></div></div>
-        <div class="fxlink"><input type="text" id="fxLink2" readonly aria-label="קישור לעיצוב פס שחור"><button class="btn dark" type="button" id="fxCopy2">העתקה</button></div>
-        <div class="row"><a class="fxlivebtn" id="fxOpen2" target="_blank" rel="noopener">חיבור ללייב</a></div>
-        <h3 class="fxh2">עיצוב 3: זיקוק מתנה</h3>
+        <h3 class="fxh2">עיצוב 2: זיקוק מתנה</h3>
         <p class="hint">התמונה של המתנה עפה למסך עם שובל של ניצוצות, מתפוצצת לעיגול של תמונות וכוכבים, והשם של מי שתרם זוהר באמצע. כל מתנה מקבלת זיקוק משלה.</p>
         <div class="fxstage fxbstage"><canvas id="fxCv3" aria-label="תצוגה מקדימה של זיקוק מתנה"></canvas></div>
         <div class="fxlink"><input type="text" id="fxLink3" readonly aria-label="קישור לעיצוב זיקוק מתנה"><button class="btn dark" type="button" id="fxCopy3">העתקה</button></div>
@@ -2181,7 +2170,6 @@ function fxFeedDraw(pop){
   $('fxFname').checked = !!fx.fname;
   const f = $('fxFeed'), col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
   f.style.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .78 + 'px'); f.style.setProperty('--nc', col(fx.nc) || '#fff'); f.style.setProperty('--gc', col(fx.gc) || '#ffd76b');
-  { const f2 = $('fxFeed2'); f2.style.cssText = f.style.cssText; $('fxCard2').style.cssText = $('fxCard').style.cssText; }
   { // design 1: big gift picture in the middle, name and coins below
     const d = fxDemoGift, g = document.createElement('div'); g.className = 'fxgem' + (pop ? ' pop' : '');
     const mk = (tag, c, t) => { const x = document.createElement(tag); x.className = c; if(t != null) x.textContent = t; return x; };
@@ -2190,14 +2178,6 @@ function fxFeedDraw(pop){
     const c = mk('div', 'fgcoins'); c.append(mk('span', 'coin'), mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', '', 'מטבעות')); g.append(c);
     f.textContent = ''; f.append(g);
   }
-  const d = fxDemoGift, b = document.createElement('div'); b.className = 'fxbar' + (pop ? ' pop' : '');
-  const part = (c, t) => { const x = document.createElement('span'); x.className = c; x.textContent = t; b.append(x); return x; };
-  part('fbav', d.who.slice(0, 1).toUpperCase());
-  if(fx.fname) part('fbtx', d.who);
-  part('fbtx', 'שלח'); part('fbg', fxHe(d.gift));
-  if(d.pic){ const im = document.createElement('img'); im.className = 'fbgi'; im.src = d.pic; im.alt = ''; b.append(im); }
-  part('fbx', 'x1');
-  $('fxFeed2').textContent = ''; $('fxFeed2').append(b); // design 2: the black bar
 }
 function fxDraw(){
   fxFeedDraw(false);
@@ -2219,8 +2199,6 @@ for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[i
 document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
 const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); sndSet(p); return FXBASE + '/burst?' + p; };
 function fxLinks2(){
-  const u = fxUrl('bar'), o = $('fxOpen2'); $('fxLink2').value = u; $('fxCTitle2').textContent = fx.title;
-  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   const u3 = fxUrl3(), o3 = $('fxOpen3'); $('fxLink3').value = u3;
   if(u3) o3.href = u3; else o3.removeAttribute('href'); o3.setAttribute('aria-disabled', u3 ? 'false' : 'true');
   if(fxBurst) fxBurst.setColor(/^#[0-9a-f]{6}$/i.test(fx.nc) ? fx.nc : '#ffd447');
@@ -2244,11 +2222,6 @@ $('fxCopy3').addEventListener('click', async () => {
   const u = fxUrl3(); if(!u){ fxDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של זיקוק המתנה הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
   catch(e) { $('fxLink3').select(); $('fxMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
-});
-$('fxCopy2').addEventListener('click', async () => {
-  const u = fxUrl('bar'); if(!u){ fxDraw(); return; }
-  try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של הפס השחור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
-  catch(e) { $('fxLink2').select(); $('fxMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
 $('fxCopy').addEventListener('click', async () => {
   const u = fxUrl(); if(!u){ fxDraw(); return; }
