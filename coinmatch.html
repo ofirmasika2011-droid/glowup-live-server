@@ -66,11 +66,24 @@ body.panel{background:#0a0e1f;overflow:auto}
   <div class="rw"><button class="main" type="button" id="pnStart">▶ התחלת קרב</button><button type="button" id="pnEnd">⏹ סיום עכשיו</button><button type="button" id="pnReset">↺ איפוס</button></div>
   <div class="rw"><button type="button" data-add="30">+30 שנ'</button><button type="button" data-add="60">+דקה</button><button type="button" data-add="-30">−30 שנ'</button></div>
 </div>
+<script src="/pro.js"></script>
 <script src="/sounds.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
+// Pro only: the link carries the Pro code, which lasts 20 days
+function proGate(){
+  const u = Q.get('u'); if(window.GlowPro && GlowPro.owner(u)) return true;
+  const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
+  document.body.innerHTML = '';
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font:800 20px/1.4 Adapter,Rubik,sans-serif;padding:16px 26px;border-radius:18px;text-align:center;direction:rtl;max-width:90vw';
+  d.textContent = r && r.expired ? '🔒 מנוי ה־Pro נגמר. מחדשים את המנוי ומעתיקים את הקישור מחדש.' : '🔒 זה פתוח רק במנוי Pro.';
+  document.body.append(d); return false;
+}
+if(!proGate()) throw new Error('GlowUp: Pro needed');
+setInterval(() => { if(!proGate()) location.reload(); }, 300000);
 const PANEL = Q.get('panel') === '1';
 if(Q.get('show') !== '1' && !PANEL){ location.replace('/#coinmatch'); }
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };

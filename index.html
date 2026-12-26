@@ -526,6 +526,9 @@ nav .acts{margin-inline-start:auto}
 .whfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .whsum{margin:8px 2px 0;font-size:14px}.whsum.bad{color:#ffb347}
 #whGift{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
+.prolock{display:grid;justify-items:center;gap:10px;text-align:center;padding:34px 20px;border-radius:22px;border:2px dashed #ffd44766;background:#ffd4470d;margin-top:10px}
+.prolock b{font-size:26px;color:#ffd447}.prolock p{margin:0;font-size:17px}
+.sbpro{font-style:normal;font-size:11px;font-weight:900;color:#2a1505;background:#ffd447;border-radius:6px;padding:1px 5px;margin-inline-start:6px}
 .whstage{position:relative;border-radius:22px;padding:8px;background:#2d0b40;display:grid;place-items:center}
 #whCv{width:100%;max-width:380px;aspect-ratio:1;display:block}
 .whres.lose{background:linear-gradient(135deg,#d9dde8,#9aa3b8);color:#1c2030}
@@ -549,7 +552,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות</span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות<em class="sbpro">Pro</em></span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות<em class="sbpro">Pro</em></span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל<em class="sbpro">Pro</em></span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -975,6 +978,7 @@ nav .acts{margin-inline-start:auto}
   <div class="wrap">
     <h2>צנצנת מתנות</h2>
     <p class="lead">כל מתנה שנשלחת בלייב נופלת לצנצנת כתמונה שלה. מתנה אחת היא תמונה אחת, ו־10 ורדים הם 10 תמונות. מתחת לצנצנת רואים מי תרם הכי הרבה, וכמה מטבעות יש בסך הכול.</p>
+    <div class="prolock" data-prolock hidden><b>🔒 Pro</b><p class="plmsg">הדף הזה זמין רק במנוי Pro.</p><button class="btn" type="button" data-proup>שדרוג ל־Pro</button></div>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>הגדרות</h3>
@@ -1051,6 +1055,7 @@ nav .acts{margin-inline-start:auto}
   <div class="wrap">
     <h2>קרב תרומות</h2>
     <p class="lead">קרב עם טיימר: כל מי ששולח מתנות צובר מטבעות, והטבלה מראה מי במקום הראשון, השני והשלישי. כשהזמן נגמר, מי שבמקום הראשון מנצח ומופיע "כל הכבוד, ניצחת!" עם זיקוקים.</p>
+    <div class="prolock" data-prolock hidden><b>🔒 Pro</b><p class="plmsg">הדף הזה זמין רק במנוי Pro.</p><button class="btn" type="button" data-proup>שדרוג ל־Pro</button></div>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>הגדרות</h3>
@@ -1089,6 +1094,7 @@ nav .acts{margin-inline-start:auto}
   <div class="wrap">
     <h2>גלגל מזל</h2>
     <p class="lead">גלגל עם פרסים שאת בוחרת. הוא מסתובב כשמישהו שולח את המתנה שבחרת, וגם כשמישהו עושה עוקב (אם מסמנים). בסוף מופיע מי זכה ומה יצא לו.</p>
+    <div class="prolock" data-prolock hidden><b>🔒 Pro</b><p class="plmsg">הדף הזה זמין רק במנוי Pro.</p><button class="btn" type="button" data-proup>שדרוג ל־Pro</button></div>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>מה יש בגלגל</h3>
@@ -1448,17 +1454,40 @@ function charSVG(c, full){
 // state
 const KEY = 'glowup-v2';
 const normH = h => String(h||'').trim().replace(/^@/,'').toLowerCase();
-function proCode(h){ let x = 2166136261 >>> 0, y = 5381; const t = 'glowup-live:' + normH(h) + ':pro5';
+// Pro codes last 20 days: each code is made for one TikTok handle on one day, and works until 20 days after that day.
+const PRO_OWNER = '123orange18', PRO_DAYS = 20, DAY = 86400000;
+const proNormH = h => String(h||'').trim().replace(/^@/,'').toLowerCase();
+const proDay = (t) => Math.floor(((t || Date.now()) + 2 * 3600000) / DAY); // Israel day number
+function proHash(t){ let x = 2166136261 >>> 0, y = 5381;
   for(const ch of t){ const c = ch.charCodeAt(0); x = Math.imul(x ^ c, 16777619) >>> 0; y = ((y * 33) ^ c) >>> 0; }
   const AB = 'BCDFGHJKMNPQRSTVWXZ23456789', enc = n => { let o = ''; for(let i=0;i<4;i++){ o += AB[n % AB.length]; n = Math.floor(n / AB.length); } return o; };
   return enc(x) + '-' + enc(y); }
-const codeOk = (h, c) => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'') === proCode(h).replace('-','');
+const proCodeFor = (h, day) => proHash('glowup-live:' + proNormH(h) + ':pro20:' + day);
+const proClean = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+// → { until } when the code is good now, { expired: true } when it was good but its 20 days are over, else null
+function proCheck(h, c){
+  const k = proClean(c); if(k.length !== 8) return null;
+  const today = proDay();
+  for(let d = today + 1; d >= today - 400; d--) if(proCodeFor(h, d).replace('-','') === k){
+    const until = (d + PRO_DAYS) * DAY - 2 * 3600000;
+    return Date.now() < until ? { until } : { expired: true };
+  }
+  return null;
+}
+function oldProCode(h){ let x = 2166136261 >>> 0, y = 5381; const t = 'glowup-live:' + normH(h) + ':pro5';
+  for(const ch of t){ const c = ch.charCodeAt(0); x = Math.imul(x ^ c, 16777619) >>> 0; y = ((y * 33) ^ c) >>> 0; }
+  const AB = 'BCDFGHJKMNPQRSTVWXZ23456789', enc = n => { let o = ''; for(let i=0;i<4;i++){ o += AB[n % AB.length]; n = Math.floor(n / AB.length); } return o; };
+  return enc(x) + '-' + enc(y); }
+const oldCodeOk = (h, c) => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'') === oldProCode(h).replace('-',''); // codes from before the 20-day limit
 let st = window.claude?.hot?.data;
 if(!st || !st.rules){ try { st = JSON.parse(localStorage.getItem(KEY)||'null'); } catch(e) { st = null; } }
 if(!st || !st.rules) st = {user:null, cur:null, removed:{}, hist:[], rules:DEF_RULES.map(r=>({...r})), fallback:true};
 if(st.cur && !C[st.cur]) { st.cur = null; st.removed = {}; st.hist = []; st.muscle = 0; }
 // Pro only with the personal activation code (or for the page owner).
-if(st.user && st.user.plan !== 'free' && !codeOk(st.user.handle, st.user.code)){ st.user.plan = 'free'; if(st.cur && !C[st.cur].free){ st.cur = null; st.removed = {}; st.hist = []; } st.muscle = 0; st.muscleMode = false; }
+if(st.user && st.user.plan !== 'free' && oldCodeOk(st.user.handle, st.user.code) && !st.user.proUntil) st.user.proUntil = Date.now() + PRO_DAYS * DAY; // an old code: 20 days from now
+if(st.user && st.user.plan !== 'free' && !oldCodeOk(st.user.handle, st.user.code)){ const r = proCheck(st.user.handle, st.user.code); st.user.proUntil = r && r.until || 0; }
+if(st.user && st.user.plan !== 'free' && !(Date.now() < (st.user.proUntil || 0)) && proNormH(st.user.handle) !== PRO_OWNER) st.proEnded = true;
+if(st.user && st.user.plan !== 'free' && st.proEnded){ st.user.plan = 'free'; if(st.cur && !C[st.cur].free){ st.cur = null; st.removed = {}; st.hist = []; } st.muscle = 0; st.muscleMode = false; }
 if(!st.giftImgs) st.giftImgs = {};
 // A link ending in ?logout opens the site with no one logged in (e.g. to see it as a new visitor).
 if(/[?&]logout\b/.test(location.search)){ st.user = null; st.cur = null; st.removed = {}; st.hist = []; st.muscle = 0; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {} }
@@ -1470,7 +1499,22 @@ window.claude?.hot?.snapshot?.(()=>st);
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pro = () => st.user?.plan === 'pro';
+const isOwner = () => !!st.user && proNormH(st.user.handle) === PRO_OWNER;
+const pro = () => isOwner() || (st.user?.plan === 'pro' && Date.now() < (st.user.proUntil || 0));
+const proDate = t => { const d = new Date(t); return d.getDate() + '.' + (d.getMonth() + 1); };
+// the Pro-only pages (jar, donation race, wheel) and the code that goes into their links
+const proLink = p => { if(st.user && !isOwner() && st.user.code) p.set('pc', st.user.code); return p; };
+function drawProLocks(){
+  const on = pro();
+  document.querySelectorAll('[data-prolock]').forEach(box => {
+    box.hidden = on;
+    const g = box.parentElement.querySelector('.fxgrid'); if(g) g.hidden = !on;
+    const m = box.querySelector('.plmsg'); if(m) m.textContent = st.proEnded ? 'מנוי ה־Pro שלך נגמר (הוא פתוח ל־20 ימים). משדרגים שוב כדי לפתוח את הדף.' : 'הדף הזה זמין רק במנוי Pro.';
+  });
+  if(drawProLocks.was !== on){ drawProLocks.was = on; setTimeout(() => dispatchEvent(new Event('glowup-snd')), 0); } // redraw the pages' links
+}
+// a Pro that runs out while the page is open
+setInterval(() => { if(st.user?.plan === 'pro' && !pro()){ st.proEnded = true; st.user.plan = 'free'; persist(); drawAll(); } }, 60000);
 const active = id => pro() || FREE_FLAWS.includes(id);
 const ACT = () => FLAWS.filter(f=>active(f.id));
 const TOTAL = () => ACT().reduce((a,f)=>a+f.n,0);
@@ -1498,7 +1542,7 @@ function drawUser(){
   if(u){
     $('who').textContent = '@' + u.handle;
     $('suBox').innerHTML = `<div class="me"><div class="av">${TT}</div><div><h3>@${esc(u.handle)}</h3><p>${esc(u.name||'')} · מחובר/ת</p></div></div>
-      <div class="stats"><div><b>${pro()?'Pro':'חינם'}</b><span>המסלול שלך</span></div><div><b>${CHARS.filter(unlocked).length}/${CHARS.length}</b><span>דמויות פתוחות</span></div><div><b>${u.glowups||0}</b><span>גלו־אפים שהושלמו</span></div><div><b>${ACT().length}/${FLAWS.length}</b><span>סוגי פגמים</span></div></div>
+      <div class="stats"><div><b>${pro()?'Pro':'חינם'}</b><span>${pro() && !isOwner() ? 'המסלול שלך · עד ' + proDate(st.user.proUntil) : 'המסלול שלך'}</span></div><div><b>${CHARS.filter(unlocked).length}/${CHARS.length}</b><span>דמויות פתוחות</span></div><div><b>${u.glowups||0}</b><span>גלו־אפים שהושלמו</span></div><div><b>${ACT().length}/${FLAWS.length}</b><span>סוגי פגמים</span></div></div>
       <div class="row"><a class="btn" href="#collection">לבחירת דמות</a><a class="btn alt" href="https://www.tiktok.com/@${encodeURIComponent(u.handle)}" target="_blank" rel="noopener">לעמוד שלי בטיקטוק</a></div>
       <button class="btn alt" type="button" id="logout">התנתקות</button>`;
     $('logout').addEventListener('click', () => { st.user = null; st.cur = null; persist(); drawAll(); });
@@ -1746,7 +1790,7 @@ $('proBtn').addEventListener('click', () => {
   if(pro()) return;
   m.textContent = ''; openUp();
 });
-function drawAll(){ drawUser(); drawPlans(); drawColl(); drawStudio(); try { $('liveUrl').value = liveLink(C[st.cur]); } catch(e) {} checkGate(); }
+function drawAll(){ drawProLocks(); drawUser(); drawPlans(); drawColl(); drawStudio(); try { $('liveUrl').value = liveLink(C[st.cur]); } catch(e) {} checkGate(); }
 const OFFLINE = location.protocol === 'file:';
 const IN_CLAUDE = !!window.claude?.use;
 // Inside Claude the page runs in a frame, so links point at the artifact; anywhere else (a downloaded file, Netlify) they point at this page.
@@ -1803,8 +1847,9 @@ async function copyText(url, msgEl, inputEl){
 if(CAN_SYNC) $('copyMsg').textContent = 'מעתיקים את הקישור ומדביקים אותו ב־TikTok LIVE Studio כמקור קישור. כל מתנה שמכניסים כאן מופיעה שם תוך שנייה, כל עוד הדף הזה פתוח.';
 $('copyLive').addEventListener('click', () => copyText($('liveUrl').value, $('copyMsg'), $('liveUrl')));
 const upEl = $('up');
-function openUp(){ $('upNote').textContent = ''; $('codeIn').value = ''; upEl.hidden = false; $('codeIn').focus(); }
+function openUp(){ $('upNote').textContent = st.proEnded ? 'מנוי ה־Pro שלך נגמר. מכניסים קוד חדש כדי לחדש ל־20 ימים.' : ''; $('codeIn').value = ''; upEl.hidden = false; $('codeIn').focus(); }
 $('upBtn').addEventListener('click', openUp);
+document.querySelectorAll('[data-proup]').forEach(b => b.addEventListener('click', () => { if(!st.user){ location.hash = 'signup'; return; } openUp(); }));
 $('upClose').addEventListener('click', () => upEl.hidden = true);
 upEl.addEventListener('click', e => { if(e.target === upEl) upEl.hidden = true; });
 $('codeForm').addEventListener('submit', e => {
@@ -1812,9 +1857,11 @@ $('codeForm').addEventListener('submit', e => {
   const n = $('upNote');
   if(!st.user){ n.textContent = 'קודם מתחברים, ואז מכניסים את הקוד.'; return; }
   const c = $('codeIn').value;
-  if(!codeOk(st.user.handle, c)){ n.textContent = 'הקוד לא מתאים לשם המשתמש @' + st.user.handle + '. בדקו שהקוד נכון ושנרשמתם עם אותו שם משתמש.'; return; }
-  st.user.plan = 'pro'; st.user.code = c.toUpperCase(); persist(); drawAll(); drawRules();
-  n.textContent = 'Pro נפתח! כל 25 הדמויות זמינות עכשיו.'; setTimeout(() => { upEl.hidden = true; location.hash = 'collection'; }, 1200);
+  const r = proCheck(st.user.handle, c);
+  if(r && r.expired){ n.textContent = 'הקוד הזה כבר נגמר. כל קוד פתוח ל־20 ימים. מבקשים ממסיקה קוד חדש.'; return; }
+  if(!r){ n.textContent = 'הקוד לא מתאים לשם המשתמש @' + st.user.handle + '. בדקו שהקוד נכון ושנרשמתם עם אותו שם משתמש.'; return; }
+  st.user.plan = 'pro'; st.user.code = c.toUpperCase(); st.user.proUntil = r.until; st.proEnded = false; persist(); drawAll(); drawRules();
+  n.textContent = 'Pro נפתח עד ' + proDate(r.until) + ' (20 ימים)! כל הדמויות והדפים זמינים עכשיו.'; setTimeout(() => { upEl.hidden = true; location.hash = 'collection'; }, 1200);
 });
 const howEl = $('how');
 function openHow(){ howEl.hidden = false; document.body.classList.add('noscroll'); howEl.scrollTop = 0; $('howClose').focus(); }
@@ -2663,7 +2710,8 @@ if(!/^glowup[a-z0-9]{6,40}$/.test(jr.topic)){ const a = new Uint8Array(9); crypt
 if(!jr.r) jr.r = Date.now().toString(36);
 const jrUrl = () => {
   if(!st.user) return '';
-  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:jr.topic, r:jr.r });
+  if(!pro()) return '';
+  const p = proLink(new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:jr.topic, r:jr.r }));
   if(+jr.size !== 100) p.set('size', String(jr.size)); if(+jr.item !== 13) p.set('item', String(jr.item));
   if(!jr.top) p.set('top', '0'); if(!jr.tot) p.set('tot', '0'); if(jr.green) p.set('green', '1');
   sndSet(p); return JRBASE + '/jar?' + p;
@@ -2759,7 +2807,8 @@ const cmParse = v => { const m = String(v).trim().match(/^(\d{1,3})(?::(\d{1,2})
 let cmRun = null, cmDonors = {}; // preview only
 const cmUrl = (panel) => {
   if(!st.user) return '';
-  const p = new URLSearchParams({ u:st.user.handle.toLowerCase(), t:cm.topic });
+  if(!pro()) return '';
+  const p = proLink(new URLSearchParams({ u:st.user.handle.toLowerCase(), t:cm.topic }));
   if(panel){ p.set('panel', '1'); return CMBASE + '/coinmatch?' + p; }
   p.set('show', '1'); p.set('len', String(cm.len)); if(cm.n !== 3) p.set('n', String(cm.n));
   if(cm.title !== 'קרב תרומות') p.set('title', cm.title); if(cm.win !== 'כל הכבוד {name}! ניצחת, מקום ראשון 🏆') p.set('win', cm.win);
@@ -2902,7 +2951,8 @@ const WHDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone'
 let whPrev = null;
 const whUrl = () => {
   if(!st.user) return '';
-  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.map((x, i) => x + '~' + (+wh.pct[i] || 0) + (wh.win[i] ? '~1' : '')).join('|') });
+  if(!pro()) return '';
+  const p = proLink(new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:wh.topic, items:wh.items.map((x, i) => x + '~' + (+wh.pct[i] || 0) + (wh.win[i] ? '~1' : '')).join('|') }));
   if(wh.gift){ p.set('gift', wh.gift); p.set('gh', whHe(wh.gift)); } if(wh.fol) p.set('fol', '1'); if(wh.title) p.set('title', wh.title); if(+wh.dur !== 6) p.set('dur', String(wh.dur)); if(wh.green) p.set('green', '1'); if(wh.ws !== 'tada') p.set('ws', wh.ws); if(wh.hide) p.set('hide', '1');
   sndSet(p); return WHBASE + '/wheel?' + p;
 };
