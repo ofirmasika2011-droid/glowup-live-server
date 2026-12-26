@@ -7,59 +7,57 @@
 <style>
 @font-face{font-family:Adapter;src:url(/fonts/adapter-400.woff2) format('woff2');font-weight:400;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-600.woff2) format('woff2');font-weight:600;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-700.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-800.woff2) format('woff2');font-weight:800;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-900.woff2) format('woff2');font-weight:900;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#073f7a;font-family:Adapter,Rubik,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Adapter,Rubik,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 [hidden]{display:none!important}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+/* the game is always phone-shaped (9:16, like TikTok), whatever the window's shape */
+#stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:min(100vh,calc(100vw * 16 / 9));aspect-ratio:9/16;overflow:hidden;background:#073f7a;container-type:size}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .st{-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.ttl{position:absolute;left:50%;transform:translateX(-50%);top:1.4cqh;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 5.8cqw/1.15 Adapter,Rubik,sans-serif}
 /* how viewers throw him back: always on screen so they know what to do */
-.rules{position:fixed;top:14px;right:14px;background:#000a;border:2px solid #ffffff44;border-radius:18px;padding:10px 14px 12px;max-width:min(330px,40vw);box-shadow:0 8px 24px #0006}
-.rules h2{margin:0 0 6px;font:900 clamp(15px,2.2vw,22px)/1.2 Adapter,Rubik,sans-serif;color:#7fe3ff}
-.rules p{margin:0;font:800 clamp(13px,1.8vw,19px)/1.35 Adapter,Rubik,sans-serif;display:flex;align-items:center;gap:8px}
-.rules p+p{margin-top:5px}
+.rules{position:absolute;left:2.4cqw;right:2.4cqw;top:1.4cqh;background:#000a;border:2px solid #ffffff44;border-radius:3.4cqw;padding:1.6cqw 3cqw 2cqw;box-shadow:0 8px 24px #0006}
+.has-ttl .rules{top:7cqh}
+.rules h2{margin:0 0 .8cqw;font:900 4.4cqw/1.2 Adapter,Rubik,sans-serif;color:#7fe3ff}
+.rules p{margin:0;font:800 3.7cqw/1.35 Adapter,Rubik,sans-serif;display:flex;align-items:center;gap:2cqw}
+.rules p+p{margin-top:.6cqw}
 .rules img{width:1.7em;height:1.7em;object-fit:contain;flex:none}
-.rules .e{font-size:1.4em;width:1.2em;text-align:center;flex:none}
+.rules .e{font-size:1.3em;width:1.3em;text-align:center;flex:none}
 .rules b{color:#ffd447}
-.ttl{position:fixed;top:14px;left:14px;font:900 clamp(16px,2.4vw,26px)/1.1 Adapter,Rubik,sans-serif;max-width:30vw}
 /* who threw him back */
-.bn{position:fixed;left:50%;top:46%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border-radius:999px;background:linear-gradient(135deg,#ff5a6e,#ff9a3c);box-shadow:0 0 0 3px #fff,0 10px 26px #0008;white-space:nowrap;max-width:94vw;animation:bin .5s cubic-bezier(.2,1.5,.4,1),bout .4s ease-in 2.6s forwards}
-.bn .av{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#3a64c8;display:grid;place-items:center;font:900 24px Adapter,Rubik,sans-serif;box-shadow:0 0 0 3px #fff;flex:none}
-.bn .tx{display:grid}
-.bn b{font:900 clamp(18px,2.6vw,28px)/1.1 Adapter,Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis}
-.bn small{font:800 clamp(14px,2vw,20px)/1.15 Adapter,Rubik,sans-serif}
+.bn{position:absolute;left:50%;top:52%;transform:translateX(-50%);display:flex;align-items:center;gap:2.6cqw;padding:1.8cqw 4.4cqw 1.8cqw 1.8cqw;border-radius:999px;background:linear-gradient(135deg,#ff5a6e,#ff9a3c);box-shadow:0 0 0 3px #fff,0 10px 26px #0008;white-space:nowrap;max-width:94%;animation:bin .5s cubic-bezier(.2,1.5,.4,1),bout .4s ease-in 2.6s forwards}
+.bn .av{width:12cqw;height:12cqw;border-radius:50%;object-fit:cover;background:#3a64c8;display:grid;place-items:center;font:900 5.4cqw Adapter,Rubik,sans-serif;box-shadow:0 0 0 3px #fff;flex:none}
+.bn .tx{display:grid;min-width:0}
+.bn b{font:900 5.4cqw/1.1 Adapter,Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.bn small{font:800 3.8cqw/1.15 Adapter,Rubik,sans-serif}
 @keyframes bin{from{transform:translate(-50%,-30px) scale(.5);opacity:0}}
 @keyframes bout{to{transform:translate(-50%,-20px);opacity:0}}
-.help{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font:700 clamp(12px,1.6vw,16px)/1.2 Adapter,Rubik,sans-serif;background:#0007;padding:6px 14px;border-radius:999px;white-space:nowrap;opacity:.85}
-.conn{position:fixed;bottom:10px;left:12px;font:700 12px/1 Adapter,Rubik,sans-serif;background:#0007;padding:5px 10px;border-radius:999px}
+.help{position:absolute;bottom:.8cqh;left:50%;transform:translateX(-50%);font:700 2.5cqw/1.2 Adapter,Rubik,sans-serif;background:#0007;padding:.8cqw 2.4cqw;border-radius:999px;white-space:nowrap;opacity:.85}
+.conn{position:absolute;left:50%;transform:translateX(-50%);bottom:4.2cqh;font:700 2.7cqw/1 Adapter,Rubik,sans-serif;background:#0007;padding:1cqw 2.4cqw;border-radius:999px;white-space:nowrap}
 .conn.ok{color:#7be0b4}.conn.bad{color:#ffb347}
-.win{position:fixed;inset:0;display:grid;place-items:center;background:#0006;animation:fade .4s}
-.win div{text-align:center;padding:26px 40px;border-radius:28px;background:linear-gradient(160deg,#ffd447,#ff9a3c);color:#2a1505;box-shadow:0 0 0 4px #fff,0 18px 50px #0009;animation:bin .6s cubic-bezier(.2,1.5,.4,1)}
-.win h1{margin:0;font:900 clamp(32px,6vw,64px)/1.1 Adapter,Rubik,sans-serif}
-.win p{margin:8px 0 0;font:800 clamp(16px,2.6vw,26px)/1.3 Adapter,Rubik,sans-serif}
-.win button{margin-top:14px;font:900 20px Adapter,Rubik,sans-serif;padding:10px 26px;border-radius:999px;border:0;background:#2a1505;color:#ffd447;cursor:pointer}
+.win{position:absolute;inset:0;display:grid;place-items:center;background:#0006;animation:fade .4s}
+.win div{text-align:center;padding:6cqw 7cqw;border-radius:6cqw;background:linear-gradient(160deg,#ffd447,#ff9a3c);color:#2a1505;box-shadow:0 0 0 4px #fff,0 18px 50px #0009;animation:bin .6s cubic-bezier(.2,1.5,.4,1)}
+.win h1{margin:0;font:900 10cqw/1.1 Adapter,Rubik,sans-serif}
+.win p{margin:2cqw 0 0;font:800 5cqw/1.3 Adapter,Rubik,sans-serif}
+.win button{margin-top:4cqw;font:900 4.6cqw Adapter,Rubik,sans-serif;padding:2.4cqw 6cqw;border-radius:999px;border:0;background:#2a1505;color:#ffd447;cursor:pointer}
 @keyframes fade{from{opacity:0}}
-.cf{position:fixed;top:40%;left:50%;width:10px;height:14px;border-radius:2px;animation:cf 2s ease-out forwards;pointer-events:none}
+.cf{position:absolute;top:40%;left:50%;width:10px;height:14px;border-radius:2px;animation:cf 2s ease-out forwards;pointer-events:none}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-/* phone-shaped window (like TikTok): rules across the top, title above them */
-@media (max-aspect-ratio:10/11){
-  .rules{left:10px;right:10px;max-width:none;top:10px;padding:6px 12px 8px;border-radius:14px}
-  .has-ttl .rules{top:52px}
-  .rules h2{font-size:clamp(14px,3.8vw,19px);margin-bottom:3px}
-  .rules p{font-size:clamp(12px,3.3vw,16px)}
-  .rules p+p{margin-top:2px}
-  .ttl{left:50%;transform:translateX(-50%);top:10px;max-width:92vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5vw,26px)}
-  .bn{top:52%}
-  .help{font-size:11px;padding:4px 10px;bottom:6px;white-space:normal;text-align:center;width:max-content;max-width:94vw}
-  .conn{left:50%;transform:translateX(-50%);bottom:32px;white-space:nowrap}
-}
+/* window wider than a phone: offer a phone-sized window (shown in the black area beside the game) */
+#fit{position:fixed;top:12px;right:12px;width:min(260px,calc((100vw - 100vh * 9 / 16) / 2 - 24px));display:grid;gap:8px;font:700 14px/1.35 Adapter,Rubik,sans-serif;color:#ddd}
+#fit button{font:900 16px/1.2 Adapter,Rubik,sans-serif;padding:12px 14px;border-radius:14px;border:0;background:#fe2c55;color:#fff;cursor:pointer}
+@media (max-aspect-ratio:3/4){#fit{display:none!important}}
 @media (prefers-reduced-motion:reduce){.bn,.win div{animation:none}}
 </style>
 </head>
 <body>
+<div id="stage">
 <canvas id="cv" aria-label="משחק שחייה לאי"></canvas>
 <div class="ttl st" id="ttl" hidden></div>
 <div class="rules" id="rules"><h2>🌊 מעיפים אותו אחורה:</h2></div>
 <div class="help" id="help">רווח / לחיצה על המסך = לשחות · R = משחק חדש · T = גל לבדיקה</div>
 <div class="conn" id="conn" hidden></div>
+</div>
+<div id="fit"><button type="button" id="fitBtn">📱 פתיחה בחלון בגודל טלפון</button><span>החלון הזה רחב מדי ל־LIVE Studio. לוחצים כאן, ובוחרים ב־LIVE Studio את החלון הצר שנפתח.</span></div>
 <script src="/sounds.js"></script>
 <script>
 /*SWIM ENGINE START*/
@@ -269,7 +267,7 @@ const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', dist:
   gift:Q.get('gift') || '', gh:Q.get('gh') || Q.get('gift') || '', gm:num(Q.get('gm'), 5, 0.5, 500),
   ln:num(Q.get('ln'), 0, 0, 100000), lm:num(Q.get('lm'), 2, 0.5, 500), fol:Q.get('fol') === '1', fm:num(Q.get('fm'), 3, 0.5, 500),
   title:Q.get('title') || '', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
-if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; document.body.classList.add('has-ttl'); }
+if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; $('stage').classList.add('has-ttl'); }
 const fmtM = m => (Math.round(m * 10) / 10).toLocaleString('en-US') + ' מ׳';
 // the rules box
 function rule(icon, html){ const p = document.createElement('p'); p.append(icon); const s = document.createElement('span'); s.innerHTML = html; p.append(s); $('rules').append(p); return p; }
@@ -286,6 +284,10 @@ if(T.gift) fetch('/giftpics').then(r => r.json()).then(l => {
 }).catch(() => {});
 
 const game = createSwim($('cv'), { dist:T.dist, pow:T.pow, onWin });
+// a wide window: try to make it phone-shaped (works when the site opened it), otherwise offer a phone-sized window
+const PHONE = 'width=450,height=800';
+if(innerWidth > innerHeight && window.opener){ try { resizeTo(450, 800); } catch(e) {} }
+$('fitBtn').addEventListener('click', () => { const w = window.open(location.href, 'glowup-swim-phone', PHONE); if(w){ w.focus(); setTimeout(() => { try { window.close(); } catch(e) {} }, 400); } });
 const snd = (id, v) => { if(window.GlowSound) GlowSound.play(id, v); };
 // ---- swimming ----
 let strokes = 0;
@@ -317,7 +319,7 @@ function banner(i, m){
   const b = document.createElement('div'); b.className = 'bn';
   const tx = document.createElement('div'); tx.className = 'tx';
   tx.append(Object.assign(document.createElement('b'), { textContent: i.who || 'צופה' }), Object.assign(document.createElement('small'), { textContent: (i.line ? i.line + ' · ' : '') + '🌊 גל אחורה ' + fmtM(m) }));
-  b.append(avatarEl(i), tx); document.body.append(b); setTimeout(() => b.remove(), 3200);
+  b.append(avatarEl(i), tx); $('stage').append(b); setTimeout(() => b.remove(), 3200);
 }
 // ---- winning ----
 function onWin(ms){
@@ -326,12 +328,12 @@ function onWin(ms){
   const box = document.createElement('div');
   box.append(Object.assign(document.createElement('h1'), { textContent:'🏝️ הגעת לאי!' }), Object.assign(document.createElement('p'), { textContent:'בזמן ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' דקות' }));
   const btn = Object.assign(document.createElement('button'), { type:'button', textContent:'משחק חדש (R)' }); btn.addEventListener('click', restart); box.append(btn);
-  w.append(box); document.body.append(w);
+  w.append(box); $('stage').append(w);
   for(let i = 0; i < 90; i++){
     const c = document.createElement('i'); c.className = 'cf'; c.style.background = ['#ffd447','#ff5a6e','#fff','#3ddc84','#4ad7ff'][i % 5];
     const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 380;
     c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d + 160 + 'px'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
-    document.body.append(c); setTimeout(() => c.remove(), 2100);
+    $('stage').append(c); setTimeout(() => c.remove(), 2100);
   }
 }
 function restart(){ const w = $('win'); if(w) w.remove(); waveQ.length = 0; likeAcc = 0; game.reset(); }
