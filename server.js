@@ -11,7 +11,6 @@ const PORT = process.env.PORT || 3000;
 const page = files => { for (const f of files) { try { return readFileSync(new URL(f, import.meta.url)); } catch (e) {} } return null; };
 const SITE = page(['./index.html', './public/index.html']);
 const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
-const FOLLOWERS = page(['./followers.html']); // "עוקבים": follower counter for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
 const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
@@ -264,10 +263,6 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/toplikes' || url.pathname === '/toplikes.html') && TOPLIKES && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(TOPLIKES);
-  }
-  if ((url.pathname === '/followers' || url.pathname === '/followers.html') && FOLLOWERS && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(FOLLOWERS);
   }
   if ((url.pathname === '/effects' || url.pathname === '/effects.html') && EFFECTS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
