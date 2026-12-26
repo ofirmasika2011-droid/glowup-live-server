@@ -526,7 +526,7 @@ nav .acts{margin-inline-start:auto}
 .whfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .whsum{margin:8px 2px 0;font-size:14px}.whsum.bad{color:#ffb347}
 #whGift{min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
-.swstage{border-radius:22px;overflow:hidden;background:#073f7a;aspect-ratio:16/9}
+.swstage{border-radius:22px;overflow:hidden;background:#073f7a;aspect-ratio:9/16;width:min(100%,340px);margin:0 auto}
 #swCv{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
 #swCv:focus-visible{outline:3px solid #ffd447;outline-offset:-3px}
 .swtrig{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:end}
@@ -1174,8 +1174,8 @@ nav .acts{margin-inline-start:auto}
         <div class="fxlink"><input type="text" id="swLink" readonly aria-label="קישור למשחק השחייה"><button class="btn dark" type="button" id="swCopy">העתקה</button></div>
         <p class="hint" id="swMsg" role="status"></p>
         <ol class="fxsteps">
-          <li>לוחצים <b>פתיחת המשחק</b>. המשחק נפתח בחלון משלו ומתחבר ללייב לבד.</li>
-          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>צילום חלון</b> (Window Capture) ובוחרים את חלון המשחק. ככה הצופים רואים אותו.</li>
+          <li>לוחצים <b>פתיחת המשחק</b>. המשחק נפתח בחלון משלו בגודל של טלפון (כמו בטיקטוק) ומתחבר ללייב לבד.</li>
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>צילום חלון</b> (Window Capture) ובוחרים את חלון המשחק. מגדילים אותו שימלא את המסך של הלייב. ככה הצופים רואים אותו.</li>
           <li>משחקים בחלון המשחק עצמו: <b>רווח</b> או <b>לחיצה על המסך</b> = לשחות. <b>R</b> = משחק חדש, <b>T</b> = גל לבדיקה.</li>
           <li>משנים הגדרות? פותחים את המשחק מחדש.</li>
         </ol>
@@ -3055,7 +3055,7 @@ function createSwim(cv, opt){
     if(!S.t0) S.t0 = t;
     S.lastStroke = t; S.side ^= 1; S.arm = 1;
     S.target = Math.min(S.dist, S.target + S.pow);
-    splash(W / 2 + (S.side ? 1 : -1) * H * 0.09, H * 0.82, 7, H * 0.006);
+    splash(W / 2 + (S.side ? 1 : -1) * Math.min(H * 0.09, W * 0.12), H * (swimY() - 0.02), 7, Math.min(H, W * 1.4) * 0.006);
     if(S.target >= S.dist && !S.won){ S.won = true; S.tEnd = t; setTimeout(() => opt.onWin && opt.onWin(S.tEnd - S.t0), 700); }
     return true;
   }
@@ -3067,6 +3067,8 @@ function createSwim(cv, opt){
   function reset(){ S.pos = S.target = 0; S.t0 = S.tEnd = 0; S.won = false; waves.length = 0; }
   // ---- drawing ----
   const P = () => clamp(S.pos / S.dist, 0, 1);
+  const port = () => H > W * 1.1; // phone-shaped window (9:16), like TikTok
+  const swimY = () => port() ? 0.71 : 0.84;
   function sky(hz){
     const g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#4fb4f5'); g.addColorStop(1, '#c4ecff');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 1);
@@ -3099,7 +3101,7 @@ function createSwim(cv, opt){
   }
   function island(hz, t){
     const p = P(), e = Math.pow(p, 2.4);
-    const iw = W * (0.07 + 1.25 * e), ih = iw * 0.28, cx = W / 2, by = hz + (H * 0.42) * Math.pow(p, 3.2) + 2;
+    const base = Math.min(W, H * 0.9), iw = base * (0.09 + 1.25 * e) * (port() ? 1.25 : 1), ih = iw * 0.28, cx = W / 2, by = hz + (H * 0.42) * Math.pow(p, 3.2) + 2;
     // sand
     ctx.fillStyle = '#f5d48a'; ctx.beginPath(); ctx.ellipse(cx, by, iw / 2, ih, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#e2b866'; ctx.beginPath(); ctx.ellipse(cx, by, iw / 2, ih * 0.35, 0, Math.PI, 0); ctx.fill();
@@ -3141,7 +3143,7 @@ function createSwim(cv, opt){
     for(let x = -10; x <= W + 10; x += 14){ const yy = y - hh + Math.sin(x * 0.02 + w.z * 9) * hh * 0.18; ctx.beginPath(); ctx.arc(x, yy, 1 + hh * 0.07, 0, 7); ctx.fill(); }
   }
   function swimmer(t){
-    const u = H * 0.13, x = W / 2, y = H * 0.84 + Math.sin(t * 0.004) * u * 0.04;
+    const u = Math.min(H * 0.13, W * 0.17), x = W / 2, y = H * swimY() + Math.sin(t * 0.004) * u * 0.04;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(S.tumble * 14) * S.tumble * 0.9);
     // ring of water around him
     ctx.fillStyle = '#ffffff33'; ctx.beginPath(); ctx.ellipse(0, u * 0.32, u * 1.5, u * 0.3, 0, 0, 7); ctx.fill();
@@ -3183,7 +3185,7 @@ function createSwim(cv, opt){
   }
   function hud(t){
     // progress: swimmer → island, with meters
-    const bw = Math.min(W * 0.62, 620), bx = (W - bw) / 2, by = H * 0.045, bh = Math.max(12, H * 0.028), p = P();
+    const pt = port(), bw = pt ? W * 0.7 : Math.min(W * 0.62, 620), bx = (W - bw) / 2 + (pt ? W * 0.04 : 0), bh = Math.max(12, Math.min(H, W * 1.5) * 0.028), by = pt ? H * 0.825 : H * 0.045, p = P();
     ctx.fillStyle = '#00000066'; rr(bx - 8, by - 8, bw + 16, bh + 16, (bh + 16) / 2); ctx.fill();
     ctx.fillStyle = '#ffffff33'; rr(bx, by, bw, bh, bh / 2); ctx.fill();
     const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, '#4ad7ff'); gg.addColorStop(1, '#3ddc84');
@@ -3194,7 +3196,7 @@ function createSwim(cv, opt){
     const left = Math.max(0, S.dist - S.pos), sec = S.t0 ? Math.floor(((S.won ? S.tEnd : t) - S.t0) / 1000) : 0;
     ctx.font = '900 ' + Math.round(bh * 1.25) + 'px Adapter, Rubik, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff'; ctx.direction = 'rtl';
     const txt = 'נשארו ' + Math.ceil(left) + ' מ׳ עד האי  ·  ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-    ctx.strokeText(txt, W / 2, by + bh * 2.6); ctx.fillText(txt, W / 2, by + bh * 2.6); ctx.direction = 'ltr';
+    const ty = by + bh * 2.6; ctx.strokeText(txt, W / 2, ty); ctx.fillText(txt, W / 2, ty); ctx.direction = 'ltr';
   }
   function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   let last = now(), raf = 0;
@@ -3205,12 +3207,12 @@ function createSwim(cv, opt){
     for(let i = waves.length - 1; i >= 0; i--){
       const w = waves[i]; w.z += dt / 1300;
       if(!w.hit && w.z >= 0.86){
-        w.hit = true; if(!S.won){ S.target = Math.max(0, S.target - w.m); S.tumble = 1; S.shake = 1; splash(W / 2, H * 0.8, 40, H * 0.012); }
+        w.hit = true; if(!S.won){ S.target = Math.max(0, S.target - w.m); S.tumble = 1; S.shake = 1; splash(W / 2, H * (swimY() - 0.04), 40, Math.min(H, W * 1.4) * 0.012); }
         if(w.onHit) w.onHit();
       }
       if(w.z >= 1.08) waves.splice(i, 1);
     }
-    const hz = H * 0.36;
+    const hz = H * (port() ? 0.42 : 0.36);
     ctx.save();
     if(S.shake) ctx.translate((Math.random() - .5) * 14 * S.shake, (Math.random() - .5) * 10 * S.shake);
     sky(hz); sea(hz, t); island(hz, t);
@@ -3267,7 +3269,7 @@ function swDraw(){
 // open the game in its own window, the right size for LIVE Studio
 $('swOpen').addEventListener('click', e => {
   const u = swUrl(); if(!u){ e.preventDefault(); swDraw(); return; }
-  const w = window.open(u, 'glowup-swim', 'width=1280,height=720');
+  const w = window.open(u, 'glowup-swim', 'width=450,height=800'); // phone-shaped, like TikTok (9:16)
   if(w){ e.preventDefault(); w.focus(); }
 });
 $('swDist').addEventListener('input', () => { sw.dist = +$('swDist').value; persist(); swDraw(); });

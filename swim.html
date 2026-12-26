@@ -39,6 +39,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#073f7a;font-family:Ad
 @keyframes fade{from{opacity:0}}
 .cf{position:fixed;top:40%;left:50%;width:10px;height:14px;border-radius:2px;animation:cf 2s ease-out forwards;pointer-events:none}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* phone-shaped window (like TikTok): rules across the top, title above them */
+@media (max-aspect-ratio:10/11){
+  .rules{left:10px;right:10px;max-width:none;top:10px;padding:6px 12px 8px;border-radius:14px}
+  .has-ttl .rules{top:52px}
+  .rules h2{font-size:clamp(14px,3.8vw,19px);margin-bottom:3px}
+  .rules p{font-size:clamp(12px,3.3vw,16px)}
+  .rules p+p{margin-top:2px}
+  .ttl{left:50%;transform:translateX(-50%);top:10px;max-width:92vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5vw,26px)}
+  .bn{top:52%}
+  .help{font-size:11px;padding:4px 10px;bottom:6px;white-space:normal;text-align:center;width:max-content;max-width:94vw}
+  .conn{left:50%;transform:translateX(-50%);bottom:32px;white-space:nowrap}
+}
 @media (prefers-reduced-motion:reduce){.bn,.win div{animation:none}}
 </style>
 </head>
@@ -46,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#073f7a;font-family:Ad
 <canvas id="cv" aria-label="משחק שחייה לאי"></canvas>
 <div class="ttl st" id="ttl" hidden></div>
 <div class="rules" id="rules"><h2>🌊 מעיפים אותו אחורה:</h2></div>
-<div class="help" id="help">רווח / חץ למעלה / לחיצה על המסך = לשחות · R = משחק חדש · T = גל לבדיקה</div>
+<div class="help" id="help">רווח / לחיצה על המסך = לשחות · R = משחק חדש · T = גל לבדיקה</div>
 <div class="conn" id="conn" hidden></div>
 <script src="/sounds.js"></script>
 <script>
@@ -76,7 +88,7 @@ function createSwim(cv, opt){
     if(!S.t0) S.t0 = t;
     S.lastStroke = t; S.side ^= 1; S.arm = 1;
     S.target = Math.min(S.dist, S.target + S.pow);
-    splash(W / 2 + (S.side ? 1 : -1) * H * 0.09, H * 0.82, 7, H * 0.006);
+    splash(W / 2 + (S.side ? 1 : -1) * Math.min(H * 0.09, W * 0.12), H * (swimY() - 0.02), 7, Math.min(H, W * 1.4) * 0.006);
     if(S.target >= S.dist && !S.won){ S.won = true; S.tEnd = t; setTimeout(() => opt.onWin && opt.onWin(S.tEnd - S.t0), 700); }
     return true;
   }
@@ -88,6 +100,8 @@ function createSwim(cv, opt){
   function reset(){ S.pos = S.target = 0; S.t0 = S.tEnd = 0; S.won = false; waves.length = 0; }
   // ---- drawing ----
   const P = () => clamp(S.pos / S.dist, 0, 1);
+  const port = () => H > W * 1.1; // phone-shaped window (9:16), like TikTok
+  const swimY = () => port() ? 0.71 : 0.84;
   function sky(hz){
     const g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#4fb4f5'); g.addColorStop(1, '#c4ecff');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 1);
@@ -120,7 +134,7 @@ function createSwim(cv, opt){
   }
   function island(hz, t){
     const p = P(), e = Math.pow(p, 2.4);
-    const iw = W * (0.07 + 1.25 * e), ih = iw * 0.28, cx = W / 2, by = hz + (H * 0.42) * Math.pow(p, 3.2) + 2;
+    const base = Math.min(W, H * 0.9), iw = base * (0.09 + 1.25 * e) * (port() ? 1.25 : 1), ih = iw * 0.28, cx = W / 2, by = hz + (H * 0.42) * Math.pow(p, 3.2) + 2;
     // sand
     ctx.fillStyle = '#f5d48a'; ctx.beginPath(); ctx.ellipse(cx, by, iw / 2, ih, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#e2b866'; ctx.beginPath(); ctx.ellipse(cx, by, iw / 2, ih * 0.35, 0, Math.PI, 0); ctx.fill();
@@ -162,7 +176,7 @@ function createSwim(cv, opt){
     for(let x = -10; x <= W + 10; x += 14){ const yy = y - hh + Math.sin(x * 0.02 + w.z * 9) * hh * 0.18; ctx.beginPath(); ctx.arc(x, yy, 1 + hh * 0.07, 0, 7); ctx.fill(); }
   }
   function swimmer(t){
-    const u = H * 0.13, x = W / 2, y = H * 0.84 + Math.sin(t * 0.004) * u * 0.04;
+    const u = Math.min(H * 0.13, W * 0.17), x = W / 2, y = H * swimY() + Math.sin(t * 0.004) * u * 0.04;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(S.tumble * 14) * S.tumble * 0.9);
     // ring of water around him
     ctx.fillStyle = '#ffffff33'; ctx.beginPath(); ctx.ellipse(0, u * 0.32, u * 1.5, u * 0.3, 0, 0, 7); ctx.fill();
@@ -204,7 +218,7 @@ function createSwim(cv, opt){
   }
   function hud(t){
     // progress: swimmer → island, with meters
-    const bw = Math.min(W * 0.62, 620), bx = (W - bw) / 2, by = H * 0.045, bh = Math.max(12, H * 0.028), p = P();
+    const pt = port(), bw = pt ? W * 0.7 : Math.min(W * 0.62, 620), bx = (W - bw) / 2 + (pt ? W * 0.04 : 0), bh = Math.max(12, Math.min(H, W * 1.5) * 0.028), by = pt ? H * 0.825 : H * 0.045, p = P();
     ctx.fillStyle = '#00000066'; rr(bx - 8, by - 8, bw + 16, bh + 16, (bh + 16) / 2); ctx.fill();
     ctx.fillStyle = '#ffffff33'; rr(bx, by, bw, bh, bh / 2); ctx.fill();
     const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, '#4ad7ff'); gg.addColorStop(1, '#3ddc84');
@@ -215,7 +229,7 @@ function createSwim(cv, opt){
     const left = Math.max(0, S.dist - S.pos), sec = S.t0 ? Math.floor(((S.won ? S.tEnd : t) - S.t0) / 1000) : 0;
     ctx.font = '900 ' + Math.round(bh * 1.25) + 'px Adapter, Rubik, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff'; ctx.direction = 'rtl';
     const txt = 'נשארו ' + Math.ceil(left) + ' מ׳ עד האי  ·  ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-    ctx.strokeText(txt, W / 2, by + bh * 2.6); ctx.fillText(txt, W / 2, by + bh * 2.6); ctx.direction = 'ltr';
+    const ty = by + bh * 2.6; ctx.strokeText(txt, W / 2, ty); ctx.fillText(txt, W / 2, ty); ctx.direction = 'ltr';
   }
   function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   let last = now(), raf = 0;
@@ -226,12 +240,12 @@ function createSwim(cv, opt){
     for(let i = waves.length - 1; i >= 0; i--){
       const w = waves[i]; w.z += dt / 1300;
       if(!w.hit && w.z >= 0.86){
-        w.hit = true; if(!S.won){ S.target = Math.max(0, S.target - w.m); S.tumble = 1; S.shake = 1; splash(W / 2, H * 0.8, 40, H * 0.012); }
+        w.hit = true; if(!S.won){ S.target = Math.max(0, S.target - w.m); S.tumble = 1; S.shake = 1; splash(W / 2, H * (swimY() - 0.04), 40, Math.min(H, W * 1.4) * 0.012); }
         if(w.onHit) w.onHit();
       }
       if(w.z >= 1.08) waves.splice(i, 1);
     }
-    const hz = H * 0.36;
+    const hz = H * (port() ? 0.42 : 0.36);
     ctx.save();
     if(S.shake) ctx.translate((Math.random() - .5) * 14 * S.shake, (Math.random() - .5) * 10 * S.shake);
     sky(hz); sea(hz, t); island(hz, t);
@@ -255,7 +269,7 @@ const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', dist:
   gift:Q.get('gift') || '', gh:Q.get('gh') || Q.get('gift') || '', gm:num(Q.get('gm'), 5, 0.5, 500),
   ln:num(Q.get('ln'), 0, 0, 100000), lm:num(Q.get('lm'), 2, 0.5, 500), fol:Q.get('fol') === '1', fm:num(Q.get('fm'), 3, 0.5, 500),
   title:Q.get('title') || '', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
-if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; }
+if(T.title){ $('ttl').textContent = T.title; $('ttl').hidden = false; document.body.classList.add('has-ttl'); }
 const fmtM = m => (Math.round(m * 10) / 10).toLocaleString('en-US') + ' מ׳';
 // the rules box
 function rule(icon, html){ const p = document.createElement('p'); p.append(icon); const s = document.createElement('span'); s.innerHTML = html; p.append(s); $('rules').append(p); return p; }
@@ -355,7 +369,7 @@ function listen(){
 function showConn(s){
   const c = $('conn'); c.hidden = false;
   const ok = s && s.state === 'connected'; c.className = 'conn ' + (ok ? 'ok' : 'bad');
-  c.textContent = ok ? '● מחובר ללייב' : '● מתחבר ללייב… (אם הלייב לא פתוח, זה יתחבר כשתפתחי)';
+  c.textContent = ok ? '● מחובר ללייב' : '● מתחבר ללייב… (מתחבר לבד כשהלייב פתוח)';
 }
 async function check(){ try { const s = await (await fetch('/status' + q())).json(); showConn(s); if(s.state !== 'connected') fetch('/start' + q()).catch(() => {}); } catch(e) {} }
 async function start(){
