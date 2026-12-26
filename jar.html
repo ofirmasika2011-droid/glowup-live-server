@@ -34,7 +34,6 @@ body.green{background:#00b140}
   </div>
   <div class="pill total" id="totalPill" hidden><span class="coins"><span class="coin"></span><span id="total">0</span></span></div>
 </div>
-<script src="/pro.js"></script>
 <script src="/sounds.js"></script>
 <script>
 const SND = new URLSearchParams(location.search).get('snd') || 'none', SV = Math.max(0, Math.min(100, +(new URLSearchParams(location.search).get('sv') || 80))) / 100; // donation sound
@@ -171,18 +170,6 @@ function createJar(cv, opt){
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-// Pro only: the link carries the Pro code, which lasts 20 days
-function proGate(){
-  const u = Q.get('u'); if(window.GlowPro && GlowPro.owner(u)) return true;
-  const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
-  document.body.innerHTML = '';
-  const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font:800 20px/1.4 Adapter,Rubik,sans-serif;padding:16px 26px;border-radius:18px;text-align:center;direction:rtl;max-width:90vw';
-  d.textContent = r && r.expired ? '🔒 מנוי ה־Pro נגמר. מחדשים את המנוי ומעתיקים את הקישור מחדש.' : '🔒 זה פתוח רק במנוי Pro.';
-  document.body.append(d); return false;
-}
-if(!proGate()) throw new Error('GlowUp: Pro needed');
-setInterval(() => { if(!proGate()) location.reload(); }, 300000);
 if(Q.get('show') !== '1'){ location.replace('/#jar'); }
 const cfg = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', size:Math.max(50, Math.min(200, +Q.get('size') || 100)), item:Math.max(8, Math.min(30, +Q.get('item') || 13)),
   top:Q.get('top') !== '0', tot:Q.get('tot') !== '0', r:Q.get('r') || '0', green:Q.get('green') === '1' };
