@@ -560,6 +560,14 @@ nav .acts{margin-inline-start:auto}
 .prolock{display:grid;justify-items:center;gap:10px;text-align:center;padding:34px 20px;border-radius:22px;border:2px dashed #ffd44766;background:#ffd4470d;margin-top:10px}
 .prolock b{font-size:26px;color:#ffd447}.prolock p{margin:0;font-size:17px}
 .sbpro{font-style:normal;font-size:11px;font-weight:900;color:#2a1505;background:#ffd447;border-radius:6px;padding:1px 5px;margin-inline-start:6px}
+.skstage{border-radius:22px;overflow:hidden;background:#cdeeff;aspect-ratio:9/16;width:min(100%,320px);margin:0 auto}
+#skCv{width:100%;height:100%;display:block}
+.skrule{display:grid;grid-template-columns:1.25fr 1fr 42px;grid-template-areas:"k a d" "e n n";gap:8px;align-items:center;margin-bottom:10px;padding:10px;border-radius:14px;border:2px solid var(--line,#28305a)}
+.skrule>:nth-child(1){grid-area:k}.skrule>:nth-child(2){grid-area:a}.skrule>:nth-child(3){grid-area:e}.skrule>:nth-child(4){grid-area:n}.skrule>:nth-child(5){grid-area:d}
+.skrule .sknum{display:flex;align-items:center;gap:6px}.skrule .sknum span{white-space:nowrap;font-size:14px;opacity:.85}
+.skrule select,.skrule input{width:100%;min-width:0;min-height:42px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 8px;font:inherit}
+.skrule .skdel{height:42px;border-radius:12px;border:2px solid var(--line,#28305a);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.skrule .skdel:hover{border-color:#ff5c7a;color:#ff5c7a}
 .whstage{position:relative;border-radius:22px;padding:8px;background:#2d0b40;display:grid;place-items:center}
 #whCv{width:100%;max-width:380px;aspect-ratio:1;display:block}
 .whres.lose{background:linear-gradient(135deg,#d9dde8,#9aa3b8);color:#1c2030}
@@ -583,7 +591,7 @@ nav .acts{margin-inline-start:auto}
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות<em class="sbpro">Pro</em></span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a><a href="#install" data-side="install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>התקנה למחשב</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#goal" data-side="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>מטרת תרומות</span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות<em class="sbpro">Pro</em></span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a><a href="#ski" data-side="ski"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 21 12M8 7a2 2 0 1 0 0-.01M7 12l3-3 3 2-2 4M5 17l4-2"/></svg><span>משחק עם הצופים</span></a><a href="#install" data-side="install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>התקנה למחשב</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -1179,6 +1187,48 @@ nav .acts{margin-inline-start:auto}
   </div>
 </section>
 
+<section class="band fxsec" id="ski">
+  <div class="wrap">
+    <h2>משחק עם הצופים: פלמינגו בסקי</h2>
+    <p class="lead">פלמינגו יורד בסקי בגבעה לבד, והצופים מפריעים לו: מפילים עליו דגים כדי שייעצר, מעיפים אותו אחורה עם כדור שלג, או עוזרים לו קדימה. את קובעת מה עושה מה. על המסך כתוב לצופים בדיוק מה לעשות.</p>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגבעה</h3>
+        <label for="skDist"><span>אורך הגבעה: <span id="skDistV"></span> מטר</span><input id="skDist" type="range" min="30" max="500" step="10"></label>
+        <fieldset class="fxseg"><legend>כמה מהר הוא גולש</legend>
+          <label><input type="radio" name="skSp" value="1.3"><span>מהר</span></label>
+          <label><input type="radio" name="skSp" value="0.8"><span>רגיל</span></label>
+          <label><input type="radio" name="skSp" value="0.5"><span>לאט</span></label>
+        </fieldset>
+        <p class="hint" id="skTime"></p>
+        <label for="skTitle">כותרת למעלה (לא חובה)<input id="skTitle" type="text" maxlength="30"></label>
+        <h3>מה הצופים עושים</h3>
+        <div id="skRules"></div>
+        <div class="row"><button class="btn ghost" type="button" id="skAdd">+ עוד כלל</button></div>
+        <label for="skAgain"><span>אחרי שהוא מגיע לסוף, מתחילים מחדש אחרי: <span id="skAgainV"></span></span><input id="skAgain" type="range" min="0" max="60" step="5"></label>
+        <label class="chk"><input type="checkbox" id="skGreen">רקע ירוק מסביב (לחיתוך ב־OBS)</label>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="skstage"><canvas id="skCv" aria-label="תצוגה מקדימה: פלמינגו בסקי"></canvas></div>
+        <div class="row" id="skDemo"></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="skLink" readonly aria-label="קישור למשחק הפלמינגו"><button class="btn dark" type="button" id="skCopy">העתקה</button></div>
+        <div class="row"><a class="fxlivebtn" id="skOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+        <p class="hint" id="skMsg" role="status"></p>
+        <h3>שליטה בזמן הלייב</h3>
+        <div class="row"><button class="btn alt" type="button" id="skRestart">↺ מההתחלה</button><button class="btn alt" type="button" id="skPause">⏸ עצירה</button><button class="btn alt" type="button" id="skResume">▶ המשך</button></div>
+        <p class="hint" id="skCtlMsg" role="status"></p>
+        <ol class="fxsteps">
+          <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
+          <li>המשחק ממלא את המקור. מקטינים אותו בלייב לגודל שרוצים, ככה הוא נשאר חד.</li>
+          <li>המשחק מתחיל לבד ומתחבר ללייב. לא צריך ללחוץ עליו כלום.</li>
+          <li>משנים הגדרות? מעתיקים את הקישור מחדש.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="band fxsec" id="install">
   <div class="wrap">
     <h2>התקנה למחשב</h2>
@@ -2062,7 +2112,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','toplikes','goal','jar','subathon','coinmatch','wheel','install'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','toplikes','goal','jar','subathon','coinmatch','wheel','ski','install'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -2074,7 +2124,7 @@ function showView(){
   document.body.dataset.view = v;
   VIEWS.forEach(x => $(x).classList.toggle('off', x !== v));
   tabLinks.forEach(l => l.classList.toggle('on', l.dataset.v === v));
-  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','toplikes','goal','jar','subathon','coinmatch','wheel','install'].includes(v) ? v : 'top')));
+  sideLinks.forEach(l => l.classList.toggle('on', l.dataset.side === (['nametag','effects','toplikes','goal','jar','subathon','coinmatch','wheel','ski','install'].includes(v) ? v : 'top')));
   if(h === 'broadcast') requestAnimationFrame(() => $('broadcast').scrollIntoView({block:'start'}));
   else if(changed || VIEWS.includes(h)) scrollTo(0, 0);
 }
@@ -3066,6 +3116,7 @@ if(!/^glowup[a-z0-9]{6,40}$/.test(wh.topic)){ const a = new Uint8Array(9); crypt
 const WHHE = {'rose':'ורד','tiktok':'טיקטוק','heart me':'לב','gg':'GG','ice cream cone':'גלידה','finger heart':'לב באצבעות','rosa':'זר ורדים','perfume':'בושם','doughnut':'סופגנייה','hand hearts':'לב בידיים','confetti':'קונפטי','corgi':'קורגי','money gun':'אקדח כסף','galaxy':'גלקסיה','lion':'אריה','universe':'יקום'};
 const whHe = n => { const c = typeof catBy === 'function' && catBy(n); return c ? c[0] : (WHHE[String(n).toLowerCase()] || n); };
 const WHDEF = [['Rose',1],['TikTok',1],['Heart Me',1],['GG',1],['Ice Cream Cone',1],['Finger Heart',5],['Rosa',10],['Perfume',20],['Doughnut',30],['Hand Hearts',100],['Confetti',100],['Corgi',299],['Money Gun',500],['Galaxy',1000],['Lion',29999],['Universe',34999]];
+window.GIFT_HE = whHe; window.GIFT_DEF = WHDEF; // shared with the viewers game page
 let whPrev = null;
 const whUrl = () => {
   if(!st.user) return '';
@@ -3140,6 +3191,301 @@ addEventListener('glowup-snd', () => whDraw());
 addEventListener('hashchange', () => { if(location.hash === '#wheel') setTimeout(whDraw, 0); });
 whDraw(); if(location.hash === '#wheel') setTimeout(whDraw, 0);
 }
+// ---------- Viewers game: flamingo on skis ----------
+/*SKI ENGINE START*/
+// "משחק עם הצופים": a flamingo skis down a hill by himself; viewers drop fish on him, push him back up, or help him on.
+function createSki(cv, opt){
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 2;
+  const S = { dist: opt.dist || 100, speed: opt.speed || 0.8, pos: 0, target: 0, t0: 0, tEnd: 0, done: false, paused: false,
+    stunUntil: 0, boostUntil: 0, slideUntil: 0, tumble: 0, shake: 0 };
+  const fish = [], drops = [], balls = [], trees = [], hills = [];
+  for(let i = 0; i < 7; i++) hills.push({ x: i / 6, h: 0.1 + Math.random() * 0.12, w: 0.25 + Math.random() * 0.2 });
+  function size(){
+    dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)); W = cv.clientWidth || 360; H = cv.clientHeight || 640;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', size); if(window.ResizeObserver) new ResizeObserver(() => { if(cv.clientWidth && Math.round(cv.clientWidth * dpr) !== cv.width) size(); }).observe(cv); size();
+  const now = () => performance.now();
+  const SL = 0.42; // slope: drop per meter across
+  const ppm = () => Math.min(W, H * 0.62) * 0.085; // pixels per meter
+  const camX = () => W * 0.38, camY = () => H * 0.6;
+  const toScreen = x => [camX() + (x - S.pos) * ppm(), camY() + (x - S.pos) * ppm() * SL];
+  function puff(x, y, n, sp, col){
+    for(let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random()) * sp; drops.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.6, life: 1, r: 1.5 + Math.random() * 3.5, c: col || '#ffffff' }); }
+    if(drops.length > 500) drops.splice(0, drops.length - 500);
+  }
+  // ---- what viewers can do ----
+  function rainFish(sec){ // fish fall on him: he falls over and stops for `sec` seconds
+    if(S.done) return;
+    const t = now(), n = 6 + Math.round(Math.random() * 3);
+    for(let i = 0; i < n; i++) fish.push({ x: camX() + (Math.random() - .5) * W * 0.5, y: -40 - Math.random() * H * 0.25, vy: 2 + Math.random() * 2, r: Math.random() * 6, vr: (Math.random() - .5) * 0.3, hue: [200, 25, 160, 50][i % 4], landed: false, t });
+    setTimeout(() => { if(S.done) return; S.stunUntil = Math.max(S.stunUntil, now()) + Math.max(0.5, sec) * 1000; S.tumble = 1; S.shake = 0.6; puff(camX(), camY() - 10, 20, 3); }, 650);
+  }
+  function pushBack(m){ // a snowball rolls up and knocks him `m` meters back up the hill
+    if(S.done) return;
+    balls.push({ x: W + 40, t: now(), m: Math.max(0.5, m), hit: false });
+  }
+  function boost(m){ // a push forward
+    if(S.done) return;
+    S.target = Math.min(S.dist, S.target + Math.max(0.5, m)); S.boostUntil = now() + 1200;
+  }
+  function reset(){ S.pos = S.target = 0; S.t0 = now(); S.tEnd = 0; S.done = false; S.stunUntil = S.boostUntil = S.slideUntil = 0; S.tumble = 0; fish.length = 0; balls.length = 0; }
+  S.t0 = now();
+  // ---- drawing ----
+  function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function sky(){
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5fb8ff'); g.addColorStop(.6, '#cdeeff'); g.addColorStop(1, '#eef9ff');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff6b8'; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.12, Math.min(W, H) * 0.06, 0, 7); ctx.fill();
+    // far mountains (slow parallax)
+    const off = (S.pos * ppm() * 0.06) % W;
+    for(const [col, k, yb] of [['#a8c8e8', 1, 0.42], ['#c9def2', 0.7, 0.5]]){
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+      for(let i = -1; i < 8; i++){ const hh = hills[(i + 7) % 7]; const x = i * W / 3.2 - off * k; ctx.lineTo(x, H * yb); ctx.lineTo(x + W / 6.4, H * (yb - hh.h)); ctx.lineTo(x + W / 3.2, H * yb); }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffffcc';
+      for(let i = -1; i < 8; i++){ const hh = hills[(i + 7) % 7]; const x = i * W / 3.2 - off * k + W / 6.4, y = H * (yb - hh.h); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - W * 0.03, y + H * 0.035); ctx.lineTo(x + W * 0.03, y + H * 0.035); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle = col;
+    }
+  }
+  function pine(x, y, s){
+    ctx.fillStyle = '#6b4423'; ctx.fillRect(x - s * 0.08, y - s * 0.25, s * 0.16, s * 0.25);
+    ctx.fillStyle = '#1f8a4c';
+    for(let i = 0; i < 3; i++){ const w = s * (0.55 - i * 0.12), yy = y - s * 0.2 - i * s * 0.28; ctx.beginPath(); ctx.moveTo(x, yy - s * 0.42); ctx.lineTo(x - w, yy); ctx.lineTo(x + w, yy); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = '#ffffffdd';
+    for(let i = 0; i < 3; i++){ const w = s * (0.3 - i * 0.07), yy = y - s * 0.2 - i * s * 0.28 - s * 0.3; ctx.beginPath(); ctx.moveTo(x, yy - s * 0.12); ctx.lineTo(x - w * 0.6, yy + s * 0.05); ctx.lineTo(x + w * 0.6, yy + s * 0.05); ctx.closePath(); ctx.fill(); }
+  }
+  function slope(t){
+    const p = ppm();
+    // snow
+    const [ax, ay] = toScreen(S.pos - 40), [bx, by] = toScreen(S.pos + 40);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(bx, H + 50); ctx.lineTo(ax, H + 50); ctx.closePath(); ctx.fill();
+    const g = ctx.createLinearGradient(0, camY(), 0, H); g.addColorStop(0, '#ffffff00'); g.addColorStop(1, '#bcd9f2'); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#d6e9f8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    // ski tracks
+    ctx.strokeStyle = '#dbe8f3'; ctx.lineWidth = 2;
+    for(const d of [8, 16]){ ctx.beginPath(); ctx.moveTo(ax, ay + d); ctx.lineTo(camX(), camY() + d); ctx.stroke(); }
+    // trees behind the slope line and meter signs on it
+    const first = Math.floor((S.pos - 12) / 5) * 5;
+    for(let m = first; m < S.pos + 14; m += 5){
+      if(m < -10) continue;
+      const [x, y] = toScreen(m);
+      if(m % 10 === 0 && m > 0 && m < S.dist){
+        ctx.strokeStyle = '#555'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - p * 1.6); ctx.stroke();
+        const bw = p * 1.35, bh = p * 0.62; ctx.fillStyle = '#ff4d6d'; rr(x - bw / 2, y - p * 1.6 - bh, bw, bh, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '400 ' + Math.round(bh * 0.62) + 'px AdapterPloni, Adapter, Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(Math.round(S.dist - m) + ' מ׳', x, y - p * 1.6 - bh / 2 + 1);
+      } else if(m % 5 === 0){ pine(x + p * 0.4, y - p * 0.15, p * (1.4 + ((m * 7) % 5) * 0.12)); }
+    }
+    // finish gate
+    if(S.dist - S.pos < 16){
+      const [x, y] = toScreen(S.dist), gh = p * 3.2, gw = p * 2.2;
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x - gw / 2, y + gw * SL * -0.0); ctx.lineTo(x - gw / 2, y - gh); ctx.moveTo(x + gw / 2, y + gw * SL); ctx.lineTo(x + gw / 2, y + gw * SL - gh); ctx.stroke();
+      const cols = 8, rows = 2, cw = gw / cols, ch = p * 0.32;
+      for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ ctx.fillStyle = (r + c) % 2 ? '#111' : '#fff'; const xx = x - gw / 2 + c * cw; ctx.fillRect(xx, y - gh + r * ch + c * cw * SL, cw + 0.5, ch + 0.5); }
+    }
+  }
+  function flamingo(t){
+    const p = ppm(), x = camX(), y = camY(), stun = now() < S.stunUntil, moving = !stun && !S.done && !S.paused;
+    const bob = moving ? Math.sin(t * 0.012) * p * 0.04 : 0;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan(SL));
+    if(S.tumble > 0 || stun) ctx.rotate(stun ? -1.25 + Math.sin(t * 0.004) * 0.05 : Math.sin(S.tumble * 18) * S.tumble * 0.6);
+    const u = p * 1.25; // flamingo size unit
+    // skis
+    ctx.fillStyle = '#2b59c3'; rr(-u * 0.9, -u * 0.08, u * 1.9, u * 0.12, u * 0.06); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(u * 0.95, -u * 0.08); ctx.quadraticCurveTo(u * 1.15, -u * 0.12, u * 1.12, -u * 0.32); ctx.lineWidth = u * 0.1; ctx.strokeStyle = '#2b59c3'; ctx.lineCap = 'round'; ctx.stroke();
+    // leg (bent)
+    ctx.strokeStyle = '#ff6fa8'; ctx.lineWidth = u * 0.07; ctx.beginPath(); ctx.moveTo(0, -u * 0.08); ctx.lineTo(-u * 0.12, -u * 0.45 + bob); ctx.lineTo(u * 0.02, -u * 0.8 + bob); ctx.stroke();
+    ctx.fillStyle = '#ff6fa8'; ctx.beginPath(); ctx.ellipse(u * 0.05, -u * 0.09, u * 0.13, u * 0.05, 0, 0, 7); ctx.fill();
+    // ski pole
+    ctx.strokeStyle = '#555'; ctx.lineWidth = u * 0.04; ctx.beginPath(); ctx.moveTo(u * 0.3, -u * 1.0 + bob); ctx.lineTo(-u * 0.55, -u * 0.05); ctx.stroke();
+    // body
+    const by = -u * 1.05 + bob;
+    ctx.fillStyle = '#ff8cc0'; ctx.beginPath(); ctx.ellipse(-u * 0.05, by, u * 0.55, u * 0.36, -0.15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff5fa2'; ctx.beginPath(); ctx.ellipse(-u * 0.12, by - u * 0.02, u * 0.36, u * 0.22, -0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff4f96'; ctx.beginPath(); ctx.moveTo(-u * 0.55, by - u * 0.05); ctx.lineTo(-u * 0.85, by - u * 0.18); ctx.lineTo(-u * 0.78, by + u * 0.08); ctx.closePath(); ctx.fill();
+    // scarf
+    const wave = Math.sin(t * 0.015) * u * 0.06;
+    ctx.fillStyle = '#e8394d'; ctx.beginPath(); ctx.moveTo(u * 0.32, by - u * 0.3); ctx.lineTo(-u * 0.1, by - u * 0.42 + wave); ctx.lineTo(-u * 0.55, by - u * 0.36 - wave); ctx.lineTo(-u * 0.5, by - u * 0.24 + wave); ctx.lineTo(-u * 0.05, by - u * 0.26); ctx.lineTo(u * 0.36, by - u * 0.18); ctx.closePath(); ctx.fill();
+    // neck (S curve)
+    ctx.strokeStyle = '#ff8cc0'; ctx.lineWidth = u * 0.16; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(u * 0.32, by - u * 0.22); ctx.bezierCurveTo(u * 0.75, by - u * 0.6, u * 0.05, by - u * 0.9, u * 0.42, by - u * 1.25); ctx.stroke();
+    // head
+    const hx = u * 0.46, hy = by - u * 1.32;
+    ctx.fillStyle = '#ff8cc0'; ctx.beginPath(); ctx.arc(hx, hy, u * 0.2, 0, 7); ctx.fill();
+    // beanie with pompom
+    ctx.fillStyle = '#2b59c3'; ctx.beginPath(); ctx.arc(hx - u * 0.02, hy - u * 0.04, u * 0.2, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    ctx.fillStyle = '#ffffff'; rr(hx - u * 0.23, hy - u * 0.1, u * 0.42, u * 0.08, u * 0.04); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx - u * 0.04, hy - u * 0.27, u * 0.07, 0, 7); ctx.fill();
+    // eye
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + u * 0.07, hy + u * 0.01, u * 0.07, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx + u * 0.09, hy + u * 0.015, u * 0.035, 0, 7); ctx.fill();
+    if(stun){ ctx.strokeStyle = '#111'; ctx.lineWidth = u * 0.025; ctx.beginPath(); ctx.moveTo(hx + u * 0.03, hy - u * 0.03); ctx.lineTo(hx + u * 0.12, hy + u * 0.05); ctx.moveTo(hx + u * 0.12, hy - u * 0.03); ctx.lineTo(hx + u * 0.03, hy + u * 0.05); ctx.stroke(); }
+    // beak: light, then black tip bending down
+    ctx.fillStyle = '#ffe9d6'; ctx.beginPath(); ctx.moveTo(hx + u * 0.15, hy - u * 0.06); ctx.quadraticCurveTo(hx + u * 0.38, hy - u * 0.02, hx + u * 0.4, hy + u * 0.1); ctx.lineTo(hx + u * 0.15, hy + u * 0.08); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.moveTo(hx + u * 0.3, hy - u * 0.04); ctx.quadraticCurveTo(hx + u * 0.42, hy, hx + u * 0.38, hy + u * 0.2); ctx.quadraticCurveTo(hx + u * 0.33, hy + u * 0.1, hx + u * 0.28, hy + u * 0.09); ctx.closePath(); ctx.fill();
+    // boost flames
+    if(now() < S.boostUntil){ for(let i = 0; i < 3; i++){ ctx.fillStyle = ['#ffd447', '#ff9a3c', '#ff5a6e'][i]; ctx.beginPath(); ctx.ellipse(-u * (1.1 + i * 0.25) - Math.random() * u * 0.1, -u * 0.05, u * (0.35 - i * 0.08), u * (0.12 - i * 0.02), 0, 0, 7); ctx.fill(); } }
+    ctx.restore();
+    // dizzy stars
+    if(stun){ for(let i = 0; i < 3; i++){ const a = t * 0.006 + i * 2.09; const sx = x + Math.cos(a) * u * 0.5, sy = y - u * 0.55 + Math.sin(a) * u * 0.15; star(sx, sy, u * 0.12, '#ffd447'); } }
+    // snow spray
+    if(moving && Math.random() < 0.6) drops.push({ x: x - u * 0.9, y: y - u * 0.35, vx: -1 - Math.random() * 2, vy: -1 - Math.random() * 1.5, life: 1, r: 1.5 + Math.random() * 3, c: '#ffffff' });
+  }
+  function star(x, y, r, c){ ctx.fillStyle = c; ctx.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
+  function drawFish(f){
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.r);
+    const s = ppm() * 0.55, c1 = 'hsl(' + f.hue + ',80%,58%)', c2 = 'hsl(' + f.hue + ',80%,42%)';
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(-s * 0.85, 0); ctx.lineTo(-s * 1.5, -s * 0.5); ctx.lineTo(-s * 1.5, s * 0.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s * 0.5, -s * 0.1, s * 0.16, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(s * 0.55, -s * 0.1, s * 0.08, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function hud(t){
+    const bw = W * 0.72, bx = (W - bw) / 2 + W * 0.04, bh = Math.max(12, W * 0.034), by = H * 0.86, p = Math.min(1, S.pos / S.dist);
+    ctx.fillStyle = '#00000066'; rr(bx - 8, by - 8, bw + 16, bh + 16, (bh + 16) / 2); ctx.fill();
+    ctx.fillStyle = '#ffffff55'; rr(bx, by, bw, bh, bh / 2); ctx.fill();
+    const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, '#ff8cc0'); gg.addColorStop(1, '#ff4f96');
+    ctx.fillStyle = gg; rr(bx, by, Math.max(bh, bw * p), bh, bh / 2); ctx.fill();
+    ctx.font = Math.round(bh * 1.8) + 'px sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillText('🏁', bx + bw + bh * 1.6, by + bh / 2);
+    const left = Math.max(0, S.dist - S.pos), sec = Math.floor(((S.done ? S.tEnd : t) - S.t0) / 1000);
+    ctx.font = '400 ' + Math.round(bh * 1.3) + 'px AdapterPloni, Adapter, Rubik, sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff'; ctx.direction = 'rtl'; ctx.lineJoin = 'round';
+    const txt = 'נשארו ' + Math.ceil(left) + ' מ׳ עד הסוף  ·  ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    ctx.strokeText(txt, W / 2, by + bh * 2.5); ctx.fillText(txt, W / 2, by + bh * 2.5); ctx.direction = 'ltr';
+  }
+  let last = now();
+  function frame(){
+    const t = now(), dt = Math.min(50, t - last) / 1000; last = t;
+    if(!S.done && !S.paused && t >= S.stunUntil) S.target = Math.min(S.dist, S.target + S.speed * dt * (t < S.boostUntil ? 2.2 : 1));
+    S.pos += (S.target - S.pos) * Math.min(1, dt * 5);
+    S.tumble = Math.max(0, S.tumble - dt / 0.9); S.shake = Math.max(0, S.shake - dt / 0.5);
+    if(!S.done && S.pos >= S.dist - 0.05){ S.done = true; S.tEnd = t; opt.onFinish && opt.onFinish(S.tEnd - S.t0); }
+    ctx.save();
+    if(S.shake) ctx.translate((Math.random() - .5) * 12 * S.shake, (Math.random() - .5) * 8 * S.shake);
+    sky(); slope(t); flamingo(t);
+    // snowballs rolling up the hill
+    for(let i = balls.length - 1; i >= 0; i--){
+      const b = balls[i], k = (t - b.t) / 900, x = W + 40 - (W + 40 - camX()) * Math.min(1, k), y = camY() + (x - camX()) * SL, r = ppm() * 0.7;
+      if(!b.hit){ ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#b9d3ea'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - r, r, 0, 7); ctx.fill(); ctx.stroke(); }
+      if(!b.hit && k >= 1){ b.hit = true; S.target = Math.max(0, S.target - b.m); S.tumble = 1; S.shake = 1; puff(camX(), camY() - r, 40, 4); opt.onHit && opt.onHit(); }
+      if(b.hit) balls.splice(i, 1);
+    }
+    // fish falling
+    for(let i = fish.length - 1; i >= 0; i--){
+      const f = fish[i];
+      if(!f.landed){ f.vy += 0.35; f.y += f.vy; f.r += f.vr; const gy = camY() + (f.x - camX()) * SL - ppm() * 0.2; if(f.y >= gy){ f.y = gy; f.landed = true; f.lt = t; } }
+      if(f.landed && t - f.lt > 2500){ fish.splice(i, 1); continue; }
+      drawFish(f);
+    }
+    ctx.fillStyle = '#fff';
+    for(let i = drops.length - 1; i >= 0; i--){ const d = drops[i]; d.x += d.vx; d.y += d.vy; d.vy += 0.15; d.life -= dt * 1.5; if(d.life <= 0){ drops.splice(i, 1); continue; } ctx.globalAlpha = d.life; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.restore();
+    hud(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return { rainFish, pushBack, boost, reset, size, pause(v){ if(S.paused && !v){ S.t0 += now() - S.pauseAt; } if(v) S.pauseAt = now(); S.paused = !!v; },
+    state: () => ({ pos: S.pos, dist: S.dist, done: S.done, paused: S.paused }), set(o){ if(o.dist){ S.dist = o.dist; S.target = Math.min(S.target, S.dist); } if(o.speed) S.speed = o.speed; } };
+}
+/*SKI ENGINE END*/
+{
+const SKBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const sk = st.sk = Object.assign({ dist:100, sp:0.8, title:'', again:15, green:false, topic:'',
+  rules:[{ k:'l', a:'20', e:'fish', n:3 }, { k:'g', a:'Rose', e:'back', n:10 }, { k:'f', a:'', e:'back', n:5 }] }, st.sk || {});
+if(!/^glowup[a-z0-9]{6,40}$/.test(sk.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); sk.topic = 'glowupsk' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+const SKEFF = { fish:'🐟 דגים: עוצר אותו', back:'⛄ מעיף אחורה', boost:'🚀 עוזר קדימה' };
+const skUnit = e => e === 'fish' ? 'שניות' : 'מטר';
+const skUrl = () => {
+  if(!st.user) return '';
+  const r = sk.rules.map(x => [x.k, x.k === 'f' ? '' : x.a, x.e, x.n, x.k === 'g' ? GIFT_HE(x.a) : ''].join('~').replace(/~+$/, '')).join('|');
+  const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:sk.topic, dist:String(sk.dist), sp:String(sk.sp), r, again:String(sk.again) });
+  if(sk.title) p.set('title', sk.title); if(sk.green) p.set('green', '1');
+  const c = sndCfg(); if(+c.vol !== 80) p.set('sv', String(c.vol));
+  return SKBASE + '/ski?' + p;
+};
+let skGame = null;
+function skGiftOptions(sel, cur){
+  let pics = []; try { pics = JSON.parse(localStorage.getItem('glowup-giftpics') || '[]'); } catch(e) {}
+  const names = new Map(GIFT_DEF.map(([n, c]) => [n.toLowerCase(), [n, c]]));
+  for(const g of pics) if(g && g.name && !names.has(String(g.name).toLowerCase()) && names.size < 140) names.set(String(g.name).toLowerCase(), [g.name, +g.coins || 0]);
+  if(cur && !names.has(cur.toLowerCase())) names.set(cur.toLowerCase(), [cur, 0]);
+  for(const [n, c] of [...names.values()].sort((x, y) => x[1] - y[1])) sel.append(new Option(GIFT_HE(n) + (c ? ' (' + c.toLocaleString('en-US') + ')' : ''), n));
+  sel.value = cur;
+}
+function skRows(){
+  const box = $('skRules'); box.textContent = '';
+  sk.rules.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'skrule';
+    const k = document.createElement('select'); k.setAttribute('aria-label', 'מה מפעיל את כלל ' + (i + 1));
+    for(const [v, t] of [['l','לייקים'],['g','מתנה'],['f','עוקב חדש']]) k.append(new Option(t, v)); k.value = r.k;
+    let a;
+    if(r.k === 'g'){ a = document.createElement('select'); skGiftOptions(a, r.a || 'Rose'); a.setAttribute('aria-label', 'איזו מתנה'); }
+    else if(r.k === 'l'){ a = document.createElement('input'); a.type = 'number'; a.min = 1; a.max = 100000; a.value = r.a || 20; a.setAttribute('aria-label', 'כל כמה לייקים'); a.title = 'כל כמה לייקים'; a.placeholder = 'כל כמה לייקים'; }
+    else { a = document.createElement('span'); a.textContent = 'כל עוקב חדש, פעם אחת לכל אחד'; a.className = 'hint'; }
+    const e = document.createElement('select'); e.setAttribute('aria-label', 'מה קורה');
+    for(const [v, t] of Object.entries(SKEFF)) e.append(new Option(t, v)); e.value = r.e;
+    const nw = document.createElement('label'); nw.className = 'sknum';
+    const n = document.createElement('input'); n.type = 'number'; n.min = 0.5; n.max = 600; n.step = 0.5; n.value = r.n; n.setAttribute('aria-label', skUnit(r.e));
+    const nu = document.createElement('span'); nu.textContent = skUnit(r.e); nw.append(n, nu);
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'skdel'; d.textContent = '✕'; d.setAttribute('aria-label', 'למחוק את כלל ' + (i + 1)); d.disabled = sk.rules.length <= 1;
+    k.addEventListener('change', () => { r.k = k.value; r.a = r.k === 'g' ? 'Rose' : r.k === 'l' ? '20' : ''; persist(); skRows(); skDraw(); });
+    a.addEventListener && a.addEventListener(a.tagName === 'SELECT' ? 'change' : 'input', () => { if(a.tagName === 'INPUT' && !(+a.value >= 1)) return; r.a = a.tagName === 'INPUT' ? String(Math.round(+a.value)) : a.value; persist(); skDraw(); });
+    e.addEventListener('change', () => { r.e = e.value; nu.textContent = skUnit(r.e); n.setAttribute('aria-label', skUnit(r.e)); persist(); skDraw(); });
+    n.addEventListener('input', () => { const v = +n.value; if(v >= 0.5 && v <= 600){ r.n = v; persist(); skDraw(); } });
+    d.addEventListener('click', () => { sk.rules.splice(i, 1); persist(); skRows(); skDraw(); });
+    row.append(k, a, e, nw, d); box.append(row);
+  });
+  $('skAdd').disabled = sk.rules.length >= 6;
+  const demo = $('skDemo'); demo.textContent = '';
+  sk.rules.forEach((r, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt';
+    b.textContent = 'דוגמה: ' + (r.e === 'fish' ? '🐟 דגים' : r.e === 'back' ? '⛄ אחורה' : '🚀 קדימה');
+    b.addEventListener('click', () => { if(!skGame) return; if(r.e === 'fish'){ skGame.rainFish(r.n); GlowSound.play('pop', sndCfg().vol / 100); } else if(r.e === 'back') skGame.pushBack(r.n); else skGame.boost(r.n); });
+    demo.append(b);
+  });
+}
+function skDraw(){
+  $('skDist').value = sk.dist; $('skDistV').textContent = sk.dist;
+  document.querySelectorAll('[name=skSp]').forEach(r => r.checked = +r.value === +sk.sp);
+  const sec = Math.round(sk.dist / sk.sp); $('skTime').textContent = 'בלי הפרעות הוא מגיע לסוף בערך אחרי ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' דקות.';
+  if(document.activeElement !== $('skTitle')) $('skTitle').value = sk.title;
+  $('skAgain').value = sk.again; $('skAgainV').textContent = sk.again ? sk.again + ' שניות' : 'לא מתחילים לבד';
+  $('skGreen').checked = !!sk.green;
+  if(!$('skRules').children.length) skRows();
+  const u = skUrl(), o = $('skOpen'); $('skLink').value = u;
+  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('skMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
+  if(location.hash === '#ski' && !skGame) skGame = createSki($('skCv'), { dist: sk.dist, speed: sk.sp, onFinish(){ GlowSound.play('tada', sndCfg().vol / 100); setTimeout(() => skGame && skGame.reset(), 3000); }, onHit(){ GlowSound.play('boing', sndCfg().vol / 100); } });
+  if(skGame) skGame.set({ dist: sk.dist, speed: sk.sp });
+}
+$('skDist').addEventListener('input', () => { sk.dist = +$('skDist').value; persist(); skDraw(); });
+document.querySelectorAll('[name=skSp]').forEach(r => r.addEventListener('change', () => { sk.sp = +r.value; persist(); skDraw(); }));
+$('skTitle').addEventListener('input', () => { sk.title = $('skTitle').value.trim(); persist(); skDraw(); });
+$('skAgain').addEventListener('input', () => { sk.again = +$('skAgain').value; persist(); skDraw(); });
+$('skGreen').addEventListener('change', () => { sk.green = $('skGreen').checked; persist(); skDraw(); });
+$('skAdd').addEventListener('click', () => { if(sk.rules.length >= 6) return; sk.rules.push({ k:'l', a:'50', e:'back', n:3 }); persist(); skRows(); skDraw(); });
+$('skCopy').addEventListener('click', async () => {
+  const u = skUrl(); if(!u){ skDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('skMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('skLink').select(); $('skMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+// control buttons: talk to the game that's open in LIVE Studio
+function skCtl(act, msg){
+  if(IN_CLAUDE || OFFLINE){ $('skCtlMsg').textContent = 'הכפתורים האלה עובדים באתר עצמו: glowup-live-server.onrender.com'; return; }
+  fetch(SKBASE + '/pub/' + sk.topic + '-ctl', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: Date.now() + Math.random(), act }) })
+    .then(r => { $('skCtlMsg').textContent = r.ok ? msg : 'לא הצלחתי לשלוח. נסי שוב.'; }).catch(() => { $('skCtlMsg').textContent = 'לא הצלחתי לשלוח. נסי שוב.'; });
+}
+$('skRestart').addEventListener('click', () => skCtl('restart', 'המשחק בלייב התחיל מההתחלה.'));
+$('skPause').addEventListener('click', () => skCtl('pause', 'הפלמינגו עצר.'));
+$('skResume').addEventListener('click', () => skCtl('resume', 'הפלמינגו ממשיך.'));
+addEventListener('hashchange', () => { if(location.hash === '#ski') skDraw(); });
+addEventListener('glowup-snd', skDraw);
+skDraw();
+}
 // ---------- Install the site as an app on the computer ----------
 {
 let inPrompt = null;
@@ -3167,7 +3513,7 @@ inDraw();
 }
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen', wheel:'whOpen' };
+const PAGE_BTN = { effects:'fxOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen', wheel:'whOpen', ski:'skOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
