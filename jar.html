@@ -57,7 +57,7 @@ function createJar(cv, opt){
     J.max = Math.max(30, Math.floor(((J.r - J.l) * (J.bot - J.sh)) / (Math.PI * R * R) * 0.72));
   }
   function size(){
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+    dpr = Math.max(Math.min(2, window.devicePixelRatio || 1), window.GLOW_DPR || 0); W = cv.clientWidth; H = cv.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); geo(); draw();
   }
   function add(src, emoji){
@@ -174,7 +174,11 @@ if(Q.get('show') !== '1'){ location.replace('/#jar'); }
 const cfg = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', size:Math.max(50, Math.min(200, +Q.get('size') || 100)), item:Math.max(8, Math.min(30, +Q.get('item') || 13)),
   top:Q.get('top') !== '0', tot:Q.get('tot') !== '0', r:Q.get('r') || '0', green:Q.get('green') === '1' };
 if(cfg.green) document.body.classList.add('green');
-$('jar').style.setProperty('--gs', cfg.size / 100);
+// fill the LIVE Studio source, so making it smaller there keeps it sharp (making a small one bigger blurs it)
+const fillF = (w, h) => Math.max(0.3, Math.min(innerWidth * 0.96 / w, innerHeight * 0.96 / h));
+const jFit = () => { const k = cfg.size / 100 * fillF(380, Math.max(300, $('jar').offsetHeight + 16)); $('jar').style.setProperty('--gs', k); window.GLOW_DPR = Math.min(4, k * (window.devicePixelRatio || 1)); window.dispatchEvent(new Event('resize')); };
+addEventListener('resize', () => { if(jFit.busy) return; jFit.busy = true; jFit(); jFit.busy = false; });
+jFit(); setTimeout(jFit, 300); document.fonts && document.fonts.ready.then(jFit);
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 const KEY = ['jar', cfg.topic, cfg.r].join('|');
 const S = Object.assign({ total:0, donors:{}, items:[] }, store.get(KEY, {}));

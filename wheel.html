@@ -53,7 +53,7 @@ function createWheel(cv, opt){
   // all slices look the same size; the chances (weights) only decide, secretly, where it stops
   const wts = () => items.map((_, i) => Math.max(0, +weights[i] || 0)).map((w, i, a) => a.some(x => x > 0) ? w : 1);
   const starts = () => { const n = Math.max(1, items.length), seg = Math.PI * 2 / n; return items.map((_, i) => [i * seg, seg]); };
-  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
+  function size(){ dpr = 2; W = Math.min(cv.clientWidth, cv.clientHeight); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
   function fitText(t, max, px){ ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; while(px > 9 && ctx.measureText(t).width > max){ px -= 1; ctx.font = '800 ' + px + 'px Adapter, Rubik, Heebo, sans-serif'; } return t.length > 22 ? t.slice(0, 21) + '…' : t; }
   function draw(){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);

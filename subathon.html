@@ -96,7 +96,11 @@ if(PANEL){
 } else {
 // ---- the timer (TikTok LIVE Studio) ----
 if(cfg.green) document.body.classList.add('green');
-const sbs = $('sb').style; sbs.setProperty('--gs', cfg.size / 100); sbs.setProperty('--c1', cfg.c1); sbs.setProperty('--c2', cfg.c2);
+// fill the LIVE Studio source, so making it smaller there keeps it sharp (making a small one bigger blurs it)
+const fillF = (w, h) => Math.max(0.3, Math.min(innerWidth * 0.96 / w, innerHeight * 0.96 / h));
+const sbs = $('sb').style;
+const sbFit = () => { if(!PANEL) sbs.setProperty('--gs', cfg.size / 100 * fillF(440, Math.max(80, $('sb').offsetHeight + 20))); };
+sbFit(); addEventListener('resize', sbFit); setTimeout(sbFit, 300); document.fonts && document.fonts.ready.then(sbFit); sbs.setProperty('--c1', cfg.c1); sbs.setProperty('--c2', cfg.c2);
 const KEY = 'subathon|' + cfg.topic;
 // remain: seconds left at moment t (ms); paused: frozen
 const S = Object.assign({ remain: cfg.start * 60, t: Date.now(), paused: false, lastCmd: 0 }, store.get(KEY, {}));

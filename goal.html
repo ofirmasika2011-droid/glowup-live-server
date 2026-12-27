@@ -66,7 +66,11 @@ let count = +store.get(KEY, 0) || 0, wasDone = count >= cfg.goal;
 const same = n => String(n || '').trim().toLowerCase() === cfg.gift.toLowerCase();
 
 if(cfg.green) document.body.classList.add('green');
-const g = $('goal').style; g.setProperty('--bc', cfg.bc); g.setProperty('--tc', cfg.tc); g.setProperty('--gs', cfg.size / 100);
+// fill the LIVE Studio source, so making it smaller there keeps it sharp (making a small one bigger blurs it)
+const fillF = (w, h) => Math.max(0.3, Math.min(innerWidth * 0.96 / w, innerHeight * 0.96 / h));
+const g = $('goal').style; g.setProperty('--bc', cfg.bc); g.setProperty('--tc', cfg.tc);
+const gFit = () => g.setProperty('--gs', cfg.size / 100 * fillF(320, Math.max(120, $('goal').offsetHeight + 24)));
+gFit(); addEventListener('resize', gFit); setTimeout(gFit, 300); document.fonts && document.fonts.ready.then(gFit);
 if(cfg.title){ $('gtitle').textContent = cfg.title; $('gtitle').hidden = false; }
 
 function setPic(u){

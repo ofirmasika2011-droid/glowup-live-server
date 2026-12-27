@@ -25,7 +25,7 @@ function createBurst(cv, opt){
   const ctx = cv.getContext('2d'), queue = [], sparks = [], pics = new Map();
   let W = 0, H = 0, dpr = 1, cur = null, raf = 0, nc = opt.nc || '#ffd447';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  function size(){ dpr = 2; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   function pic(src){
     if(!/^https:\/\//.test(src || '')) return null;
     let p = pics.get(src); if(p) return p;

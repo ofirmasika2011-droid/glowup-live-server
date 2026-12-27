@@ -207,7 +207,9 @@ function img(src, cls, alt){ if(!/^https:\/\//.test(src||'')) return null; const
 const COL = c => /^#[0-9a-f]{6}$/i.test(c) ? c : null;
 function look(){
   const c = $('card').style;
-  c.setProperty('--ts', Math.min(90, Math.max(14, +cfg.ts || 34)) + 'px'); c.setProperty('--gs', Math.min(48, Math.max(12, +cfg.gs || 20)) + 'px');
+  // in LIVE Studio: grow with the source, so making it smaller there keeps it sharp
+  const F = OVERLAY ? Math.max(0.5, Math.min(innerWidth / 420, innerHeight / 460)) : 1;
+  c.setProperty('--ts', Math.min(90, Math.max(14, +cfg.ts || 34)) * F + 'px'); c.setProperty('--gs', Math.min(48, Math.max(12, +cfg.gs || 20)) * F + 'px');
   c.setProperty('--tc', COL(cfg.tc) || '#ffffff'); c.setProperty('--nc', COL(cfg.nc) || '#ffffff'); c.setProperty('--gc', COL(cfg.gc) || '#ffd76b');
   c.setProperty('--ta', {right:'start', left:'end'}[cfg.ta] || 'center');
 }
@@ -270,6 +272,7 @@ const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
 addEventListener('resize', size); size();
+if(OVERLAY) addEventListener('resize', () => look());
 function burst(b){
   if(reduce) return;
   const C = ['#ffc56b','#ff4d6d','#ffffff','#8b7bff','#7be0b4'];
