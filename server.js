@@ -120,13 +120,17 @@ function ownerOf(info, user) {
 
 const topLikers = room => [...(room.likers || new Map()).values()].sort((a, b) => b.likes - a.likes).slice(0, 10);
 
+// likes tables kept for a few hours, so a dropped or blocked connection doesn't start the table over
+const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
-  let keep = [];
+  let keep = [], keepLikers = null, keepRoom = '';
+  const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; }
   if (old) {
     old.topics.add(topic); old.last = Date.now();
     if (old.state === 'connected' || old.state === 'connecting') return old;
     keep = [...old.topics]; // reconnecting: every page that was listening keeps getting messages
+    keepLikers = old.likers; keepRoom = old.roomId || ''; // and the likes table of the same live is kept
     try { await old.conn.disconnect(); } catch (e) {}
     rooms.delete(user);
   }
@@ -143,7 +147,7 @@ async function start(user, topic) {
     for (const t of room.topics) publish(t, msg); // the game and the effects page each have their own topic
   });
   // Likes: keep a table of who sent the most, and send the top 10 out a few times a second.
-  room.likers = new Map();
+  room.likers = keepLikers || new Map(); room.roomId = keepRoom;
   conn.on(WebcastEvent.LIKE, d => {
     const u = d.user || {}; const id = String(u.userId || u.uniqueId || u.nickname || ''); if (!id) return;
     // TikTok sends likes in batches; the batch size is `count` (older versions: `likeCount`)
@@ -170,6 +174,8 @@ async function start(user, topic) {
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
     const state = await conn.connect(); room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`);
+    if (room.roomId && String(conn.roomId) !== room.roomId) room.likers = new Map(); // a new live starts a new likes table
+    room.roomId = String(conn.roomId || '');
     rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
     const o = ownerOf(state?.roomInfo || conn.roomInfo, user);
     room.owner = o; room.followersBase = o.followers || 0; room.followersNow = o.followers || 0; room.follows = 0;
@@ -185,6 +191,7 @@ async function start(user, topic) {
     room.state = /offline|not live|UserOffline/i.test(msg + e?.name) ? 'offline' : 'error';
     room.error = msg.slice(0, 200);
     console.error(`[${user}] connect failed:`, msg);
+    if (room.likers && room.likers.size) savedLikes.set(user, { likers: room.likers, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
   }
   return room;
@@ -193,6 +200,7 @@ async function start(user, topic) {
 // Drop rooms nobody asked about for 6 hours.
 setInterval(() => {
   for (const [u, r] of rooms) if (Date.now() - r.last > 6 * 3600e3) { clearInterval(r.refresh); r.conn.disconnect().catch(() => {}); rooms.delete(u); }
+  for (const [u, v] of savedLikes) if (Date.now() - v.t > 6 * 3600e3) savedLikes.delete(u);
 }, 10 * 60e3);
 
 const send = (res, code, obj) => {
@@ -300,7 +308,7 @@ http.createServer(async (req, res) => {
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
-    if (r && r.topics.has(topic)) { r.topics.delete(topic); if (!r.topics.size) { clearInterval(r.refresh); await r.conn.disconnect().catch(() => {}); rooms.delete(user); } }
+    if (r && r.topics.has(topic)) { r.topics.delete(topic); if (!r.topics.size) { clearInterval(r.refresh); await r.conn.disconnect().catch(() => {}); if (r.likers && r.likers.size) savedLikes.set(user, { likers: r.likers, roomId: r.roomId || '', t: Date.now() }); rooms.delete(user); } }
     return send(res, 200, { state: 'stopped' });
   }
   send(res, 404, { state: 'not_found' });
