@@ -19,7 +19,6 @@ const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed do
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
-const SKI = page(['./ski.html']); // "משחק עם הצופים": a flamingo skis down a hill, viewers get in his way
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
@@ -154,11 +153,11 @@ async function start(user, topic) {
     // TikTok sends likes in batches; the batch size is `count` (older versions: `likeCount`)
     const n = Math.max(1, Math.min(100000, +d.count || +d.likeCount || 1));
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
-    e.likes += n; e.name = u.nickname || u.uniqueId || e.name; room.likeAdd = (room.likeAdd || 0) + n;
+    e.likes += n; e.name = u.nickname || u.uniqueId || e.name;
     if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
-    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), add: room.likeAdd || 0, t: Date.now() }; room.likeAdd = 0; for (const t of room.topics) publish(t, msg); }, 400);
+    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 400);
   });
 
   // New followers in the live. TikTok also sends the creator's follower count with each one.
@@ -271,10 +270,6 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/pro.js' && PROJS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(PROJS);
-  }
-  if ((url.pathname === '/ski' || url.pathname === '/ski.html') && SKI && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(SKI);
   }
   if ((url.pathname === '/goal' || url.pathname === '/goal.html') && GOAL && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
