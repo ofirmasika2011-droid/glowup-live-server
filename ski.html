@@ -14,8 +14,6 @@ body.green{background:#00b140}
 /* always phone-shaped (9:16, like a TikTok live) and filling the LIVE Studio source, so making it smaller there keeps it sharp */
 #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:min(100vh,calc(100vw * 16 / 9));aspect-ratio:9/16;overflow:hidden;container-type:size;border-radius:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* the LIVE Studio link: fill the whole frame, whatever its shape, so it can be stretched to the full live screen and drawn with all its pixels */
-body.view #stage{left:0;top:0;transform:none;width:100%;height:100%;aspect-ratio:auto}
 .st{-webkit-text-stroke:.7cqw #000;paint-order:stroke fill}
 .ttl{position:absolute;left:50%;transform:translateX(-50%);top:1.2cqh;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 6cqw/1.15 AdapterPloni,Adapter,Rubik,sans-serif}
 /* what viewers can do: always on screen */
@@ -508,7 +506,7 @@ if(VIEW){
   setTimeout(() => { if(!got) wait.hidden = false; }, 1500);
   // too few pixels = blurry in the live: show the size for a few seconds so it can be fixed in LIVE Studio
   const dp = window.devicePixelRatio || 1, pw = Math.round(innerWidth * dp), px = Math.round(innerHeight * dp);
-  if(px < 1500){ const n = $('res'); n.textContent = 'גודל הקישור: ' + pw + '×' + px + ' · כדי שיהיה חד: 1080×1920'; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
+  if(false && px < 1500){ const n = $('res'); n.textContent = 'גודל הקישור: ' + pw + '×' + px + ' · כדי שיהיה חד: 1080×1920'; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
 }
 
 // ---- the live: gifts, likes and follows ----
