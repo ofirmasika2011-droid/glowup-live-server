@@ -14,6 +14,8 @@ body.green{background:#00b140}
 /* always phone-shaped (9:16, like a TikTok live) and filling the LIVE Studio source, so making it smaller there keeps it sharp */
 #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:min(100vh,calc(100vw * 16 / 9));aspect-ratio:9/16;overflow:hidden;container-type:size;border-radius:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the LIVE Studio link: fill the whole frame, whatever its shape, so it can be stretched to the full live screen and drawn with all its pixels */
+body.view #stage{left:0;top:0;transform:none;width:100%;height:100%;aspect-ratio:auto}
 .st{-webkit-text-stroke:.7cqw #000;paint-order:stroke fill}
 .ttl{position:absolute;left:50%;transform:translateX(-50%);top:1.2cqh;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 6cqw/1.15 AdapterPloni,Adapter,Rubik,sans-serif}
 /* what viewers can do: always on screen */
@@ -390,7 +392,7 @@ const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const PLAY = Q.get('play') === '1', VIEW = Q.get('show') === '1' && !PLAY; // PLAY: the window you play in; VIEW: the LIVE Studio link
 if(!PLAY && !VIEW){ location.replace('/#ski'); }
-if(PLAY) document.body.classList.add('play');
+if(PLAY) document.body.classList.add('play'); else document.body.classList.add('view');
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', dist:num(Q.get('dist'), 100, 20, 1000), speed:num(Q.get('sp'), 0.8, 0.2, 5),
   title:Q.get('title') || '', green:Q.get('green') === '1', sv:num(Q.get('sv'), 80, 0, 100) / 100, again:num(Q.get('again'), 15, 0, 600) };
@@ -505,8 +507,8 @@ if(VIEW){
   };
   setTimeout(() => { if(!got) wait.hidden = false; }, 1500);
   // too few pixels = blurry in the live: show the size for a few seconds so it can be fixed in LIVE Studio
-  const px = Math.round($('stage').getBoundingClientRect().height * (window.devicePixelRatio || 1));
-  if(px < 1500){ const n = $('res'); n.textContent = 'איכות הקישור: ' + Math.round(px * 9 / 16) + '×' + px + ' · כדי שיהיה חד: 1080×1920'; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
+  const dp = window.devicePixelRatio || 1, pw = Math.round(innerWidth * dp), px = Math.round(innerHeight * dp);
+  if(px < 1500){ const n = $('res'); n.textContent = 'גודל הקישור: ' + pw + '×' + px + ' · כדי שיהיה חד: 1080×1920'; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
 }
 
 // ---- the live: gifts, likes and follows ----
