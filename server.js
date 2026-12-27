@@ -283,6 +283,15 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(EFFECTS);
   }
+  // installing the site as an app on the computer (always loads the newest version)
+  const APPFILES = { '/manifest.webmanifest': ['application/manifest+json', 'no-cache'], '/sw.js': ['text/javascript; charset=utf-8', 'no-cache'], '/icon-192.png': ['image/png', 'public, max-age=86400'], '/icon-512.png': ['image/png', 'public, max-age=86400'], '/icon-maskable.png': ['image/png', 'public, max-age=86400'], '/GlowUp-Live.url': ['application/octet-stream', 'no-cache'] };
+  if (APPFILES[url.pathname] && req.method === 'GET') {
+    const f = page(['.' + url.pathname]); if (!f) return send(res, 404, { error: 'not_found' });
+    const [type, cache] = APPFILES[url.pathname], h = { 'content-type': type, 'cache-control': cache };
+    if (url.pathname === '/sw.js') h['service-worker-allowed'] = '/';
+    if (url.pathname.endsWith('.url')) h['content-disposition'] = 'attachment; filename="GlowUp Live.url"';
+    res.writeHead(200, h); return res.end(f);
+  }
   if ((url.pathname === '/' || url.pathname === '/index.html') && SITE && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SITE);
