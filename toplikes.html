@@ -10,6 +10,7 @@
 <style>
 @font-face{font-family:Adapter;src:url(/fonts/adapter-400.woff2) format('woff2');font-weight:400;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-600.woff2) format('woff2');font-weight:600;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-700.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-800.woff2) format('woff2');font-weight:800;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}@font-face{font-family:Adapter;src:url(/fonts/adapter-900.woff2) format('woff2');font-weight:900;font-display:block;unicode-range:U+0020-0031,U+0033-0050,U+0052-0057,U+0059-0070,U+0072-0077,U+0079-007E,U+00A0-00FF,U+0590-05E2,U+05E4,U+05E6-05FF,U+FB1D-FB4F,U+2010-2027,U+2030-203A,U+20AA,U+2212}
 :root{--page:#0a0e1f;--panel:#141a33;--field:#0c1128;--line:#28305a;--ink:#f2f4ff;--dim:#a9b1d6;--pink:#ff4d6d;--gold:#ffc56b}
+@font-face{font-family:FredokaNum;src:url(data:font/woff2;base64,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) format('woff2');font-weight:700;font-display:block;unicode-range:U+0030-0039,U+002B-002E,U+2212}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Adapter,Heebo,Arial,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -33,6 +34,36 @@ button,input{font:inherit;color:inherit}
 .lk{display:flex;align-items:center;gap:6px;font:900 16px/1 Adapter,Heebo,Rubik,sans-serif;color:var(--tx)}
 .lk svg{width:15px;height:15px;fill:var(--ht);flex:none}
 .wait{color:#c9ccd6;font:500 16px Adapter,Heebo,sans-serif;padding:14px 12px;background:var(--bg);direction:rtl;text-align:center}
+/*TLCROWN CSS START*/
+.tc{--nc:#fff200;--lc:#ffffff;--tcs:1;display:inline-grid;gap:14px;direction:ltr;padding:42px 10px 10px 16px;transform:scale(var(--tcs));transform-origin:top left}
+.tc .tcr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;position:relative}
+.tc .tcr.up .tcav{animation:tcup .7s ease-out}
+@keyframes tcup{40%{transform:scale(1.08)}}
+.tc .tcp{position:relative;width:76px;height:76px;flex:none}
+.tc .tcr:first-child .tcp{width:96px;height:96px}
+.tc .tcav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#e9ecf2;border:6px solid #fff;box-shadow:0 0 0 3px #111,inset 0 0 0 2px #0003}
+.tc .tcav.none{background:radial-gradient(circle at 50% 38%,#fff 0 17%,transparent 17.5%),radial-gradient(ellipse at 50% 92%,#fff 0 33%,transparent 33.5%),#e3e6ec}
+.tc .tcr:nth-child(1) .tcav{border:8px solid #f5b300;box-shadow:0 0 0 3px #3a2400,inset 0 0 0 2px #ffe27a}
+.tc .tcr:nth-child(2) .tcav{border-color:#eef2f8;box-shadow:0 0 0 3px #2c5fb8}
+.tc .tcr:nth-child(3) .tcav{border-color:#f59a12;box-shadow:0 0 0 3px #4a2600}
+.tc .tcr:nth-child(4) .tcav{border-color:#1b1b1f;box-shadow:0 0 0 2px #777}
+.tc .tcr:nth-child(n+5) .tcav{border-color:#fbfbfd;box-shadow:0 0 0 3px #1b1b1f}
+.tc .tcb{position:absolute;left:-8px;bottom:-6px;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 21px/1 FredokaNum,Adapter,Rubik,sans-serif;color:#fff;background:#1b1b1f;box-shadow:0 0 0 3px #fff,0 0 0 5px #111;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.tc .tcr:first-child .tcb{font-size:26px}
+.tc .tcr:nth-child(1) .tcb{background:radial-gradient(circle at 35% 30%,#ffe680,#f0a500 70%);color:#1a1100;-webkit-text-stroke:0}
+.tc .tcr:nth-child(2) .tcb{background:radial-gradient(circle at 35% 30%,#ffffff,#b9c3d4 70%);color:#111;-webkit-text-stroke:0}
+.tc .tcr:nth-child(3) .tcb{background:radial-gradient(circle at 35% 30%,#ffc46b,#ef8a00 70%);color:#1a0d00;-webkit-text-stroke:0}
+.tc .tccr{position:absolute;left:-30px;top:-52px;width:92px;transform:rotate(-20deg);filter:drop-shadow(0 3px 2px #0007)}
+.tc .tct{display:grid;gap:2px;min-width:0}
+.tc .tcn{font:900 30px/1.12 Adapter,Rubik,Heebo,sans-serif;color:var(--nc);-webkit-text-stroke:6px #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;text-align:left;padding:0 3px}
+.tc .tcr:first-child .tcn{font-size:32px}
+.tc .tcl{display:flex;align-items:center;gap:8px;font:700 34px/1 FredokaNum,Adapter,Rubik,sans-serif;color:var(--lc);-webkit-text-stroke:7px #000;paint-order:stroke fill;direction:ltr}
+.tc .tcr:first-child .tcl{font-size:38px}
+.tc .tcl svg{width:1.05em;height:1.05em;flex:none;filter:drop-shadow(0 2px 0 #0006)}
+.tc .tcg{margin-left:14px;font:700 .82em/1 FredokaNum,Adapter,Rubik,sans-serif;color:#ff4fae;animation:tcg 3.5s ease-out forwards}
+@keyframes tcg{0%{opacity:0;transform:translateY(8px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
+.tc .tcw{font:800 22px Adapter,Rubik,sans-serif;color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill;direction:rtl}
+/*TLCROWN CSS END*/
 /* ---- overlay mode: only the table, transparent page ---- */
 body.ov{background:transparent;padding:12px;overflow:hidden}
 body.ov.green{background:#00b140}
@@ -111,12 +142,50 @@ ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--dim)}ol b
   </div>
 </div>
 
+<div class="tc" id="tc" hidden></div>
 <div class="tl" id="tl">
   <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg><span id="ttl"></span></h2>
   <div class="rows" id="rows"></div>
 </div>
 
 <script>
+/*TLCROWN JS START*/
+// "top likes" in the crown look: big round pictures with medal rings, a crown on the leader, yellow names and like counts
+const TC_HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="tchg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c7c"/><stop offset="1" stop-color="#e8002d"/></linearGradient></defs><path d="M12 21C5 15.6 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2.2 0 4 1.2 5.2 3 1.2-1.8 3-3 5.2-3C20.4 1.2 23 3.8 23 7.2 23 12 19 15.6 12 21z" fill="url(#tchg)" stroke="#7a0016" stroke-width="1.2"/><ellipse cx="7" cy="6" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-30 7 6)"/></svg>';
+const TC_CROWN = '<svg viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="tccg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffbf1a"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M10 60 4 20l24 18L50 8l22 30 24-18-6 40z" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4" stroke-linejoin="round"/><rect x="9" y="56" width="82" height="14" rx="5" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4"/><g fill="#ffe680" stroke="#5a3a00" stroke-width="3"><circle cx="4" cy="18" r="6"/><circle cx="50" cy="7" r="6.5"/><circle cx="96" cy="18" r="6"/></g><circle cx="50" cy="44" r="5" fill="#fff6c2" opacity=".8"/></svg>';
+function tcRender(box, list, opt){
+  opt = opt || {};
+  const gains = opt.gains || new Map();
+  box.textContent = '';
+  if(!list.length){ const w = document.createElement('div'); w.className = 'tcw'; w.textContent = 'מחכים ללייקים…'; box.append(w); return; }
+  list.forEach((e, i) => {
+    const r = document.createElement('div'); r.className = 'tcr';
+    const key = e.name + '|' + (e.avatar || '');
+    const g = gains.get(key); if(g && g.fresh) r.classList.add('up');
+    const pic = document.createElement('div'); pic.className = 'tcp';
+    let av;
+    if(/^https:\/\//.test(e.avatar || '')){ av = document.createElement('img'); av.alt = ''; av.referrerPolicy = 'no-referrer'; av.src = e.avatar; av.onerror = () => { const s = document.createElement('span'); s.className = 'tcav none'; av.replaceWith(s); }; }
+    else av = document.createElement('span');
+    av.className = 'tcav' + (av.tagName === 'SPAN' ? ' none' : ''); pic.append(av);
+    const b = document.createElement('span'); b.className = 'tcb'; b.textContent = i + 1; pic.append(b);
+    if(i === 0){ const c = document.createElement('span'); c.className = 'tccr'; c.innerHTML = TC_CROWN; pic.append(c); }
+    const t = document.createElement('div'); t.className = 'tct';
+    const n = document.createElement('div'); n.className = 'tcn'; n.dir = 'auto'; n.textContent = e.name || 'צופה';
+    const l = document.createElement('div'); l.className = 'tcl'; l.innerHTML = TC_HEART; l.append(Math.round(e.likes).toLocaleString('en-US'));
+    if(g && g.n > 0 && Date.now() < g.until){ const s = document.createElement('span'); s.className = 'tcg'; s.textContent = '✦+' + g.n.toLocaleString('en-US'); s.style.animationDelay = '-' + ((3500 - (g.until - Date.now())) / 1000) + 's'; l.append(s); }
+    t.append(n, l); r.append(pic, t); box.append(r);
+  });
+}
+// how many likes each viewer just added (shown as a pink "+30" for a few seconds)
+function tcGains(gains, prev, list){
+  const now = Date.now();
+  for(const [k, g] of gains){ g.fresh = false; if(now > g.until) gains.delete(k); }
+  for(const e of list){
+    const k = e.name + '|' + (e.avatar || ''), was = prev.get(k);
+    if(was != null && e.likes > was){ const g = gains.get(k); const add = e.likes - was; gains.set(k, { n: (g && now < g.until ? g.n : 0) + add, until: now + 3500, fresh: true }); }
+  }
+}
+/*TLCROWN JS END*/
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -124,10 +193,10 @@ const OVERLAY = Q.get('show') === '1';
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); };
-const DEF = { n:10, title:'טופלייקים', bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false };
+const DEF = { look:'crown', nc:'#fff200', lc:'#ffffff', size:100, n:10, title:'טופלייקים', bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false };
 const COLS = ['bg','fr','n1','n2','ht'];
 const cfg = OVERLAY
-  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', n:+Q.get('n') || 10, title:DEF.title, bg:Q.get('bg') || DEF.bg, fr:Q.get('fr') || DEF.fr, n1:Q.get('n1') || DEF.n1, n2:Q.get('n2') || DEF.n2, ht:Q.get('ht') || DEF.ht, green:Q.get('green') === '1' }
+  ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', n:+Q.get('n') || 10, look:Q.get('look') === 'table' ? 'table' : 'crown', nc:Q.get('nc') || DEF.nc, lc:Q.get('lc') || DEF.lc, size:Math.max(50, Math.min(200, +Q.get('size') || 100)), title:DEF.title, bg:Q.get('bg') || DEF.bg, fr:Q.get('fr') || DEF.fr, n1:Q.get('n1') || DEF.n1, n2:Q.get('n2') || DEF.n2, ht:Q.get('ht') || DEF.ht, green:Q.get('green') === '1' }
   : Object.assign({ user:'', topic:newTopic() }, DEF, store.get('tl-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
 if(![3,5,10].includes(+cfg.n)) cfg.n = 10;
@@ -137,7 +206,18 @@ if(cfg.bg === '#1b1b1d') cfg.bg = DEF.bg;
 let top = [], prev = new Map();
 const fmt = n => Math.round(n).toLocaleString('en-US');
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+const gains = new Map();
 function draw(){
+  const crown = cfg.look !== 'table';
+  $('tc').hidden = !crown; $('tl').hidden = crown;
+  if(crown){
+    const list = top.slice(0, cfg.n), ts = $('tc').style;
+    if(/^#[0-9a-f]{6}$/i.test(cfg.nc || '')) ts.setProperty('--nc', cfg.nc); if(/^#[0-9a-f]{6}$/i.test(cfg.lc || '')) ts.setProperty('--lc', cfg.lc);
+    ts.setProperty('--tcs', (+cfg.size || 100) / 100);
+    tcGains(gains, prev, list); tcRender($('tc'), list, { gains });
+    prev = new Map(top.map(e => [e.name + '|' + (e.avatar || ''), e.likes]));
+    return;
+  }
   const c = $('tl').style; for(const k of COLS) if(/^#[0-9a-f]{6}$/i.test(cfg[k] || '')) c.setProperty('--' + k, cfg[k]);
   $('ttl').textContent = cfg.title;
   const rows = $('rows'); rows.textContent = '';
@@ -190,7 +270,7 @@ async function start(){
 
 // ---- setup page ----
 function linkUrl(){
-  const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, n:String(cfg.n) }); for(const k of COLS) p.set(k, cfg[k]);
+  const p = new URLSearchParams({ show:'1', u:cfg.user, t:cfg.topic, n:String(cfg.n) }); for(const k of COLS) p.set(k, cfg[k]); if(cfg.look === 'table') p.set('look', 'table');
   if(cfg.green) p.set('green', '1');
   return location.origin + '/toplikes?' + p;
 }
@@ -199,7 +279,7 @@ if(OVERLAY){
   document.body.classList.add('ov'); if(cfg.green) document.body.classList.add('green');
   draw(); start();
 } else {
-  $('stage').append($('tl'));
+  $('stage').append($('tc'), $('tl'));
   $('user').value = cfg.user; $('green').checked = cfg.green;
   $('user').addEventListener('input', () => { cfg.user = $('user').value.trim().replace(/^@+/, '').toLowerCase(); save(); });
   $('green').addEventListener('change', () => { cfg.green = $('green').checked; save(); });

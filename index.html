@@ -409,6 +409,37 @@ nav .acts{margin-inline-start:auto}
 
 /* ---- top likes page ---- */
 .tlstage{border-radius:22px;padding:18px 12px;display:grid;place-items:center;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px}
+/*TLCROWN CSS START*/
+.tc{--nc:#fff200;--lc:#ffffff;--tcs:1;display:inline-grid;gap:14px;direction:ltr;padding:42px 10px 10px 16px;transform:scale(var(--tcs));transform-origin:top left}
+.tc .tcr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;position:relative}
+.tc .tcr.up .tcav{animation:tcup .7s ease-out}
+@keyframes tcup{40%{transform:scale(1.08)}}
+.tc .tcp{position:relative;width:76px;height:76px;flex:none}
+.tc .tcr:first-child .tcp{width:96px;height:96px}
+.tc .tcav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#e9ecf2;border:6px solid #fff;box-shadow:0 0 0 3px #111,inset 0 0 0 2px #0003}
+.tc .tcav.none{background:radial-gradient(circle at 50% 38%,#fff 0 17%,transparent 17.5%),radial-gradient(ellipse at 50% 92%,#fff 0 33%,transparent 33.5%),#e3e6ec}
+.tc .tcr:nth-child(1) .tcav{border:8px solid #f5b300;box-shadow:0 0 0 3px #3a2400,inset 0 0 0 2px #ffe27a}
+.tc .tcr:nth-child(2) .tcav{border-color:#eef2f8;box-shadow:0 0 0 3px #2c5fb8}
+.tc .tcr:nth-child(3) .tcav{border-color:#f59a12;box-shadow:0 0 0 3px #4a2600}
+.tc .tcr:nth-child(4) .tcav{border-color:#1b1b1f;box-shadow:0 0 0 2px #777}
+.tc .tcr:nth-child(n+5) .tcav{border-color:#fbfbfd;box-shadow:0 0 0 3px #1b1b1f}
+.tc .tcb{position:absolute;left:-8px;bottom:-6px;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 21px/1 FredokaNum,Adapter,Rubik,sans-serif;color:#fff;background:#1b1b1f;box-shadow:0 0 0 3px #fff,0 0 0 5px #111;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.tc .tcr:first-child .tcb{font-size:26px}
+.tc .tcr:nth-child(1) .tcb{background:radial-gradient(circle at 35% 30%,#ffe680,#f0a500 70%);color:#1a1100;-webkit-text-stroke:0}
+.tc .tcr:nth-child(2) .tcb{background:radial-gradient(circle at 35% 30%,#ffffff,#b9c3d4 70%);color:#111;-webkit-text-stroke:0}
+.tc .tcr:nth-child(3) .tcb{background:radial-gradient(circle at 35% 30%,#ffc46b,#ef8a00 70%);color:#1a0d00;-webkit-text-stroke:0}
+.tc .tccr{position:absolute;left:-30px;top:-52px;width:92px;transform:rotate(-20deg);filter:drop-shadow(0 3px 2px #0007)}
+.tc .tct{display:grid;gap:2px;min-width:0}
+.tc .tcn{font:900 30px/1.12 Adapter,Rubik,Heebo,sans-serif;color:var(--nc);-webkit-text-stroke:6px #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;text-align:left;padding:0 3px}
+.tc .tcr:first-child .tcn{font-size:32px}
+.tc .tcl{display:flex;align-items:center;gap:8px;font:700 34px/1 FredokaNum,Adapter,Rubik,sans-serif;color:var(--lc);-webkit-text-stroke:7px #000;paint-order:stroke fill;direction:ltr}
+.tc .tcr:first-child .tcl{font-size:38px}
+.tc .tcl svg{width:1.05em;height:1.05em;flex:none;filter:drop-shadow(0 2px 0 #0006)}
+.tc .tcg{margin-left:14px;font:700 .82em/1 FredokaNum,Adapter,Rubik,sans-serif;color:#ff4fae;animation:tcg 3.5s ease-out forwards}
+@keyframes tcg{0%{opacity:0;transform:translateY(8px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
+.tc .tcw{font:800 22px Adapter,Rubik,sans-serif;color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill;direction:rtl}
+/*TLCROWN CSS END*/
+.tcstage{border-radius:22px;padding:14px 8px;background:repeating-conic-gradient(#d9dce6 0 25%,#fff 0 50%) 0 0/28px 28px;overflow:hidden}
 .tlx{--bg:#2e2656;--fr:#1c1838;--n1:#c77dff;--n2:#ffb347;--ht:#ff2e4d;display:grid;gap:3px;width:min(290px,100%);padding:4px;border-radius:10px;background:var(--fr);direction:ltr}
 .tlr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);align-items:center;gap:8px;min-height:58px;padding:4px 10px 4px 6px;background:var(--bg);border-radius:6px}
 .tlrk{font:900 italic 21px/1 Adapter,Heebo,Rubik,sans-serif;color:#fff;text-shadow:0 2px 0 #000;align-self:start;padding-top:8px}
@@ -909,6 +940,19 @@ nav .acts{margin-inline-start:auto}
           <label><input type="radio" name="tlN" value="5"><span>5</span></label>
           <label><input type="radio" name="tlN" value="10"><span>10</span></label>
         </fieldset>
+        <fieldset class="fxseg"><legend>עיצוב</legend>
+          <label><input type="radio" name="tlLook" value="crown"><span>כתר 👑</span></label>
+          <label><input type="radio" name="tlLook" value="table"><span>טבלה</span></label>
+        </fieldset>
+        <div id="tlCrownSet">
+          <h3>צבעים</h3>
+          <div class="fxtwo">
+            <label for="tlNc">צבע השמות<input id="tlNc" type="color"></label>
+            <label for="tlLc">צבע המספרים<input id="tlLc" type="color"></label>
+          </div>
+          <label for="tlSize"><span>גודל: <span id="tlSizeV"></span>%</span><input id="tlSize" type="range" min="50" max="160" step="5"></label>
+        </div>
+        <div id="tlTableSet">
         <h3>צבעים</h3>
         <div class="fxtwo">
           <label for="tlBg">רקע סביב השם, התמונה והלייקים<input id="tlBg" type="color"></label>
@@ -917,12 +961,14 @@ nav .acts{margin-inline-start:auto}
           <label for="tlN2">שם, שאר המילים<input id="tlN2" type="color"></label>
           <label for="tlHt">הלב<input id="tlHt" type="color"></label>
         </div>
+        </div>
         <label class="chk"><input type="checkbox" id="tlGreen">רקע ירוק מסביב (לחיתוך ב־OBS)</label>
         <div class="row"><a class="fxlivebtn" id="tlOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
       </div>
       <div class="fxbox">
         <h3>תצוגה מקדימה</h3>
-        <div class="tlstage"><div class="tlx" id="tlBox"></div></div>
+        <div class="tcstage" id="tcStage"><div class="tc" id="tcBox"></div></div>
+        <div class="tlstage" id="tlStage"><div class="tlx" id="tlBox"></div></div>
         <h3>קישור ל־TikTok LIVE Studio</h3>
         <div class="fxlink"><input type="text" id="tlLink" readonly aria-label="קישור לטופלייקים"><button class="btn dark" type="button" id="tlCopy">העתקה</button></div>
         <p class="hint" id="tlMsg" role="status"></p>
@@ -2300,16 +2346,62 @@ $('talkOn').addEventListener('change', e => { st.talk = e.target.checked; if(!st
 $('voiceOn').addEventListener('change', e => { st.voice = e.target.checked; persist(); if(st.voice && !heVoice) res.textContent = 'במחשב הזה לא נמצא קול בעברית. הבועות והתנועות יעבדו, בלי קול.'; });
 }
 // ---------- Top likes table (for TikTok LIVE Studio) ----------
+/*TLCROWN JS START*/
+// "top likes" in the crown look: big round pictures with medal rings, a crown on the leader, yellow names and like counts
+const TC_HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="tchg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c7c"/><stop offset="1" stop-color="#e8002d"/></linearGradient></defs><path d="M12 21C5 15.6 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2.2 0 4 1.2 5.2 3 1.2-1.8 3-3 5.2-3C20.4 1.2 23 3.8 23 7.2 23 12 19 15.6 12 21z" fill="url(#tchg)" stroke="#7a0016" stroke-width="1.2"/><ellipse cx="7" cy="6" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-30 7 6)"/></svg>';
+const TC_CROWN = '<svg viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="tccg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffbf1a"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M10 60 4 20l24 18L50 8l22 30 24-18-6 40z" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4" stroke-linejoin="round"/><rect x="9" y="56" width="82" height="14" rx="5" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4"/><g fill="#ffe680" stroke="#5a3a00" stroke-width="3"><circle cx="4" cy="18" r="6"/><circle cx="50" cy="7" r="6.5"/><circle cx="96" cy="18" r="6"/></g><circle cx="50" cy="44" r="5" fill="#fff6c2" opacity=".8"/></svg>';
+function tcRender(box, list, opt){
+  opt = opt || {};
+  const gains = opt.gains || new Map();
+  box.textContent = '';
+  if(!list.length){ const w = document.createElement('div'); w.className = 'tcw'; w.textContent = 'מחכים ללייקים…'; box.append(w); return; }
+  list.forEach((e, i) => {
+    const r = document.createElement('div'); r.className = 'tcr';
+    const key = e.name + '|' + (e.avatar || '');
+    const g = gains.get(key); if(g && g.fresh) r.classList.add('up');
+    const pic = document.createElement('div'); pic.className = 'tcp';
+    let av;
+    if(/^https:\/\//.test(e.avatar || '')){ av = document.createElement('img'); av.alt = ''; av.referrerPolicy = 'no-referrer'; av.src = e.avatar; av.onerror = () => { const s = document.createElement('span'); s.className = 'tcav none'; av.replaceWith(s); }; }
+    else av = document.createElement('span');
+    av.className = 'tcav' + (av.tagName === 'SPAN' ? ' none' : ''); pic.append(av);
+    const b = document.createElement('span'); b.className = 'tcb'; b.textContent = i + 1; pic.append(b);
+    if(i === 0){ const c = document.createElement('span'); c.className = 'tccr'; c.innerHTML = TC_CROWN; pic.append(c); }
+    const t = document.createElement('div'); t.className = 'tct';
+    const n = document.createElement('div'); n.className = 'tcn'; n.dir = 'auto'; n.textContent = e.name || 'צופה';
+    const l = document.createElement('div'); l.className = 'tcl'; l.innerHTML = TC_HEART; l.append(Math.round(e.likes).toLocaleString('en-US'));
+    if(g && g.n > 0 && Date.now() < g.until){ const s = document.createElement('span'); s.className = 'tcg'; s.textContent = '✦+' + g.n.toLocaleString('en-US'); s.style.animationDelay = '-' + ((3500 - (g.until - Date.now())) / 1000) + 's'; l.append(s); }
+    t.append(n, l); r.append(pic, t); box.append(r);
+  });
+}
+// how many likes each viewer just added (shown as a pink "+30" for a few seconds)
+function tcGains(gains, prev, list){
+  const now = Date.now();
+  for(const [k, g] of gains){ g.fresh = false; if(now > g.until) gains.delete(k); }
+  for(const e of list){
+    const k = e.name + '|' + (e.avatar || ''), was = prev.get(k);
+    if(was != null && e.likes > was){ const g = gains.get(k); const add = e.likes - was; gains.set(k, { n: (g && now < g.until ? g.n : 0) + add, until: now + 3500, fresh: true }); }
+  }
+}
+/*TLCROWN JS END*/
 {
 const TLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const tl = st.tl = Object.assign({ n:10, bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
+const tl = st.tl = Object.assign({ look:'crown', nc:'#fff200', lc:'#ffffff', size:100, n:10, bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
 if(tl.bg === '#1b1b1d'){ tl.bg = '#2e2656'; tl.n1 = '#c77dff'; tl.n2 = '#ffb347'; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(tl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); tl.topic = 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const TLC = { tlBg:'bg', tlFr:'fr', tlN1:'n1', tlN2:'n2', tlHt:'ht' };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const SAMPLE = [['מסיקה כהן',15005],['Snoke Gamer',10536],['דנה לוי',7056],['אבי',1533],['יוסי מזרחי',830],['נועה',125],['Tal Ben',90],['רון',85],['שירה גולן',7],['Max',3]];
-const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); for(const k of Object.values(TLC)) p.set(k, tl[k]); if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
+const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); if(tl.look === 'table'){ p.set('look', 'table'); for(const k of Object.values(TLC)) p.set(k, tl[k]); } else { p.set('nc', tl.nc); p.set('lc', tl.lc); if(+tl.size !== 100) p.set('size', String(tl.size)); } if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
+const TC_SAMPLE = [['מסיקה כהן',4538],['Rafael',3407],['roin',1089],['Ilay Fisher',972],['מלך הדג דגיגים',592],['נועה',310],['Tal Ben',190],['רון',85],['שירה גולן',37],['Max',8]];
+const tcG = new Map([['Ilay Fisher|', { n:30, until: Date.now() + 3500, fresh:true }]]);
 function tlDraw(){
+  const crown = tl.look !== 'table';
+  document.querySelectorAll('[name=tlLook]').forEach(r => r.checked = r.value === (crown ? 'crown' : 'table'));
+  $('tlCrownSet').hidden = !crown; $('tlTableSet').hidden = crown; $('tcStage').hidden = !crown; $('tlStage').hidden = crown;
+  $('tlNc').value = tl.nc; $('tlLc').value = tl.lc; $('tlSize').value = tl.size; $('tlSizeV').textContent = tl.size;
+  const tb = $('tcBox'); tb.style.setProperty('--nc', tl.nc); tb.style.setProperty('--lc', tl.lc); tb.style.setProperty('--tcs', Math.min(1, tl.size / 100));
+  if(tcG.size && Date.now() > [...tcG.values()][0].until) tcG.get('Ilay Fisher|').until = Date.now() + 3500;
+  tcRender(tb, TC_SAMPLE.slice(0, tl.n).map(([name, likes]) => ({ name, likes, avatar:'' })), { gains: tcG });
   const box = $('tlBox'); box.textContent = '';
   for(const id in TLC){ const k = TLC[id]; $(id).value = tl[k]; if(/^#[0-9a-f]{6}$/i.test(tl[k])) box.style.setProperty('--' + k, tl[k]); }
   document.querySelectorAll('[name=tlN]').forEach(r => r.checked = +r.value === +tl.n); $('tlGreen').checked = !!tl.green;
@@ -2329,6 +2421,10 @@ function tlDraw(){
 for(const id in TLC) $(id).addEventListener('input', () => { tl[TLC[id]] = $(id).value; persist(); tlDraw(); });
 document.querySelectorAll('[name=tlN]').forEach(r => r.addEventListener('change', () => { tl.n = +r.value; persist(); tlDraw(); }));
 $('tlGreen').addEventListener('change', () => { tl.green = $('tlGreen').checked; persist(); tlDraw(); });
+document.querySelectorAll('[name=tlLook]').forEach(r => r.addEventListener('change', () => { tl.look = r.value; persist(); tlDraw(); }));
+$('tlNc').addEventListener('input', () => { tl.nc = $('tlNc').value; persist(); tlDraw(); });
+$('tlLc').addEventListener('input', () => { tl.lc = $('tlLc').value; persist(); tlDraw(); });
+$('tlSize').addEventListener('input', () => { tl.size = +$('tlSize').value; persist(); tlDraw(); });
 $('tlCopy').addEventListener('click', async () => {
   const u = tlUrl(); if(!u){ tlDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('tlMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
