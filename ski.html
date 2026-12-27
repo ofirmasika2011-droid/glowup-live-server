@@ -44,6 +44,7 @@ body.green{background:#00b140}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 .wait{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 5cqw/1.3 AdapterPloni,Adapter,Rubik,sans-serif;text-align:center;-webkit-text-stroke:.6cqw #000;paint-order:stroke fill}
 .pad{display:none}
+.res{position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;background:#000c;color:#ffd447;font:400 3cqw/1.3 AdapterPloni,Adapter,Rubik,sans-serif;padding:1.2cqw 3cqw;border-radius:999px;white-space:nowrap}
 body.play{background:#0b0f24}
 body.play .pad{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:13cqh;gap:2cqw;opacity:.85}
 body.play .pad button{width:14cqw;height:14cqw;border-radius:50%;border:0;background:#0009;color:#fff;font-size:6cqw;touch-action:none;cursor:pointer}
@@ -62,10 +63,11 @@ body.play .help b{color:#ffd447;font-weight:400}.help .dim{opacity:.7;font-size:
 <div class="ttl st" id="ttl" hidden></div>
 <div class="rules st" id="rules" style="-webkit-text-stroke:0"><h2>🐧 תעצרו את הפינגווין!</h2></div>
 <div class="conn" id="conn" hidden></div>
+<div class="res" id="res" hidden></div>
 <div class="wait st" id="wait" hidden>🐧 מחכים שהמשחק ייפתח באתר…</div>
 <div class="pad" id="pad"><button type="button" data-k="left" aria-label="שמאלה">◀</button><button type="button" data-k="up" aria-label="מהר">⏫</button><button type="button" data-k="trick" aria-label="תרגיל">⭐</button><button type="button" data-k="down" aria-label="לאט">⏬</button><button type="button" data-k="right" aria-label="ימינה">▶</button></div>
 </div>
-<div class="help" id="help"><b>איך משחקים</b><span>← → ימינה ושמאלה (מתחמקים מאבנים ובובות שלג)</span><span>↑ מהר · ↓ לאט</span><span>עולים על קפיצה, ובאוויר לוחצים <b>רווח</b> לתרגיל</span><span>R מההתחלה · P עצירה</span><span class="dim">הצופים רואים את המשחק דרך הקישור ב־LIVE Studio. החלון הזה צריך להישאר פתוח.</span></div>
+<div class="help" id="help"><b>איך משחקים</b><span>← → ימינה ושמאלה (מתחמקים מאבנים ובובות שלג)</span><span>↑ מהר · ↓ לאט</span><span>עולים על קפיצה, ובאוויר לוחצים <b>רווח</b> לתרגיל</span><span>R מההתחלה · P עצירה</span><span>F מסך מלא · H להסתיר את ההסבר</span><span class="dim">הצופים רואים את המשחק דרך הקישור ב־LIVE Studio. החלון הזה צריך להישאר פתוח.</span></div>
 <script src="/sounds.js"></script>
 <script>
 /*SKI ENGINE START*/
@@ -425,6 +427,8 @@ if(PLAY){
     else if(e.code === 'Space'){ e.preventDefault(); if(!e.repeat) game.trick(); }
     else if(e.code === 'KeyR' && !e.repeat) restart();
     else if(e.code === 'KeyP' && !e.repeat){ const st = game.state(); game.pause(!st.paused); }
+    else if(e.code === 'KeyF' && !e.repeat){ if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
+    else if(e.code === 'KeyH' && !e.repeat) $('help').hidden = !$('help').hidden;
   });
   addEventListener('keyup', e => { if(K[e.code]) game.key(K[e.code], false); });
   addEventListener('blur', () => ['left','right','up','down'].forEach(k => game.key(k, false)));
@@ -500,6 +504,9 @@ if(VIEW){
     if(o.done && !wasDone){ onFinish(o.el, true); } if(!o.done && wasDone){ const w = $('win'); if(w) w.remove(); } wasDone = !!o.done;
   };
   setTimeout(() => { if(!got) wait.hidden = false; }, 1500);
+  // too few pixels = blurry in the live: show the size for a few seconds so it can be fixed in LIVE Studio
+  const px = Math.round($('stage').getBoundingClientRect().height * (window.devicePixelRatio || 1));
+  if(px < 1500){ const n = $('res'); n.textContent = 'איכות הקישור: ' + Math.round(px * 9 / 16) + '×' + px + ' · כדי שיהיה חד: 1080×1920'; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
 }
 
 // ---- the live: gifts, likes and follows ----
