@@ -1190,7 +1190,7 @@ nav .acts{margin-inline-start:auto}
 <section class="band fxsec" id="ski">
   <div class="wrap">
     <h2>משחק עם הצופים: פינגווין בסקי</h2>
-    <p class="lead">פינגווין יורד בסקי בגבעה לבד, ורואים אותו מאחור כמו במשחק. בדרך יש קפיצות, ועליהן הוא עושה תרגילים: סיבוב 360, סלטה וטוויסט. הצופים מפריעים לו: מפילים עליו דגים כדי שייעצר, מגלגלים כדור שלג שמעיף אותו אחורה, או עוזרים לו קדימה. את קובעת מה עושה מה, ועל המסך כתוב לצופים בדיוק מה לעשות.</p>
+    <p class="lead">את משחקת: פינגווין יורד בסקי, ורואים אותו מאחור כמו במשחק. מתחמקים מאבנים ומבובות שלג, עולים על קפיצות ועושים באוויר תרגילים (סיבוב 360, סלטה, טוויסט). הצופים מפריעים לך: מפילים עליו דגים כדי שייעצר, מגלגלים כדור שלג שמעיף אותו אחורה, או עוזרים לו קדימה. את קובעת מה עושה מה, ועל המסך כתוב לצופים בדיוק מה לעשות.</p>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>הגבעה</h3>
@@ -1212,9 +1212,11 @@ nav .acts{margin-inline-start:auto}
         <h3>תצוגה מקדימה</h3>
         <div class="skstage"><canvas id="skCv" aria-label="תצוגה מקדימה: פינגווין בסקי"></canvas></div>
         <div class="row" id="skDemo"></div>
-        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <h3>1. קישור ל־TikTok LIVE Studio</h3>
         <div class="fxlink"><input type="text" id="skLink" readonly aria-label="קישור למשחק הפינגווין"><button class="btn dark" type="button" id="skCopy">העתקה</button></div>
-        <div class="row"><a class="fxlivebtn" id="skOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+        <h3>2. לשחק</h3>
+        <div class="row"><a class="fxlivebtn" id="skOpen" target="_blank" rel="noopener">🎮 פתיחת המשחק</a></div>
+        <p class="hint">המשחק נפתח בחלון משלו ומתחבר ללייב. משחקים שם עם המקלדת: ← → ימינה ושמאלה, ↑ מהר, ↓ לאט, ובאוויר <b>רווח</b> לתרגיל. מה שאת עושה מופיע בלייב דרך הקישור. בטלפון יש כפתורים על המסך.</p>
         <p class="hint" id="skMsg" role="status"></p>
         <h3>שליטה בזמן הלייב</h3>
         <div class="row"><button class="btn alt" type="button" id="skRestart">↺ מההתחלה</button><button class="btn alt" type="button" id="skPause">⏸ עצירה</button><button class="btn alt" type="button" id="skResume">▶ המשך</button></div>
@@ -1222,8 +1224,8 @@ nav .acts{margin-inline-start:auto}
         <ol class="fxsteps">
           <li>ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link) ומדביקים את הקישור.</li>
           <li>המשחק ממלא את המקור. מקטינים אותו בלייב לגודל שרוצים, ככה הוא נשאר חד.</li>
-          <li>המשחק מתחיל לבד ומתחבר ללייב. לא צריך ללחוץ עליו כלום.</li>
-          <li>משנים הגדרות? מעתיקים את הקישור מחדש.</li>
+          <li>לוחצים <b>פתיחת המשחק</b> ומשחקים בחלון שנפתח. החלון צריך להישאר פתוח בזמן הלייב.</li>
+          <li>משנים הגדרות? מעתיקים את הקישור מחדש ופותחים את המשחק מחדש.</li>
         </ol>
       </div>
     </div>
@@ -3193,13 +3195,17 @@ whDraw(); if(location.hash === '#wheel') setTimeout(whDraw, 0);
 }
 // ---------- Viewers game: penguin on skis ----------
 /*SKI ENGINE START*/
-// "משחק עם הצופים": a penguin skis down a hill by himself, seen from behind (like a game camera).
-// Viewers drop fish on him, roll snowballs that push him back, or help him on. On the jumps he does tricks.
+// "משחק עם הצופים": a penguin skis down a hill, seen from behind (like a game camera).
+// mode 'play': the streamer steers (dodge rocks and snowmen, hit the jumps, tricks in the air);
+// mode 'view': draws what the playing window sends (the LIVE Studio link); mode 'auto': plays by itself (the site's preview).
+// Viewers drop fish on him, roll snowballs that push him back, or help him on.
 function createSki(cv, opt){
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, dpr = 2;
   const S = { dist: opt.dist || 100, speed: opt.speed || 0.8, pos: 0, target: 0, t0: 0, tEnd: 0, done: false, paused: false, pauseAt: 0,
-    stunUntil: 0, boostUntil: 0, tumble: 0, shake: 0, air: 0, airT: 0, trick: '', trickT: 0, lastRamp: -1 };
+    stunUntil: 0, boostUntil: 0, tumble: 0, shake: 0, air: 0, airT: 0, trick: '', trickT: 0, lastRamp: -1,
+    x: 0, steer: 0, lean: 0, keys: {}, hits: 0, tricks: 0, rampX: 0, wantTrick: false, vPos: 0, vX: 0, live: false };
+  const MODE = opt.mode || 'auto', hitObs = new Set();
   const fish = [], drops = [], balls = [];
   function size(){
     dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)); W = cv.clientWidth || 360; H = cv.clientHeight || 640;
@@ -3210,10 +3216,21 @@ function createSki(cv, opt){
   // ---- camera: behind and above the penguin, looking down the hill ----
   const HZ = () => H * 0.36, CAMH = 2.2, D0 = 4; // horizon, camera height (m), penguin's distance ahead of the camera (m)
   const F = () => (H * 0.8 - HZ()) * D0 / CAMH;
-  const proj = (x, z, y) => { const d = Math.max(0.3, z - (S.pos - D0)); const k = F() / d; return [W / 2 + x * k, HZ() + (CAMH - (y || 0)) * k, k]; };
+  const proj = (x, z, y) => { const d = Math.max(0.3, z - (S.pos - D0)); const k = F() / d; return [W / 2 + (x - S.x * 0.85) * k, HZ() + (CAMH - (y || 0)) * k, k]; }; // the camera follows him left and right
   const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const RAMP = 25; // a jump every 25 m
-  const sway = t => Math.sin(t * 0.0016) * 0.9; // gentle carving left and right (m)
+  const LANE = 2.5; // how far left/right he can go (m)
+  const rampX = k => (rnd(k * 5.3) - .5) * 3; // where each jump stands across the piste
+  // rocks and snowmen to dodge: one every 7 m (some spots empty), never right at a jump
+  function obstacles(z1, z2){
+    const out = [];
+    for(let k = Math.max(2, Math.floor(z1 / 7)); k * 7 + 3 < z2; k++){
+      const z = k * 7 + 3; if(z > S.dist - 6 || rnd(k * 2.7) < 0.3) continue;
+      const nr = Math.round(z / RAMP) * RAMP; if(nr > 0 && Math.abs(z - nr) < 5) continue;
+      out.push({ id: k, z, x: (rnd(k * 9.1) - .5) * 4.4, kind: rnd(k * 4.4) < 0.5 ? 'rock' : 'snowman' });
+    }
+    return out;
+  }
   function puff(x, y, n, sp){
     for(let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random()) * sp; drops.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.6, life: 1, r: 1.5 + Math.random() * 3.5 }); }
     if(drops.length > 500) drops.splice(0, drops.length - 500);
@@ -3222,12 +3239,12 @@ function createSki(cv, opt){
   function rainFish(sec){
     if(S.done) return;
     const n = 7 + Math.round(Math.random() * 3);
-    for(let i = 0; i < n; i++) fish.push({ ox: (Math.random() - .5) * 2.2, y: 9 + Math.random() * 5, vy: 0, r: Math.random() * 6, vr: (Math.random() - .5) * 0.25, hue: [200, 25, 160, 50][i % 4], z: S.pos + 0.2 + Math.random() * 1.2, landed: false });
+    for(let i = 0; i < n; i++) fish.push({ ox: (Math.random() - .5) * 2.2, y: 9 + Math.random() * 5, vy: 0, r: Math.random() * 6, vr: (Math.random() - .5) * 0.25, hue: [200, 25, 160, 50][i % 4], z: S.pos + 0.2 + Math.random() * 1.2, landed: false, lt: 0 });
     setTimeout(() => { if(S.done) return; S.stunUntil = Math.max(S.stunUntil, now()) + Math.max(0.5, sec) * 1000; S.tumble = 1; S.shake = 0.6; S.air = 0; const [x, y] = proj(0, S.pos, 0.6); puff(x, y, 22, 3); }, 700);
   }
-  function pushBack(m){ if(!S.done) balls.push({ z: S.pos + 34, m: Math.max(0.5, m), x: sway(now()) }); }
+  function pushBack(m){ if(!S.done) balls.push({ z: S.pos + 34, m: Math.max(0.5, m), x: S.x }); }
   function boost(m){ if(S.done) return; S.target = Math.min(S.dist, S.target + Math.max(0.5, m)); S.boostUntil = now() + 1300; }
-  function reset(){ Object.assign(S, { pos: 0, target: 0, t0: now(), tEnd: 0, done: false, stunUntil: 0, boostUntil: 0, tumble: 0, air: 0, trick: '', lastRamp: -1 }); fish.length = 0; balls.length = 0; }
+  function reset(){ Object.assign(S, { pos: 0, target: 0, t0: now(), tEnd: 0, done: false, stunUntil: 0, boostUntil: 0, tumble: 0, air: 0, trick: '', lastRamp: -1, x: 0, steer: 0 }); fish.length = 0; balls.length = 0; hitObs.clear(); }
   S.t0 = now();
   // ---- drawing ----
   function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -3281,7 +3298,8 @@ function createSki(cv, opt){
       }
       if(z > 0 && Math.round(z) % 10 === 0 && z < S.dist) items.push({ z, draw: () => sign(z) });
     }
-    for(let k = Math.max(1, Math.floor(S.pos / RAMP)); k * RAMP < S.pos + 65; k++){ const z = k * RAMP; if(z < S.dist - 5 && z + 2.5 > S.pos + 0.1) items.push({ z: z + 2.5, draw: () => ramp(z) }); } // a passed ramp isn't drawn over him
+    for(let k = Math.max(1, Math.floor(S.pos / RAMP)); k * RAMP < S.pos + 65; k++){ const z = k * RAMP; if(z < S.dist - 5 && z + 2.5 > S.pos + 0.1) items.push({ z: z + 2.5, draw: () => ramp(z, rampX(k)) }); } // a passed ramp isn't drawn over him
+    for(const o of obstacles(S.pos - 1, S.pos + 65)) if(o.z > S.pos - 0.6) items.push({ z: o.z, draw: () => obstacle(o) });
     if(S.dist - S.pos < 65) items.push({ z: S.dist, draw: () => gate(t) });
     for(const b of balls) items.push({ z: b.z, draw: () => { const [sx, sy, k] = proj(b.x, b.z); const r = 0.75 * k; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#b6d0e8'; ctx.lineWidth = Math.max(1, k * 0.06); ctx.beginPath(); ctx.arc(sx, sy - r, r, 0, 7); ctx.fill(); ctx.stroke(); } });
     for(const f of fish) items.push({ z: f.z, draw: () => drawFish(f) });
@@ -3294,8 +3312,28 @@ function createSki(cv, opt){
     ctx.fillStyle = '#ff4d6d'; rr(sx - bw / 2, sy - ph - bh, bw, bh, bh * 0.25); ctx.fill();
     if(bh > 7){ ctx.fillStyle = '#fff'; ctx.font = '400 ' + Math.round(bh * 0.62) + 'px AdapterPloni, Adapter, Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(Math.round(S.dist - z) + ' מ׳', sx, sy - ph - bh / 2 + 1); }
   }
-  function ramp(z){
-    const [l1, y1] = proj(-1.4, z), [r1] = proj(1.4, z), [l2, y2, k2] = proj(-1.4, z + 2.5, 0.9), [r2] = proj(1.4, z + 2.5, 0.9);
+  function obstacle(o){
+    const [sx, sy, k] = proj(o.x, o.z), hit = hitObs.has(o.id);
+    ctx.fillStyle = '#00000022'; ctx.beginPath(); ctx.ellipse(sx, sy, 0.6 * k, 0.15 * k, 0, 0, 7); ctx.fill();
+    if(o.kind === 'rock'){
+      ctx.fillStyle = '#7d8696'; ctx.beginPath(); ctx.ellipse(sx, sy - 0.32 * k, 0.55 * k, 0.4 * k, 0, Math.PI, 0); ctx.lineTo(sx + 0.55 * k, sy); ctx.lineTo(sx - 0.55 * k, sy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9aa3b2'; ctx.beginPath(); ctx.ellipse(sx - 0.15 * k, sy - 0.45 * k, 0.22 * k, 0.12 * k, -0.3, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(sx + 0.05 * k, sy - 0.68 * k, 0.3 * k, 0.09 * k, 0, 0, 7); ctx.fill();
+    } else {
+      const tilt = hit ? 0.5 : 0; ctx.save(); ctx.translate(sx, sy); ctx.rotate(tilt);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#c9dbea'; ctx.lineWidth = Math.max(1, k * 0.04);
+      ctx.beginPath(); ctx.arc(0, -0.38 * k, 0.4 * k, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -0.98 * k, 0.28 * k, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-0.1 * k, -1.02 * k, 0.04 * k, 0, 7); ctx.arc(0.1 * k, -1.02 * k, 0.04 * k, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ff8a1f'; ctx.beginPath(); ctx.moveTo(0, -0.95 * k); ctx.lineTo(0.22 * k, -0.9 * k); ctx.lineTo(0, -0.88 * k); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#222'; ctx.fillRect(-0.2 * k, -1.32 * k, 0.4 * k, 0.08 * k); ctx.fillRect(-0.13 * k, -1.55 * k, 0.26 * k, 0.25 * k);
+      ctx.fillStyle = '#e8394d'; ctx.fillRect(-0.3 * k, -0.74 * k, 0.6 * k, 0.09 * k);
+      ctx.restore();
+    }
+  }
+  function ramp(z, rx){
+    rx = rx || 0;
+    const [l1, y1] = proj(rx - 0.9, z), [r1] = proj(rx + 0.9, z), [l2, y2, k2] = proj(rx - 0.9, z + 2.5, 0.9), [r2] = proj(rx + 0.9, z + 2.5, 0.9);
     ctx.fillStyle = '#9cc8ef'; ctx.beginPath(); ctx.moveTo(l1, y1); ctx.lineTo(r1, y1); ctx.lineTo(r2, y2); ctx.lineTo(l2, y2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(l2, y2); ctx.lineTo(r2, y2); ctx.lineTo(r2, y2 + 0.9 * k2 * 0.25); ctx.lineTo(l2, y2 + 0.9 * k2 * 0.25); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#ff9a3c'; ctx.lineWidth = Math.max(1, k2 * 0.08); ctx.beginPath(); ctx.moveTo(l2, y2); ctx.lineTo(r2, y2); ctx.stroke();
@@ -3308,7 +3346,7 @@ function createSki(cv, opt){
   }
   function star(x, y, r, c){ ctx.fillStyle = c; ctx.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
   function drawFish(f){
-    const [sx, sy, k] = proj(sway(now()) + f.ox, f.z, f.y);
+    const [sx, sy, k] = proj(S.x + f.ox, f.z, f.y);
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(f.r);
     const s = 0.4 * k, c1 = 'hsl(' + f.hue + ',80%,58%)', c2 = 'hsl(' + f.hue + ',80%,42%)';
     ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.5, 0, 0, 7); ctx.fill();
@@ -3320,10 +3358,11 @@ function createSki(cv, opt){
   // the penguin, from behind
   function penguin(t){
     const stun = now() < S.stunUntil, moving = !stun && !S.done && !S.paused;
-    const onR = S.pos - Math.floor(S.pos / RAMP) * RAMP, rampH = S.pos >= RAMP && onR < 2.5 && S.air <= 0 ? onR / 2.5 * 0.9 : 0; // riding up the ramp
-    const lx = sway(t), jumpH = rampH + (S.air > 0 ? 0.9 * (1 - Math.min(1, S.airT)) + Math.sin(Math.min(1, S.airT) * Math.PI) * 1.6 : 0);
+    const kR = Math.floor(S.pos / RAMP), onR = S.pos - kR * RAMP, rampH = MODE !== 'view' && S.pos >= RAMP && onR < 2.5 && S.air <= 0 && Math.abs(S.x - rampX(kR)) < 0.95 ? onR / 2.5 * 0.9 : (MODE === 'view' ? S.rampH || 0 : 0); // riding up the ramp
+    S.rampH = rampH;
+    const lx = S.x, jumpH = rampH + (S.air > 0 ? 0.9 * (1 - Math.min(1, S.airT)) + Math.sin(Math.min(1, S.airT) * Math.PI) * 1.6 : 0);
     const [gx, gy, k] = proj(lx, S.pos), [px, py] = proj(lx, S.pos, jumpH);
-    const u = k * 0.55, lean = Math.cos(t * 0.0016) * 0.18; // body leans into the turn
+    const u = k * 0.55, lean = S.lean; // body leans into the turn
     // shadow on the snow
     ctx.fillStyle = '#00000022'; ctx.beginPath(); ctx.ellipse(gx, gy, u * (1.2 - jumpH * 0.2), u * 0.28, 0, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(px, py);
@@ -3361,9 +3400,9 @@ function createSki(cv, opt){
     if(now() < S.boostUntil){ for(let i = 0; i < 3; i++){ ctx.fillStyle = ['#ffd447', '#ff9a3c', '#ff5a6e'][i]; ctx.beginPath(); ctx.ellipse(0, u * (0.25 + i * 0.22) + Math.random() * u * 0.08, u * (0.22 - i * 0.05), u * (0.3 - i * 0.06), 0, 0, 7); ctx.fill(); } }
     ctx.restore();
     if(stun){ for(let i = 0; i < 3; i++){ const a = t * 0.006 + i * 2.09; star(px + u * 0.9 + Math.cos(a) * u * 0.5, py - u * 0.6 + Math.sin(a) * u * 0.18, u * 0.14, '#ffd447'); } }
-    if(moving && S.air <= 0 && Math.random() < 0.7) drops.push({ x: px + (Math.random() - .5) * u * 0.9, y: py + u * 0.1, vx: (Math.random() - .5) * 2.4, vy: -0.5 - Math.random() * 1.2, life: 1, r: 1.5 + Math.random() * 3 });
+    if(moving && S.air <= 0 && rampH <= 0 && Math.random() < 0.7) drops.push({ x: px + (Math.random() - .5) * u * 0.9, y: py + u * 0.1, vx: (Math.random() - .5) * 2.4, vy: -0.5 - Math.random() * 1.2, life: 1, r: 1.5 + Math.random() * 3 });
   }
-  const TRICKS = [['spin', 'סיבוב 360!'], ['flip', 'סלטה!'], ['twist', 'טוויסט!']];
+  const TRICKS = [['spin', 'סיבוב 360!'], ['flip', 'סלטה!'], ['twist', 'טוויסט!']]; let trickN = 0;
   function hud(t){
     const bw = W * 0.72, bx = (W - bw) / 2 + W * 0.04, bh = Math.max(12, W * 0.034), by = H * 0.885, p = Math.min(1, S.pos / S.dist);
     ctx.fillStyle = '#00000066'; rr(bx - 8, by - 8, bw + 16, bh + 16, (bh + 16) / 2); ctx.fill();
@@ -3385,20 +3424,52 @@ function createSki(cv, opt){
     ctx.direction = 'ltr';
   }
   let last = now();
-  function frame(){
-    const t = now(), dt = Math.min(50, t - last) / 1000; last = t;
-    if(!S.done && !S.paused && t >= S.stunUntil) S.target = Math.min(S.dist, S.target + S.speed * dt * (t < S.boostUntil ? 2.4 : 1));
+  function doTrick(t){ const tr = TRICKS[MODE === 'auto' ? Math.floor(Math.random() * TRICKS.length) : (trickN++ % TRICKS.length)]; S.trick = tr[0]; S.trickName = tr[1]; S.trickT = t; S.tricks++; opt.onTrick && opt.onTrick(tr[1]); }
+  function hitSomething(t, back){
+    S.tumble = 1; S.shake = 1; S.air = 0; S.hits++;
+    if(back) S.target = Math.max(0, S.target - back); else { S.target = S.pos; S.stunUntil = Math.max(S.stunUntil, t + 1200); }
+    const [x, y] = proj(S.x, S.pos, 0.6); puff(x, y, 36, 4); opt.onHit && opt.onHit();
+  }
+  function simulate(t, dt){
+    // steering: the player (keys) or the autopilot, which dodges what's ahead
+    const can = !S.done && !S.paused && t >= S.stunUntil;
+    let want = 0;
+    if(MODE === 'play'){ want = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0); }
+    else {
+      const ahead = obstacles(S.pos + 0.5, S.pos + 6).find(o => Math.abs(o.x - S.x) < 1.1);
+      const kN = Math.floor((S.pos + 6) / RAMP), toRamp = kN * RAMP - S.pos;
+      const goal = ahead ? (ahead.x > S.x ? ahead.x - 1.6 : ahead.x + 1.6) : (toRamp > 0 && toRamp < 8 ? rampX(kN) : Math.sin(t * 0.0016) * 0.9);
+      want = Math.max(-1, Math.min(1, (goal - S.x) * 1.5));
+    }
+    if(!can) want = 0;
+    S.steer += (want - S.steer) * Math.min(1, dt * 8);
+    if(S.air <= 0) S.x = Math.max(-LANE, Math.min(LANE, S.x + S.steer * dt * 3.2));
+    S.lean = S.steer * 0.35;
+    const mult = MODE === 'play' ? (S.keys.up ? 1.8 : S.keys.down ? 0.4 : 1) : 1;
+    if(can) S.target = Math.min(S.dist, S.target + S.speed * dt * mult * (t < S.boostUntil ? 2.4 : 1));
     S.pos += (S.target - S.pos) * Math.min(1, dt * 5);
-    S.tumble = Math.max(0, S.tumble - dt / 0.9); S.shake = Math.max(0, S.shake - dt / 0.5);
-    // jumps: when he passes a ramp, he flies and does a trick
+    // rocks and snowmen
+    if(S.air <= 0 && t >= S.stunUntil) for(const o of obstacles(S.pos - 0.6, S.pos + 0.6)) if(!hitObs.has(o.id) && Math.abs(o.z - S.pos) < 0.45 && Math.abs(o.x - S.x) < 0.62){ hitObs.add(o.id); hitSomething(t, 0); break; }
+    // jumps: off the end of a ramp he flies; tricks in the air (the player presses space, the autopilot always does one)
     const rk = Math.floor((S.pos - 2.3) / RAMP);
     if(rk >= 1 && rk !== S.lastRamp && S.pos - rk * RAMP >= 2.3 && S.pos - rk * RAMP < 4 && t >= S.stunUntil && !S.done){
-      S.lastRamp = rk; S.air = 1; S.airT = 0; const tr = TRICKS[Math.floor(Math.random() * TRICKS.length)]; S.trick = tr[0]; S.trickName = tr[1]; S.trickT = t; opt.onTrick && opt.onTrick(tr[1]);
+      S.lastRamp = rk;
+      if(Math.abs(S.x - rampX(rk)) < 0.95){ S.air = 1; S.airT = 0; S.trick = ''; if(MODE === 'auto') doTrick(t); }
     }
-    if(S.air > 0){ S.airT += dt / 1.1; if(S.airT >= 1){ S.air = 0; const [x, y] = proj(sway(t), S.pos); puff(x, y, 14, 2.5); } }
-    if(!S.done && S.pos >= S.dist - 0.05){ S.done = true; S.tEnd = t; opt.onFinish && opt.onFinish(S.tEnd - (S.t0)); }
-    for(let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; b.z -= dt * 26; if(b.z <= S.pos + 0.3){ balls.splice(i, 1); if(!S.done){ S.target = Math.max(0, S.target - b.m); S.tumble = 1; S.shake = 1; S.air = 0; const [x, y] = proj(sway(t), S.pos, 0.6); puff(x, y, 40, 4); opt.onHit && opt.onHit(); } } }
+    if(S.air > 0){
+      if(S.wantTrick && !S.trick && S.airT < 0.7) doTrick(t);
+      S.airT += dt / 1.1; if(S.airT >= 1){ S.air = 0; const [x, y] = proj(S.x, S.pos); puff(x, y, 14, 2.5); }
+    }
+    S.wantTrick = false;
+    if(!S.done && S.pos >= S.dist - 0.05){ S.done = true; S.tEnd = t; opt.onFinish && opt.onFinish(S.tEnd - S.t0); }
+    for(let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; b.z -= dt * 26; b.x += (S.x - b.x) * Math.min(1, dt * 2); if(b.z <= S.pos + 0.3){ balls.splice(i, 1); if(!S.done) hitSomething(t, b.m); } }
     for(let i = fish.length - 1; i >= 0; i--){ const f = fish[i]; if(!f.landed){ f.vy += dt * 22; f.y -= f.vy * dt; f.r += f.vr; if(f.y <= 0.15){ f.y = 0.15; f.landed = true; f.lt = t; } } else if(t - f.lt > 2600) fish.splice(i, 1); }
+  }
+  function frame(){
+    const t = now(), dt = Math.min(50, t - last) / 1000; last = t;
+    if(MODE === 'view'){ S.pos += (S.vPos - S.pos) * Math.min(1, dt * 9); S.x += (S.vX - S.x) * Math.min(1, dt * 9); if(S.air > 0) S.airT = Math.min(1, S.airT + dt / 1.1); }
+    else simulate(t, dt);
+    S.tumble = Math.max(0, S.tumble - dt / 0.9); S.shake = Math.max(0, S.shake - dt / 0.5);
     ctx.save();
     if(S.shake) ctx.translate((Math.random() - .5) * 12 * S.shake, (Math.random() - .5) * 8 * S.shake);
     sky(); snow(); world(t);
@@ -3409,7 +3480,29 @@ function createSki(cv, opt){
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { rainFish, pushBack, boost, reset, size,
+  // the playing window sends this ~12 times a second; the LIVE Studio link draws it
+  function getState(){
+    const t = now();
+    return { p: +S.pos.toFixed(2), x: +S.x.toFixed(2), l: +S.lean.toFixed(2), d: S.dist, st: Math.max(0, Math.round(S.stunUntil - t)), bo: Math.max(0, Math.round(S.boostUntil - t)),
+      a: S.air > 0 ? +S.airT.toFixed(2) : -1, rh: +(S.rampH || 0).toFixed(2), tr: S.trick, tn: S.trickName || '', tt: Math.round(t - S.trickT), done: S.done, ps: S.paused,
+      el: Math.round(((S.done ? S.tEnd : S.paused ? S.pauseAt : t) - S.t0)), h: S.hits, tk: S.tricks, ho: [...hitObs].slice(-20),
+      f: fish.map(f => [+f.ox.toFixed(2), +f.z.toFixed(2), +f.y.toFixed(2), +f.r.toFixed(2), f.hue]), b: balls.map(b => [+b.z.toFixed(1), +b.x.toFixed(2)]) };
+  }
+  function setState(o){
+    if(!o) return; const t = now();
+    if(!S.live || Math.abs(o.p - S.pos) > 15){ S.pos = o.p; S.x = o.x; } S.live = true;
+    S.vPos = o.p; S.vX = o.x; S.lean = o.l || 0; S.dist = o.d || S.dist; S.stunUntil = t + (o.st || 0); S.boostUntil = t + (o.bo || 0);
+    if(o.a >= 0){ if(S.air <= 0) S.airT = o.a; S.air = 1; } else S.air = 0;
+    S.rampH = o.rh || 0;
+    if(o.tr && o.tn && (o.tn !== S.trickName || t - S.trickT > o.tt + 500)) S.trickT = t - (o.tt || 0); S.trick = o.tr; S.trickName = o.tn;
+    if(o.h > S.hits && S.live){ S.tumble = 1; S.shake = 1; const [x, y] = proj(S.x, S.pos, 0.6); puff(x, y, 30, 4); }
+    S.hits = o.h || 0; S.tricks = o.tk || 0; S.done = !!o.done; S.paused = !!o.ps; S.t0 = t - (o.el || 0); S.tEnd = t; S.pauseAt = t;
+    hitObs.clear(); (o.ho || []).forEach(id => hitObs.add(id));
+    fish.length = 0; (o.f || []).forEach(a => fish.push({ ox: a[0], z: a[1], y: a[2], r: a[3], hue: a[4] }));
+    balls.length = 0; (o.b || []).forEach(a => balls.push({ z: a[0], x: a[1] }));
+  }
+  return { rainFish, pushBack, boost, reset, size, getState, setState,
+    key(name, down){ S.keys[name] = !!down; }, trick(){ S.wantTrick = true; },
     pause(v){ if(v && !S.paused) S.pauseAt = now(); if(!v && S.paused) S.t0 += now() - S.pauseAt; S.paused = !!v; },
     state: () => ({ pos: S.pos, dist: S.dist, done: S.done, paused: S.paused }),
     set(o){ if(o.dist){ S.dist = o.dist; S.target = Math.min(S.target, S.dist); } if(o.speed) S.speed = o.speed; } };
@@ -3479,8 +3572,8 @@ function skDraw(){
   $('skAgain').value = sk.again; $('skAgainV').textContent = sk.again ? sk.again + ' שניות' : 'לא מתחילים לבד';
   $('skGreen').checked = !!sk.green;
   if(!$('skRules').children.length) skRows();
-  const u = skUrl(), o = $('skOpen'); $('skLink').value = u;
-  if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  const u = skUrl(), o = $('skOpen'), pu = u ? u.replace('show=1', 'play=1') : ''; $('skLink').value = u;
+  if(pu) o.href = pu; else o.removeAttribute('href'); o.setAttribute('aria-disabled', pu ? 'false' : 'true');
   $('skMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
   if(location.hash === '#ski' && !skGame) skGame = createSki($('skCv'), { dist: sk.dist, speed: sk.sp, onFinish(){ GlowSound.play('tada', sndCfg().vol / 100); setTimeout(() => skGame && skGame.reset(), 3000); }, onHit(){ GlowSound.play('boing', sndCfg().vol / 100); } });
   if(skGame) skGame.set({ dist: sk.dist, speed: sk.sp });
@@ -3491,6 +3584,10 @@ $('skTitle').addEventListener('input', () => { sk.title = $('skTitle').value.tri
 $('skAgain').addEventListener('input', () => { sk.again = +$('skAgain').value; persist(); skDraw(); });
 $('skGreen').addEventListener('change', () => { sk.green = $('skGreen').checked; persist(); skDraw(); });
 $('skAdd').addEventListener('click', () => { if(sk.rules.length >= 6) return; sk.rules.push({ k:'l', a:'50', e:'back', n:3 }); persist(); skRows(); skDraw(); });
+$('skOpen').addEventListener('click', e => {
+  const u = skUrl(); if(!u){ e.preventDefault(); skDraw(); return; }
+  const w = window.open(u.replace('show=1', 'play=1'), 'glowup-ski', 'width=1100,height=760'); if(w){ e.preventDefault(); w.focus(); }
+});
 $('skCopy').addEventListener('click', async () => {
   const u = skUrl(); if(!u){ skDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('skMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
@@ -3536,7 +3633,7 @@ inDraw();
 }
 // ---------- the top "חיבור ללייב" button connects the page you are on ----------
 {
-const PAGE_BTN = { effects:'fxOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen', wheel:'whOpen', ski:'skOpen' };
+const PAGE_BTN = { effects:'fxOpen', toplikes:'tlOpen', goal:'glOpen', jar:'jrOpen', subathon:'sbOpen', coinmatch:'cmOpen', wheel:'whOpen' };
 const syncTop = () => { const v = location.hash.slice(1), id = PAGE_BTN[v] || 'fxOpen', src = $(id), top = $('fxLiveBtn'); if(!src || !top) return;
   if(src.href) top.href = src.href; else top.removeAttribute('href'); top.setAttribute('aria-disabled', src.href ? 'false' : 'true'); };
 $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').href){ e.preventDefault(); location.hash = 'signup'; } });
