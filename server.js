@@ -142,17 +142,18 @@ async function start(user, topic) {
     const msg = { ...g, t: Date.now() };
     for (const t of room.topics) publish(t, msg); // the game and the effects page each have their own topic
   });
-  // Likes: keep a table of who sent the most, and send the top 10 out at most once a second.
+  // Likes: keep a table of who sent the most, and send the top 10 out a few times a second.
   room.likers = new Map();
   conn.on(WebcastEvent.LIKE, d => {
     const u = d.user || {}; const id = String(u.userId || u.uniqueId || u.nickname || ''); if (!id) return;
-    const n = Math.max(1, +d.likeCount || 1);
+    // TikTok sends likes in batches; the batch size is `count` (older versions: `likeCount`)
+    const n = Math.max(1, Math.min(100000, +d.count || +d.likeCount || 1));
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
     e.likes += n; e.name = u.nickname || u.uniqueId || e.name;
     if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
-    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1000);
+    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 400);
   });
 
   // New followers in the live. TikTok also sends the creator's follower count with each one.
