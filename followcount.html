@@ -24,7 +24,7 @@ body.green{background:#00ff00}
 .fc .plus.on{opacity:1;transform:scale(1)}
 .fc .lb{margin-top:2px;font:400 30px/1 AdapterPloni,sans-serif;letter-spacing:6px;color:var(--gc);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 12px color-mix(in srgb,var(--gc) 60%,transparent)}
 .fc .vw{margin-top:16px;display:inline-flex;align-items:center;gap:10px;direction:ltr;font:700 32px/1 FredokaNum,AdapterPloni,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill}
-.fc .vw svg{width:34px;height:34px;fill:#fff;stroke:#151515;stroke-width:1.4;paint-order:stroke fill}
+.fc .vw svg{width:34px;height:34px;fill:#ff3b6b;stroke:#151515;stroke-width:1.4;paint-order:stroke fill}
 .fc.nov .vw{display:none}
 .fc.pop .num{animation:fcpop .45s ease}
 @keyframes fcpop{40%{transform:scale(1.08)}}
@@ -37,7 +37,7 @@ body.green{background:#00ff00}
   <div class="hd" id="hd"></div>
   <div class="numrow"><div class="num" id="num">0</div><div class="plus" id="plus">+1</div></div>
   <div class="lb" id="lb">FOLLOWERS</div>
-  <div><div class="vw" id="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2z"/></svg><span id="vn">0</span></div></div>
+  <div><div class="vw" id="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg><span id="vn">0</span></div></div>
 </div></div>
 <script>
 {
@@ -74,6 +74,7 @@ function setNum(n, pop){
   anim = requestAnimationFrame(step);
   if(pop){ fc.classList.remove('pop'); void fc.offsetWidth; fc.classList.add('pop'); }
 }
+let likes = 0; function setLikes(n){ n = +n || 0; if(n < likes) return; likes = n; $('vn').textContent = fmt(n); }
 let plusN = 0, plusT = 0;
 function plus(){ plusN++; $('plus').textContent = '+' + plusN; $('plus').classList.add('on'); clearTimeout(plusT); plusT = setTimeout(() => { $('plus').classList.remove('on'); plusN = 0; }, 3000); }
 
@@ -85,7 +86,7 @@ function listen(){
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
   es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !(+m.t > Date.now() - 60000)) return;
     if(m.kind === 'follow'){ plus(); setNum(Math.max(target + 1, +m.followers || 0), true); }
-    else if(m.kind === 'viewers') $('vn').textContent = fmt(m.n); };
+    else if(m.kind === 'likes' && +m.total) setLikes(m.total); };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
 async function start(){ try { await fetch('/start' + q()); } catch(e) {} }
@@ -97,7 +98,7 @@ async function status(){
     if(s.name){ $('nm').textContent = s.name; }
     setAv(s.avatar, s.name || cfg.user);
     if(+s.followersNow) setNum(Math.max(+s.followersNow, plusN ? target : 0));
-    if(s.viewers != null) $('vn').textContent = fmt(s.viewers);
+    if(+s.totalLikes) setLikes(s.totalLikes);
     fit();
   } catch(e) {}
 }

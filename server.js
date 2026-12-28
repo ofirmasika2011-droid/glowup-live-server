@@ -118,6 +118,21 @@ function ownerOf(info, user) {
     for (const k in o) walk(o[k], depth + 1);
   };
   try { walk(info, 0); } catch (e) {}
+  // fallback: the room's own "owner" object, whatever its id looks like
+  if (!out.name || !out.avatar) {
+    const seen2 = new Set();
+    const find = (o, depth) => {
+      if (!o || typeof o !== 'object' || depth > 6 || seen2.has(o) || (out.name && out.avatar)) return; seen2.add(o);
+      const ow = o.owner;
+      if (ow && typeof ow === 'object' && (ow.nickname || ow.nickName)) {
+        if (!out.name) out.name = ow.nickname || ow.nickName;
+        if (!out.avatar) for (const p of [ow.avatar_thumb, ow.avatarThumb, ow.avatar_medium, ow.avatarMedium, ow.avatar_large, ow.avatarLarge].filter(Boolean)) { const l = [].concat(p.url_list || [], p.urlList || [], p.url || [], typeof p === 'string' ? p : []); const ok = l.find(x => typeof x === 'string' && x.startsWith('http') && !/\.heic/i.test(x)); if (ok) { out.avatar = ok; break; } }
+        const fc = ow.follow_info?.follower_count ?? ow.followInfo?.followerCount; if (fc != null && +fc > out.followers) out.followers = +fc;
+      }
+      for (const k in o) find(o[k], depth + 1);
+    };
+    try { find(info, 0); } catch (e) {}
+  }
   return out;
 }
 
@@ -157,10 +172,11 @@ async function start(user, topic) {
     const n = Math.max(1, Math.min(100000, +d.count || +d.likeCount || 1));
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
     e.likes += n; e.name = u.nickname || u.uniqueId || e.name; room.likeAdd = (room.likeAdd || 0) + n;
+    room.totalLikes = Math.max((room.totalLikes || 0) + n, +d.totalLikeCount || 0);
     if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
-    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), add: room.likeAdd || 0, t: Date.now() }; room.likeAdd = 0; for (const t of room.topics) publish(t, msg); }, 400);
+    if (!room.likeT) room.likeT = setTimeout(() => { room.likeT = 0; const msg = { kind: 'likes', top: topLikers(room), add: room.likeAdd || 0, total: room.totalLikes || 0, t: Date.now() }; room.likeAdd = 0; for (const t of room.topics) publish(t, msg); }, 400);
   });
 
   // New followers in the live. TikTok also sends the creator's follower count with each one.
@@ -188,8 +204,11 @@ async function start(user, topic) {
     rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
     const o = ownerOf(state?.roomInfo || conn.roomInfo, user);
     room.owner = o; room.followersBase = o.followers || 0; room.followersNow = o.followers || 0; room.follows = 0;
-    { const ri = state?.roomInfo || conn.roomInfo || {}; const uc = +(ri.user_count ?? ri.userCount ?? ri.data?.user_count ?? 0); if (uc) room.viewers = uc; }
+    { const ri = state?.roomInfo || conn.roomInfo || {}; const uc = +(ri.user_count ?? ri.userCount ?? ri.data?.user_count ?? 0); if (uc) room.viewers = uc; const lc = +(ri.like_count ?? ri.likeCount ?? ri.stats?.like_count ?? 0); if (lc > (room.totalLikes || 0)) room.totalLikes = lc; }
     console.log(`[${user}] owner: ${o.name || '?'} | followers ${o.followers || '?'} | picture ${o.avatar ? 'yes' : 'no'}`);
+    // TikTok sometimes leaves out the picture and name at first: ask again a few times
+    const fillOwner = async () => { try { const o2 = ownerOf(await conn.fetchRoomInfo(), user); if (o2.name && !room.owner.name) room.owner.name = o2.name; if (o2.avatar && !room.owner.avatar) room.owner.avatar = o2.avatar; if (o2.followers && !room.followersNow) room.followersNow = o2.followers; console.log(`[${user}] owner again: ${room.owner.name || '?'} | picture ${room.owner.avatar ? 'yes' : 'no'}`); } catch (e) { console.log(`[${user}] owner again failed:`, String(e?.message || e).slice(0, 120)); } };
+    for (const ms of [3e3, 12e3, 40e3, 90e3]) setTimeout(() => { if (room.state === 'connected' && (!room.owner.name || !room.owner.avatar)) fillOwner(); }, ms);
     // refresh the follower count every 3 minutes, so followers lost show up too
     room.refresh = setInterval(async () => {
       if (room.state !== 'connected') return clearInterval(room.refresh);
@@ -326,7 +345,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (!okUser(user) || !okTopic(topic)) return send(res, 400, { state: 'bad_request' });
-  if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 49, follows: 0 });
+  if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 49, totalLikes: 4565, follows: 0 });
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
     const r = await start(user, topic);
@@ -338,7 +357,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
