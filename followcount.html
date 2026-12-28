@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סופר עוקבים</title>
+<style>
+@font-face{font-family:AdapterPloni;src:url(/fonts/adapter-ploni.woff2) format('woff2');font-display:block}
+@font-face{font-family:FredokaNum;src:url(/fonts/fredoka-num.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0030-0039,U+002B-002E}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body.green{background:#00ff00}
+#fcw{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+/* ---- the counter (same look as in the site preview) ---- */
+.fc{--nc:#eafcff;--gc:#4fc8ff;position:relative;width:520px;box-sizing:border-box;padding:34px 30px 24px;border-radius:34px;text-align:center;color:#fff;font-family:AdapterPloni,Rubik,sans-serif}
+.fc.card{background:radial-gradient(120% 90% at 50% 0%,#14233f 0%,#0a1020 70%);border:3px solid color-mix(in srgb,var(--gc) 70%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--gc) 45%,transparent),inset 0 0 30px #0008}
+.fc .live{direction:ltr;position:absolute;top:-19px;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;font:400 22px/1 AdapterPloni,sans-serif;padding:8px 18px 7px;border-radius:99px;letter-spacing:1px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;box-shadow:0 3px 10px #0006;white-space:nowrap}
+.fc .who{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr}
+.fc .av{width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;background:#2b3a4a;display:grid;place-items:center;font:400 28px AdapterPloni,sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px #0007}
+.fc .nm{font:400 40px/1.15 AdapterPloni,Rubik,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc .hd{margin-top:2px;font:400 24px/1.2 AdapterPloni,sans-serif;color:#aab4c8;-webkit-text-stroke:3px #151515;paint-order:stroke fill;direction:ltr}
+.fc .numrow{position:relative;display:inline-block;margin-top:6px}
+.fc .num{font:700 128px/1 FredokaNum,AdapterPloni,sans-serif;color:var(--nc);direction:ltr;letter-spacing:1px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 4px color-mix(in srgb,var(--nc) 70%,transparent),0 0 16px var(--gc),0 0 34px color-mix(in srgb,var(--gc) 60%,transparent)}
+.fc .plus{position:absolute;top:2px;right:-58px;background:var(--gc);color:#fff;font:700 26px/1 FredokaNum,AdapterPloni,sans-serif;padding:8px 11px 6px;border-radius:12px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;box-shadow:0 0 14px var(--gc);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s;direction:ltr}
+.fc .plus.on{opacity:1;transform:scale(1)}
+.fc .lb{margin-top:2px;font:400 30px/1 AdapterPloni,sans-serif;letter-spacing:6px;color:var(--gc);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 12px color-mix(in srgb,var(--gc) 60%,transparent)}
+.fc .vw{margin-top:16px;display:inline-flex;align-items:center;gap:10px;direction:ltr;font:700 32px/1 FredokaNum,AdapterPloni,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill}
+.fc .vw svg{width:34px;height:34px;fill:#fff;stroke:#151515;stroke-width:1.4;paint-order:stroke fill}
+.fc.nov .vw{display:none}
+.fc.pop .num{animation:fcpop .45s ease}
+@keyframes fcpop{40%{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<div id="fcw"><div class="fc card" id="fc">
+  <div class="live">● LIVE</div>
+  <div class="who"><span class="av" id="av"></span><div class="nm" id="nm" dir="auto"></div></div>
+  <div class="hd" id="hd"></div>
+  <div class="numrow"><div class="num" id="num">0</div><div class="plus" id="plus">+1</div></div>
+  <div class="lb" id="lb">FOLLOWERS</div>
+  <div><div class="vw" id="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2z"/></svg><span id="vn">0</span></div></div>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+const cfg = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', lb:Q.get('lb') || 'FOLLOWERS',
+  nc:hex(Q.get('nc'), '#eafcff'), gc:hex(Q.get('gc'), '#4fc8ff'), card:Q.get('card') !== '0', vw:Q.get('vw') !== '0', green:Q.get('green') === '1' };
+if(cfg.green) document.body.classList.add('green');
+const fc = $('fc'); fc.style.setProperty('--nc', cfg.nc); fc.style.setProperty('--gc', cfg.gc);
+fc.classList.toggle('card', cfg.card); fc.classList.toggle('nov', !cfg.vw);
+$('lb').textContent = cfg.lb; $('hd').textContent = cfg.user ? '@' + cfg.user : '';
+$('nm').textContent = cfg.user || '';
+setAv('', cfg.user);
+
+// fill the LIVE Studio frame (sharp when made smaller there), never cut off
+function sizeNum(){ const n = $('num'); n.style.fontSize = ''; let f = 128; while(n.scrollWidth > 420 && f > 60){ f -= 6; n.style.fontSize = f + 'px'; } }
+function fit(){ sizeNum(); const w = fc.offsetWidth, h = fc.offsetHeight + 24; $('fcw').style.setProperty('--k', Math.max(0.2, Math.min(innerWidth * 0.96 / w, innerHeight * 0.96 / h))); }
+addEventListener('resize', fit); fit(); document.fonts && document.fonts.ready.then(fit);
+
+function setAv(url, name){
+  const old = $('av'), span = Object.assign(document.createElement('span'), { className:'av', id:'av', textContent:(name || '?').trim().slice(0, 1).toUpperCase() });
+  if(/^https:\/\//.test(url || '')){ if(old.tagName === 'IMG' && old.src === url) return; const im = document.createElement('img'); im.className = 'av'; im.id = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = url; im.onerror = () => im.replaceWith(span); old.replaceWith(im); }
+  else if(old.tagName !== 'SPAN' || old.textContent !== span.textContent) old.replaceWith(span);
+}
+
+// the number counts up smoothly
+const fmt = n => Math.round(n).toLocaleString('en-US');
+let shown = 0, target = 0, anim = 0;
+function setNum(n, pop){
+  n = Math.max(0, Math.round(+n || 0)); if(n === target) return; const from = shown; target = n; const t0 = performance.now();
+  cancelAnimationFrame(anim);
+  const step = t => { const k = Math.min(1, (t - t0) / 700); shown = from + (target - from) * (1 - Math.pow(1 - k, 3)); $('num').textContent = fmt(shown); if(k < 1) anim = requestAnimationFrame(step); else { shown = target; fit(); } };
+  anim = requestAnimationFrame(step);
+  if(pop){ fc.classList.remove('pop'); void fc.offsetWidth; fc.classList.add('pop'); }
+}
+let plusN = 0, plusT = 0;
+function plus(){ plusN++; $('plus').textContent = '+' + plusN; $('plus').classList.add('on'); clearTimeout(plusT); plusT = setTimeout(() => { $('plus').classList.remove('on'); plusN = 0; }, 3000); }
+
+// ---- connection to the live ----
+const q = () => `?user=${encodeURIComponent(cfg.user)}&topic=${cfg.topic}`;
+let es = null, retry = 0, misses = 0;
+function listen(){
+  if(es || !cfg.topic) return;
+  es = new EventSource('/sub/' + cfg.topic + '-gifts');
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !(+m.t > Date.now() - 60000)) return;
+    if(m.kind === 'follow'){ plus(); setNum(Math.max(target + 1, +m.followers || 0), true); }
+    else if(m.kind === 'viewers') $('vn').textContent = fmt(m.n); };
+  es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
+}
+async function start(){ try { await fetch('/start' + q()); } catch(e) {} }
+async function status(){
+  try {
+    const s = await (await fetch('/status' + q())).json();
+    if(s.state !== 'connected'){ if(++misses % 4 === 1) start(); return; }
+    misses = 0;
+    if(s.name){ $('nm').textContent = s.name; }
+    setAv(s.avatar, s.name || cfg.user);
+    if(+s.followersNow) setNum(Math.max(+s.followersNow, plusN ? target : 0));
+    if(s.viewers != null) $('vn').textContent = fmt(s.viewers);
+    fit();
+  } catch(e) {}
+}
+// guard: if anything sticks out of the frame, shrink a bit more
+setInterval(() => { const r = fc.getBoundingClientRect(); if(r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) fit(); }, 400);
+if(/^[a-z0-9._]{2,24}$/.test(cfg.user) && /^glowup[a-z0-9]{6,40}$/.test(cfg.topic)){ listen(); start().then(status); setInterval(status, 5000); }
+}
+</script>
+</body>
+</html>

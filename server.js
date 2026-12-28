@@ -20,7 +20,8 @@ const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
 const SKI = page(['./ski.html']); // "משחק עם הצופים": a flamingo skis down a hill, viewers get in his way
-const ALERTS = page(['./alerts.html']); // "התראות עוקב": new-follower alert for TikTok LIVE Studio
+const ALERTS = page(['./alerts.html']);
+const FCOUNT = page(['./followcount.html']); // follower counter (in the follower alerts page) // "התראות עוקב": new-follower alert for TikTok LIVE Studio
 const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
@@ -172,6 +173,12 @@ async function start(user, topic) {
     const msg = { kind: 'follow', who, handle: fu.uniqueId || '', avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
+  // How many are watching now (TikTok sends it every few seconds)
+  conn.on(WebcastEvent.ROOM_USER, d => {
+    const n = +(d.viewerCount ?? d.totalUser ?? 0); if (!(n >= 0) || n === room.viewers) return;
+    room.viewers = n;
+    if (!room.viewT) room.viewT = setTimeout(() => { room.viewT = 0; const msg = { kind: 'viewers', n: room.viewers, t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1500);
+  });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
@@ -181,6 +188,7 @@ async function start(user, topic) {
     rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
     const o = ownerOf(state?.roomInfo || conn.roomInfo, user);
     room.owner = o; room.followersBase = o.followers || 0; room.followersNow = o.followers || 0; room.follows = 0;
+    { const ri = state?.roomInfo || conn.roomInfo || {}; const uc = +(ri.user_count ?? ri.userCount ?? ri.data?.user_count ?? 0); if (uc) room.viewers = uc; }
     console.log(`[${user}] owner: ${o.name || '?'} | followers ${o.followers || '?'} | picture ${o.avatar ? 'yes' : 'no'}`);
     // refresh the follower count every 3 minutes, so followers lost show up too
     room.refresh = setInterval(async () => {
@@ -236,13 +244,14 @@ http.createServer(async (req, res) => {
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/likes') { publish(topic, { kind: 'likes', top: [['מסיקה כהן',4538],['Rafael',3407],['roin',1089],['Ilay Fisher',972],['מלך הדג דגיגים',592]].map(([name, likes]) => ({ name, likes, avatar: '' })), add: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/viewers') { publish(topic, { kind: 'viewers', n: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
   if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SUBATHON);
   }
   // the Adapter font for the LIVE Studio pages
-  const fm = url.pathname.match(/^\/fonts\/(adapter-(?:400|600|700|800|900|ploni)\.woff2)$/);
+  const fm = url.pathname.match(/^\/fonts\/((?:adapter-(?:400|600|700|800|900|ploni)|fredoka-num)\.woff2)$/);
   if (fm && req.method === 'GET') {
     const f = page(['./fonts/' + fm[1]]);
     if (!f) return send(res, 404, { state: 'not_found' });
@@ -276,6 +285,10 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/ski' || url.pathname === '/ski.html') && SKI && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SKI);
+  }
+  if ((url.pathname === '/followcount' || url.pathname === '/followcount.html') && FCOUNT && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(FCOUNT);
   }
   if ((url.pathname === '/alerts' || url.pathname === '/alerts.html') && ALERTS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
@@ -313,6 +326,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (!okUser(user) || !okTopic(topic)) return send(res, 400, { state: 'bad_request' });
+  if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 49, follows: 0 });
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
     const r = await start(user, topic);
@@ -324,7 +338,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
