@@ -198,6 +198,7 @@ const cfg = OVERLAY
       mode: 'big', look: Q.get('st') === 'bar' ? 'bar' : 'gem', fname: Q.get('fname') !== '0', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
   : Object.assign({ user:'', topic:newTopic(), mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
+cfg.wk = OVERLAY && cfg.look === 'bar' && Q.get('wk') === '1'; cfg.ws = +Q.get('ws') || 0;
 cfg.mode = 'big'; if(!OVERLAY && cfg.modeV !== 4){ cfg.fname = true; cfg.look = 'gem'; cfg.modeV = 4; }
 
 // ---- the card ----
@@ -217,10 +218,10 @@ function draw(fresh){
   look();
   $('ctitle').textContent = cfg.title;
   const pill = $('pill'); [...pill.children].forEach(c => { if(!c.classList.contains('shine')) c.remove(); });
-  const e = list[0];
+  const e = cfg.wk ? WK.items[WK.idx % Math.max(1, WK.items.length)] : list[0];
   if(cfg.look !== 'bar'){ drawGem(pill, e); return; }
-  pill.className = 'pill fbar' + (e ? '' : ' wait');
-  if(!e){ pill.append(el('span', 'ftx', 'מחכים למתנה הראשונה…')); return; }
+  pill.className = 'pill fbar' + (e ? '' : ' wait') + (cfg.wk && e && fresh ? ' on' : '');
+  if(!e){ pill.append(el('span', 'ftx', cfg.wk ? 'מחכים לתרומה הראשונה של השבוע…' : 'מחכים למתנה הראשונה…')); return; }
   const first = (e.donor||'?').trim().slice(0,1).toUpperCase();
   pill.append(img(e.avatar, 'fav', first) || el('span', 'fav', first));
   if(cfg.fname) pill.append(el('span', 'ftx fwho', e.donor || 'צופה'));
@@ -261,6 +262,45 @@ function addBig(g){
   store.set('fx-list-' + cfg.topic, list);
   draw(true); hit();
 }
+// ---- whole-week mode (black bar): everyone who gave this week takes turns on the bar ----
+const DAY = 864e5, WEEK = 7 * DAY, WKEY = 'fx-wk-' + cfg.topic;
+const WK = Object.assign({ ws: 0, items: [], idx: 0 }, cfg.wk ? store.get(WKEY, {}) : {}); WK.idx = 0;
+if(!Array.isArray(WK.items)) WK.items = [];
+const curWeek = ws => { let w = +ws || Date.now(); while(Date.now() - w >= WEEK) w += WEEK; return w; };
+function wkCheck(){ // a new week (pressed on the site, or 7 days passed): start over
+  const base = Math.max(+WK.ws || 0, cfg.ws || 0) || Date.now(), w = curWeek(base);
+  if(w !== WK.ws){ WK.ws = w; WK.items = WK.items.filter(e => e.t >= w); WK.idx = 0; wkSave(); draw(false); }
+}
+let wkT = 0;
+function wkSave(){
+  store.set(WKEY, { ws: WK.ws, items: WK.items });
+  clearTimeout(wkT); wkT = setTimeout(() => fetch('/pub/' + cfg.topic + '-week', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ ws: WK.ws, items: WK.items, t: Date.now() }) }).catch(() => {}), 2000);
+}
+function addWeek(g){
+  wkCheck();
+  const now = Date.now(), key = (g.donor || '') + '|' + g.gift, n = +g.count || 1;
+  let i = WK.items.findIndex(e => (e.donor || '') + '|' + e.gift === key);
+  if(i < 0){ WK.items.push({ donor:g.donor, gift:g.gift, count:0, coins:+g.coins || 0, img:g.img, avatar:g.avatar, t:now }); i = WK.items.length - 1; }
+  const e = WK.items[i]; e.count += n; e.t = now; e.coins = +g.coins || e.coins; e.img = g.img || e.img; e.avatar = g.avatar || e.avatar;
+  if(WK.items.length > 300) WK.items.splice(0, WK.items.length - 300);
+  WK.idx = WK.items.indexOf(e); wkLast = now; wkSave(); draw(true); hit();
+}
+let wkLast = 0;
+if(cfg.wk){
+  wkCheck();
+  // turns: a few seconds each, then the next one in line
+  setInterval(() => { if(WK.items.length < 2 || Date.now() - wkLast < 2000) return; WK.idx = (WK.idx + 1) % WK.items.length; wkLast = Date.now(); draw(true); }, 500);
+  setInterval(wkCheck, 60e3);
+  // the server's copy, in case this browser forgot its list
+  const ws0 = new EventSource('/sub/' + cfg.topic + '-week');
+  ws0.onmessage = e => { ws0.close(); let m; try { m = JSON.parse(e.data); } catch(err) { return; }
+    if(m && Array.isArray(m.items) && +m.ws >= WK.ws && curWeek(m.ws) === m.ws && m.items.length > WK.items.length){ WK.ws = +m.ws; WK.items = m.items; store.set(WKEY, { ws: WK.ws, items: WK.items }); draw(false); } };
+  setTimeout(() => ws0.close(), 15000);
+  // "start the week from today" on the site
+  const ctl = new EventSource('/sub/' + cfg.topic + '-ctl');
+  ctl.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; }
+    if(m && m.act === 'week' && +m.ws > (WK.ws || 0) && +m.ws > (cfg.ws || 0) - 1 && +m.ws !== WK.ws){ WK.ws = curWeek(+m.ws); WK.items = WK.items.filter(x => x.t >= WK.ws); WK.idx = 0; wkSave(); draw(false); } };
+}
 function isBig(g){
   const coins = +g.coins || 0;
   return true; // every gift counts; addBig keeps only the biggest
@@ -295,7 +335,7 @@ let es = null, poll = 0, retry = 0, connected = false;
 function listen(){
   if(es) return;
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
-  es.onmessage = e => { let g; try { g = JSON.parse(e.data); } catch(err) { return; } if(g && g.gift){ addBig(g); ding(); } };
+  es.onmessage = e => { let g; try { g = JSON.parse(e.data); } catch(err) { return; } if(g && g.gift){ if(cfg.wk) addWeek(g); else addBig(g); ding(); } };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
 const say = (t, ok) => { const s = $('status'); if(s){ s.textContent = t; s.classList.toggle('ok', !!ok); } const m = $('liveMsg'); if(m) m.textContent = t; document.body.classList.toggle('on', !!ok); };

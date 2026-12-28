@@ -32,7 +32,7 @@ const okTopic = t => /^glowup[a-z0-9]{6,40}$/.test(t);
 
 // --- relay: topic -> { last, subs:Set<res> } ---
 const chans = new Map();
-const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts|-ctl|-state)?$/.test(c); // -ctl / -state: the subathon timer's controls and its time
+const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts|-ctl|-state|-week)?$/.test(c); // -ctl / -state: the subathon timer's controls and its time
 const chan = c => { let x = chans.get(c); if (!x) { x = { last: null, subs: new Set(), at: Date.now() }; chans.set(c, x); } return x; };
 let subCount = 0;
 function broadcast(c, text, keep) {
@@ -247,7 +247,7 @@ http.createServer(async (req, res) => {
     if (m[1] === 'pub') {
       if (req.method !== 'POST' || c.endsWith('-gifts')) return send(res, 405, { state: 'method' });
       let body = '';
-      req.on('data', d => { body += d; if (body.length > 16384) req.destroy(); });
+      req.on('data', d => { body += d; if (body.length > (c.endsWith('-week') ? 262144 : 16384)) req.destroy(); });
       req.on('end', () => { broadcast(c, body, true); send(res, 200, { ok: true }); });
       return;
     }
