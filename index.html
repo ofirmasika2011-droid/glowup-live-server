@@ -3534,10 +3534,9 @@ const skUnit = e => e === 'fish' || e === 'shield' ? 'שניות' : e === 'plus'
 const skNoNum = e => e === 'unshield' || e === 'reset' || e === 'tele';
 // the gifts from your picture (left: help, right: hurt)
 const SK_PRESET = () => ([
-  { k:'g', a:'Rose', e:'boost', n:3 }, { k:'g', a:'Finger Heart', e:'boost', n:20 }, { k:'g', a:'Rosa', e:'boost', n:30 }, { k:'g', a:'Doughnut', e:'boost', n:150 },
-  { k:'g', a:'Hat and Mustache', e:'boost', n:300 }, { k:'g', a:'Hearts', e:'boost', n:500 }, { k:'g', a:'Money Gun', e:'plus', n:1 },
-  { k:'g', a:'GG', e:'back', n:3 }, { k:'g', a:'Overreact', e:'back', n:20 }, { k:'g', a:'Friendship Necklace', e:'back', n:30 }, { k:'g', a:'Perfume', e:'back', n:150 },
-  { k:'g', a:'Sunglasses', e:'back', n:500 }, { k:'g', a:'Galaxy', e:'reset', n:1 }, { k:'g', a:'Mishka Bear', e:'minus', n:1 }, { k:'g', a:'Boxing Gloves', e:'unshield', n:1 }, { k:'g', a:'Butterfly', e:'tele', n:1 }
+  { k:'g', a:'Rose', e:'boost', n:5 }, { k:'g', a:'Finger Heart', e:'boost', n:25 }, { k:'g', a:'Rosa', e:'boost', n:35 }, { k:'g', a:'Galaxy', e:'plus', n:1 },
+  { k:'g', a:'GG', e:'back', n:5 }, { k:'g', a:'Spinning Soccer', e:'back', n:25 }, { k:'g', a:'Journey Pass', e:'back', n:35 }, { k:'g', a:'Hand Heart', e:'back', n:65 },
+  { k:'g', a:'Watermelon Love', e:'minus', n:1 }
 ]).map(r => Object.assign({}, r));
 const skUrl = () => {
   if(!st.user) return '';
@@ -3613,8 +3612,8 @@ $('skGreen').addEventListener('change', () => { sk.green = $('skGreen').checked;
 $('skRp').addEventListener('change', () => { sk.rp = $('skRp').checked; persist(); skDraw(); });
 $('skWins').addEventListener('input', () => { sk.wins = +$('skWins').value; persist(); skDraw(); });
 $('skPreset').addEventListener('click', () => {
-  sk.rules = SK_PRESET(); sk.rp = false; if(sk.dist < 1000) sk.dist = 1000; persist(); skRows(); skDraw();
-  $('skPresetMsg').textContent = 'הוגדרו ' + sk.rules.length + ' מתנות מהתמונה, הגבעה הוארכה ל־1,000 מטר ורשימת המתנות על המסך הוסתרה (יש לך את התמונה). אפשר לשנות כל שורה.';
+  sk.rules = SK_PRESET(); sk.rp = false; sk.dist = 300; persist(); skRows(); skDraw();
+  $('skPresetMsg').textContent = 'הוגדרו ' + sk.rules.length + ' מתנות מהתמונה, גבעה של 300 מטר, ורשימת המתנות על המסך הוסתרה (יש לך את התמונה). אפשר לשנות כל שורה.';
 });
 $('skAdd').addEventListener('click', () => { if(sk.rules.length >= 24) return; sk.rules.push({ k:'l', a:'50', e:'back', n:3 }); persist(); skRows(); skDraw(); });
 $('skOpen').addEventListener('click', e => {
