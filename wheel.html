@@ -72,7 +72,7 @@ function createWheel(cv, opt){
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(flip ? mid + Math.PI : mid);
       ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.textAlign = flip ? 'left' : 'right';
       const t = fitText(items[i] || '', R * 0.68, Math.round(W * 0.055)), x = flip ? -R * 0.92 : R * 0.92;
-      ctx.lineWidth = Math.max(3, W * 0.012); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
+      ctx.lineWidth = Math.max(2, W * 0.005); ctx.strokeStyle = '#000a'; ctx.strokeText(t, x, 0);
       ctx.fillStyle = '#fff'; ctx.fillText(t, x, 0); ctx.restore();
     }
     // lights on the rim
