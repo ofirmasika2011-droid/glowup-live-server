@@ -1196,9 +1196,10 @@ nav .acts{margin-inline-start:auto}
         <h3>הגבעה</h3>
         <label for="skDist"><span>אורך הגבעה: <span id="skDistV"></span> מטר</span><input id="skDist" type="range" min="30" max="3000" step="10"></label>
         <fieldset class="fxseg"><legend>כמה מהר הוא גולש</legend>
-          <label><input type="radio" name="skSp" value="1.3"><span>מהר</span></label>
-          <label><input type="radio" name="skSp" value="0.8"><span>רגיל</span></label>
-          <label><input type="radio" name="skSp" value="0.5"><span>לאט</span></label>
+          <label><input type="radio" name="skSp" value="6"><span>מהיר מאוד</span></label>
+          <label><input type="radio" name="skSp" value="4"><span>מהר</span></label>
+          <label><input type="radio" name="skSp" value="2.5"><span>רגיל</span></label>
+          <label><input type="radio" name="skSp" value="1.5"><span>לאט</span></label>
         </fieldset>
         <p class="hint" id="skTime"></p>
         <label for="skTitle">כותרת למעלה (לא חובה)<input id="skTitle" type="text" maxlength="30"></label>
@@ -3526,9 +3527,11 @@ function createSki(cv, opt){
 /*SKI ENGINE END*/
 {
 const SKBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const sk = st.sk = Object.assign({ dist:100, sp:0.8, title:'', again:15, green:false, rp:true, wins:6, topic:'',
+const sk = st.sk = Object.assign({ dist:100, sp:2.5, title:'', again:15, green:false, rp:true, wins:6, topic:'',
   rules:[{ k:'l', a:'20', e:'fish', n:3 }, { k:'g', a:'Rose', e:'back', n:10 }, { k:'f', a:'', e:'back', n:5 }] }, st.sk || {});
 if(!/^glowup[a-z0-9]{6,40}$/.test(sk.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); sk.topic = 'glowupsk' + Array.from(a, b => (b % 36).toString(36)).join(''); }
+// old (slower) speeds move up to the new ones
+if(!/^(6|4|2\.5|1\.5)$/.test(String(sk.sp))) sk.sp = +sk.sp >= 1.3 ? 4 : +sk.sp >= 0.8 ? 2.5 : 1.5;
 const SKEFF = { boost:'🚀 קדימה (מטרים)', back:'⛄ אחורה (מטרים)', fish:'🐟 דגים: עוצר אותו', plus:'🏆 ניצחון נוסף', minus:'💔 מוריד ניצחון', shield:'🛡️ מגן', unshield:'🥊 מבטל מגן', reset:'🌀 חזרה להתחלה', tele:'✨ קפיצה למקום אקראי' };
 const skUnit = e => e === 'fish' || e === 'shield' ? 'שניות' : e === 'plus' || e === 'minus' ? 'ניצחונות' : 'מטר';
 const skNoNum = e => e === 'unshield' || e === 'reset' || e === 'tele';

@@ -341,7 +341,7 @@ function createSki(cv, opt){
     S.steer += (want - S.steer) * Math.min(1, dt * 8);
     if(S.air <= 0) S.x = Math.max(-LANE, Math.min(LANE, S.x + S.steer * dt * 3.2));
     S.lean = S.steer * 0.35;
-    const mult = MODE === 'play' ? (S.keys.up ? 1.8 : S.keys.down ? 0.4 : 1) : 1;
+    const mult = MODE === 'play' ? (S.keys.up ? 2.6 : S.keys.down ? 0.4 : 1) : 1;
     if(can) S.target = Math.min(S.dist, S.target + S.speed * dt * mult * (t < S.boostUntil ? 2.4 : 1));
     S.pos += (S.target - S.pos) * Math.min(1, dt * 5);
     // rocks and snowmen
@@ -412,7 +412,7 @@ const PLAY = Q.get('play') === '1', VIEW = Q.get('show') === '1' && !PLAY; // PL
 if(!PLAY && !VIEW){ location.replace('/#ski'); }
 if(PLAY) document.body.classList.add('play'); else document.body.classList.add('view');
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
-const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', dist:num(Q.get('dist'), 100, 20, 1000), speed:num(Q.get('sp'), 0.8, 0.2, 5),
+const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', dist:num(Q.get('dist'), 100, 20, 1000), speed:num(Q.get('sp'), 2.5, 0.2, 12),
   title:Q.get('title') || '', green:Q.get('green') === '1', sv:num(Q.get('sv'), 80, 0, 100) / 100, again:num(Q.get('again'), 15, 0, 600) };
 // rules: kind~arg~effect~amount~label   (kind: l = every N likes, g = a gift, f = a new follower; effect: fish / back / boost)
 const RULES = (Q.get('r') || 'l~20~fish~3|g~Rose~back~10~ורד').split('|').slice(0, 24).map(x => { const [k, a, e, n, l] = x.split('~'); return { k, a: a || '', e, n: num(n, e === 'fish' ? 3 : e === 'shield' ? 15 : e === 'plus' || e === 'minus' ? 1 : 5, 0.5, 10000), l: l || a || '' }; })
