@@ -131,5 +131,20 @@ async function start(){
 if(Q.get('show') === '1') start();
 }
 </script>
+<script>
+// never cut off: if anything sticks out of the LIVE Studio frame (more names, longer names, a resized source), shrink it to fit
+(function(){
+  const el = document.getElementById('goal'), V = '--gs'; if(!el) return;
+  setInterval(() => {
+    if(el.hidden || document.body.classList.contains('panel')) return;
+    const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const W = innerWidth, H = innerHeight;
+    if(r.left >= 2 && r.top >= 0 && r.right <= W - 2 && r.bottom <= H - 2) return;
+    const f = Math.min((W - 8) / r.width, (H - 8) / Math.max(1, r.height + Math.max(0, -r.top)), 1);
+    const k = parseFloat(el.style.getPropertyValue(V)) || 1;
+    if(f < 0.995) el.style.setProperty(V, k * f * 0.98);
+  }, 400);
+})();
+</script>
 </body>
 </html>
