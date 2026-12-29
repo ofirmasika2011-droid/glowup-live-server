@@ -6,6 +6,7 @@
 <title>סופר עוקבים</title>
 <style>
 @font-face{font-family:AdapterPloni;src:url(/fonts/adapter-ploni.woff2) format('woff2');font-display:block}
+@font-face{font-family:TelAvivNum;src:url(/fonts/telaviv-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002B-002E}
 @font-face{font-family:FredokaNum;src:url(/fonts/fredoka-num.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0030-0039,U+002B-002E}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 body.green{background:#00ff00}
@@ -19,11 +20,11 @@ body.green{background:#00ff00}
 .fc .nm{font:400 40px/1.15 AdapterPloni,Rubik,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fc .hd{margin-top:2px;font:400 24px/1.2 AdapterPloni,sans-serif;color:#aab4c8;-webkit-text-stroke:3px #151515;paint-order:stroke fill;direction:ltr}
 .fc .numrow{position:relative;display:inline-block;margin-top:6px}
-.fc .num{font:700 128px/1 FredokaNum,AdapterPloni,sans-serif;color:var(--nc);direction:ltr;letter-spacing:1px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 4px color-mix(in srgb,var(--nc) 70%,transparent),0 0 16px var(--gc),0 0 34px color-mix(in srgb,var(--gc) 60%,transparent)}
+.fc .num{font:400 128px/1 TelAvivNum,AdapterPloni,sans-serif;color:var(--nc);direction:ltr;letter-spacing:1px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 4px color-mix(in srgb,var(--nc) 70%,transparent),0 0 16px var(--gc),0 0 34px color-mix(in srgb,var(--gc) 60%,transparent)}
 .fc .plus{position:absolute;top:2px;right:-58px;background:var(--gc);color:#fff;font:700 26px/1 FredokaNum,AdapterPloni,sans-serif;padding:8px 11px 6px;border-radius:12px;-webkit-text-stroke:3px #151515;paint-order:stroke fill;box-shadow:0 0 14px var(--gc);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s;direction:ltr}
 .fc .plus.on{opacity:1;transform:scale(1)}
 .fc .lb{margin-top:2px;font:400 30px/1 AdapterPloni,sans-serif;letter-spacing:6px;color:var(--gc);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 12px color-mix(in srgb,var(--gc) 60%,transparent)}
-.fc .vw{margin-top:16px;display:inline-flex;align-items:center;gap:10px;direction:ltr;font:700 32px/1 FredokaNum,AdapterPloni,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill}
+.fc .vw{margin-top:16px;display:inline-flex;align-items:center;gap:10px;direction:ltr;font:400 32px/1 TelAvivNum,AdapterPloni,sans-serif;color:#fff;-webkit-text-stroke:3px #151515;paint-order:stroke fill}
 .fc .vw svg{width:34px;height:34px;fill:#ff3b6b;stroke:#151515;stroke-width:1.4;paint-order:stroke fill}
 .fc.nov .vw{display:none}
 .fc.pop .num{animation:fcpop .45s ease}
