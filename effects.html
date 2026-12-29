@@ -43,6 +43,18 @@ button,input{font:inherit;color:inherit}
 .card .pill.gem{display:grid;justify-items:center;gap:calc(var(--gs) * .35);width:auto;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-self:center}
 .card .pill.gem .shine{display:none}
 .gem .ggem{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
+/* design 1: the middle swaps between the gift (moving) and the donor's picture with gold rays */
+.gst{position:relative;width:calc(var(--gs) * 6.4);height:calc(var(--gs) * 6.4);display:grid;place-items:center}
+.gst .gry{position:absolute;inset:-14%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd76b 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);opacity:.28;animation:gspin 9s linear infinite;transition:opacity .5s;pointer-events:none}
+.gst .ggem{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;transition:opacity .45s,transform .55s cubic-bezier(.2,1.3,.4,1);animation:gfloat 2.6s ease-in-out infinite;display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
+.gst .gface{position:absolute;width:76%;height:76%;border-radius:50%;object-fit:cover;background:#3a2a10;color:#fff;display:grid;place-items:center;font:400 calc(var(--gs) * 2.6) AdapterPloni,Adapter,Rubik,sans-serif;box-shadow:0 0 0 calc(var(--gs) * .22) #f5c02a,0 0 0 calc(var(--gs) * .34) #6b4a08,0 0 calc(var(--gs) * 1.4) #ffd76bcc;opacity:0;transform:scale(.3) rotate(-25deg);transition:opacity .4s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.gst .gsp{position:absolute;width:calc(var(--gs) * .5);height:calc(var(--gs) * .5);background:radial-gradient(circle,#fff 0 18%,#ffe9a8 30%,transparent 62%);animation:gtw 1.8s ease-in-out infinite;pointer-events:none}
+.gst.face .ggem{opacity:0;transform:scale(1.6)}
+.gst.face .gface{opacity:1;transform:none}
+.gst.face .gry{opacity:.95}
+@keyframes gspin{to{transform:rotate(360deg)}}
+@keyframes gfloat{0%,100%{transform:translateY(0) scale(1) rotate(-3deg);filter:drop-shadow(0 6px 10px #0009) brightness(1)}50%{transform:translateY(-7%) scale(1.07) rotate(3deg);filter:drop-shadow(0 0 calc(var(--gs) * .9) #ffd76bcc) brightness(1.18)}}
+@keyframes gtw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
 .gem .grow{display:flex;align-items:center;gap:calc(var(--gs) * .4);max-width:94vw}
 .gem .gav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;flex:none;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 2px #fff,0 3px 8px #0007;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Adapter,Rubik,sans-serif;color:#fff}
 .gem .gwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .12) #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em;padding:2px 4px}
@@ -233,9 +245,14 @@ function draw(fresh){
 function drawGem(pill, e){
   pill.className = 'pill gem' + (e ? '' : ' wait');
   if(!e){ pill.append(el('span', 'gwho', 'מחכים למתנה הראשונה…')); return; }
-  pill.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'));
-  const row = el('div', 'grow'), first = (e.donor||'?').trim().slice(0,1).toUpperCase();
-  row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
+  const first = (e.donor||'?').trim().slice(0,1).toUpperCase();
+  const gs = el('div', 'gst'); gs.dataset.av = '1'; gs.append(el('span', 'gry'));
+  for(const [x, y, d] of [[8,18,0],[84,12,.6],[90,70,1.1],[12,78,.3],[50,2,.9],[48,92,1.4]]){ const sp = el('span', 'gsp'); sp.style.cssText = `left:${x}%;top:${y}%;animation-delay:${d}s`; gs.append(sp); }
+  gs.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'), img(e.avatar, 'gface', first) || el('span', 'gface', first));
+  const old = document.querySelector('.gst'); if(old && old.dataset.key === (e.donor || '') + '|' + e.gift){ gs.dataset.n = old.dataset.n; gs.className = old.className; }
+  gs.dataset.key = (e.donor || '') + '|' + e.gift;
+  pill.append(gs);
+  const row = el('div', 'grow');
   if(cfg.fname) row.append(el('span', 'gwho', e.donor || 'צופה'));
   pill.append(row);
   const c = el('div', 'gcoins'); c.append(el('span', 'coin'), el('span', 'n', worth(e).toLocaleString('en-US')), el('span', '', 'מטבעות'));
@@ -301,6 +318,8 @@ if(cfg.wk){
   ctl.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; }
     if(m && m.act === 'week' && +m.ws > (WK.ws || 0) && +m.ws > (cfg.ws || 0) - 1 && +m.ws !== WK.ws){ WK.ws = curWeek(+m.ws); WK.items = WK.items.filter(x => x.t >= WK.ws); WK.idx = 0; wkSave(); draw(false); } };
 }
+// design 1: every few seconds the middle swaps between the gift and the donor's picture
+setInterval(() => { for(const s of document.querySelectorAll('.gst')){ const n = (+s.dataset.n || 0) + 1; s.dataset.n = n; s.classList.toggle('face', n % 5 >= 3 && s.dataset.av === '1'); } }, 900);
 function isBig(g){
   const coins = +g.coins || 0;
   return true; // every gift counts; addBig keeps only the biggest
