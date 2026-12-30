@@ -46,7 +46,7 @@ body.green{background:#00ff00}
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
-const cfg = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', lb:Q.get('lb') || 'FOLLOWERS',
+const cfg = { fb: Q.get('fb') == null ? null : Math.max(0, Math.round(+Q.get('fb') || 0)), user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', lb:Q.get('lb') || 'FOLLOWERS',
   nc:hex(Q.get('nc'), '#eafcff'), gc:hex(Q.get('gc'), '#4fc8ff'), card:Q.get('card') !== '0', vw:Q.get('vw') !== '0', green:Q.get('green') === '1' };
 if(cfg.green) document.body.classList.add('green');
 const fc = $('fc'); fc.style.setProperty('--nc', cfg.nc); fc.style.setProperty('--gc', cfg.gc);
@@ -78,6 +78,11 @@ function setNum(n, pop){
 }
 let likes = 0; function setLikes(n){ n = +n || 0; if(n < likes) return; likes = n; $('vn').textContent = fmt(n); }
 let plusN = 0, plusT = 0;
+// the follower count you typed on the site + everyone who followed since (kept through reloads)
+const FKEY = 'glowup-fcF|' + cfg.topic + '|' + cfg.fb;
+let fcF = { n: cfg.fb || 0, seen: [] }; try { const x = JSON.parse(localStorage.getItem(FKEY) || 'null'); if(x && typeof x.n === 'number') fcF = x; } catch(e) {}
+const fcSave = () => { try { localStorage.setItem(FKEY, JSON.stringify({ n: fcF.n, seen: fcF.seen.slice(-2000) })); } catch(e) {} };
+if(cfg.fb != null) setTimeout(() => setNum(fcF.n), 0);
 function plus(){ plusN++; $('plus').textContent = '+' + plusN; $('plus').classList.add('on'); clearTimeout(plusT); plusT = setTimeout(() => { $('plus').classList.remove('on'); plusN = 0; }, 3000); }
 
 // ---- connection to the live ----
@@ -87,7 +92,9 @@ function listen(){
   if(es || !cfg.topic) return;
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
   es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !(+m.t > Date.now() - 60000)) return;
-    if(m.kind === 'follow'){ plus(); setNum(Math.max(target + 1, +m.followers || 0), true); }
+    if(m.kind === 'follow'){
+      if(cfg.fb != null){ const id = String(m.handle || m.who || '').toLowerCase(); if(id && id !== 'test'){ if(fcF.seen.includes(id)) return; fcF.seen.push(id); } fcF.n++; fcSave(); plus(); setNum(fcF.n, true); }
+      else { plus(); setNum(Math.max(target + 1, +m.followers || 0), true); } }
     else if(m.kind === 'likes' && +m.total) setLikes(m.total); };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
@@ -99,7 +106,7 @@ async function status(){
     misses = 0;
     if(s.name){ $('nm').textContent = s.name; }
     setAv(s.avatar, s.name || cfg.user);
-    if(+s.followersNow) setNum(Math.max(+s.followersNow, plusN ? target : 0));
+    if(cfg.fb == null && +s.followersNow) setNum(Math.max(+s.followersNow, plusN ? target : 0));
     if(+s.totalLikes) setLikes(s.totalLikes);
     fit();
   } catch(e) {}

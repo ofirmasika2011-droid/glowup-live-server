@@ -184,7 +184,7 @@ async function start(user, topic) {
     const n = Math.max(1, Math.min(100000, +d.count || +d.likeCount || 1));
     const e = room.likers.get(id) || { name: '', avatar: '', likes: 0 };
     e.likes += n; e.name = u.nickname || u.uniqueId || e.name; room.likeAdd = (room.likeAdd || 0) + n;
-    room.totalLikes = Math.max((room.totalLikes || 0) + n, +d.totalLikeCount || 0);
+    { const tl = +(d.total ?? d.totalLikeCount ?? 0) || 0; room.totalLikes = tl ? Math.max(tl, room.totalLikes || 0) : (room.totalLikes || 0) + n; } // TikTok's own running total for the live (field is called "total" now)
     if (!e.avatar) e.avatar = avatarOf(u);
     room.likers.set(id, e); room.last = Date.now();
     if (room.likers.size > 5000) { const keep = [...room.likers.entries()].sort((a, b) => b[1].likes - a[1].likes).slice(0, 1000); room.likers = new Map(keep); }
