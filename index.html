@@ -3768,6 +3768,25 @@ $('fxLiveBtn').addEventListener('click', e => { syncTop(); if(!$('fxLiveBtn').hr
 for(const id of Object.values(PAGE_BTN)) new MutationObserver(syncTop).observe($(id), { attributes:true, attributeFilter:['href'] });
 addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop, 0);
 }
+// ---------- "חיבור ללייב" connects right here, without opening another tab ----------
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('a.fxlivebtn'); if(!b || !b.href || IN_CLAUDE || OFFLINE) return;
+  let u, t; try { const q = new URL(b.href).searchParams; u = q.get('u'); t = q.get('t'); } catch(err) { return; }
+  if(!u || !t) return;
+  e.preventDefault();
+  if(b.dataset.busy) return; b.dataset.busy = '1';
+  const label = b.dataset.label || (b.dataset.label = b.textContent);
+  b.textContent = 'מתחבר…';
+  let ok = false;
+  try {
+    const qs = `?user=${encodeURIComponent(u)}&topic=${encodeURIComponent(t)}`;
+    let r = await (await fetch('/start' + qs)).json(); ok = r.state === 'connected';
+    for(let i = 0; !ok && i < 5 && (r.state === 'connecting'); i++){ await new Promise(z => setTimeout(z, 1500)); r = await (await fetch('/status' + qs)).json(); ok = r.state === 'connected'; }
+  } catch(err) {}
+  b.textContent = ok ? '✓ מחובר ללייב' : 'לא מחובר, נסו שוב';
+  dispatchEvent(new Event('glowup-user'));
+  setTimeout(() => { b.textContent = label; delete b.dataset.busy; }, ok ? 4000 : 3000);
+});
 sndMount();
 drawAll(); drawRules(); routeLive();
 }
