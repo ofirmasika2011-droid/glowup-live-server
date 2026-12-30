@@ -426,7 +426,7 @@ nav .acts{margin-inline-start:auto}
 .tc .tcr:nth-child(1) .tcb{background:radial-gradient(circle at 35% 30%,#ffe680,#f0a500 70%);color:#1a1100;-webkit-text-stroke:0}
 .tc .tcr:nth-child(2) .tcb{background:radial-gradient(circle at 35% 30%,#ffffff,#b9c3d4 70%);color:#111;-webkit-text-stroke:0}
 .tc .tcr:nth-child(3) .tcb{background:radial-gradient(circle at 35% 30%,#ffc46b,#ef8a00 70%);color:#1a0d00;-webkit-text-stroke:0}
-.tc .tccr{position:absolute;left:-14px;top:-30px;width:54px;transform:rotate(-20deg);filter:drop-shadow(0 3px 2px #0007)}
+.tc .tccr{position:absolute;left:calc(-14px * var(--crk,1));top:calc(-30px * var(--crk,1));width:calc(54px * var(--crk,1));transform:rotate(-20deg);filter:drop-shadow(0 3px 2px #0007)}
 .tc .tct{display:grid;gap:2px;min-width:0;align-content:center;justify-items:start}
 .tc .tcn{font:400 30px/1.12 WozL,AdapterPloni,Adapter,Rubik,Heebo,sans-serif;color:var(--nc);-webkit-text-stroke:3px #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;text-align:left;padding:0 3px}
 .tc .tcl{display:flex;align-items:center;gap:8px;unicode-bidi:isolate;white-space:nowrap;font:400 32px/1 WozL,AdapterPloni,Adapter,Rubik,sans-serif;color:var(--lc);-webkit-text-stroke:3px #000;paint-order:stroke fill;direction:ltr}
@@ -1023,6 +1023,7 @@ nav .acts{margin-inline-start:auto}
             <label for="tlLc">צבע המספרים<input id="tlLc" type="color"></label>
           </div>
           <label for="tlSize"><span>גודל: <span id="tlSizeV"></span>%</span><input id="tlSize" type="range" min="50" max="160" step="5"></label>
+          <label for="tlCr"><span>גודל הכתר: <span id="tlCrV"></span>%</span><input id="tlCr" type="range" min="0" max="250" step="10"></label>
         </div>
         <div id="tlTableSet">
         <h3>צבעים</h3>
@@ -2623,21 +2624,21 @@ function tcGains(gains, prev, list){
 /*TLCROWN JS END*/
 {
 const TLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const tl = st.tl = Object.assign({ look:'crown', nc:'#fff200', lc:'#ffffff', size:100, n:10, bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
+const tl = st.tl = Object.assign({ look:'crown', nc:'#fff200', lc:'#ffffff', size:100, cr:100, n:10, bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false, topic:'' }, st.tl || {});
 if(tl.bg === '#1b1b1d'){ tl.bg = '#2e2656'; tl.n1 = '#c77dff'; tl.n2 = '#ffb347'; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(tl.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); tl.topic = 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const TLC = { tlBg:'bg', tlFr:'fr', tlN1:'n1', tlN2:'n2', tlHt:'ht' };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const SAMPLE = [['מסיקה כהן',15005],['Snoke Gamer',10536],['דנה לוי',7056],['אבי',1533],['יוסי מזרחי',830],['נועה',125],['Tal Ben',90],['רון',85],['שירה גולן',7],['Max',3]];
-const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); if(tl.look === 'table'){ p.set('look', 'table'); for(const k of Object.values(TLC)) p.set(k, tl[k]); } else { p.set('nc', tl.nc); p.set('lc', tl.lc); if(+tl.size !== 100) p.set('size', String(tl.size)); } if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
+const tlUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:tl.topic, n:String(tl.n) }); if(tl.look === 'table'){ p.set('look', 'table'); for(const k of Object.values(TLC)) p.set(k, tl[k]); } else { p.set('nc', tl.nc); p.set('lc', tl.lc); if(+tl.size !== 100) p.set('size', String(tl.size)); if(+tl.cr !== 100) p.set('cr', String(tl.cr)); } if(tl.green) p.set('green', '1'); return TLBASE + '/toplikes?' + p; };
 const TC_SAMPLE = [['מסיקה כהן',4538],['Rafael',3407],['roin',1089],['Ilay Fisher',972],['מלך הדג דגיגים',592],['נועה',310],['Tal Ben',190],['רון',85],['שירה גולן',37],['Max',8]];
 const tcG = new Map();
 function tlDraw(){
   const crown = tl.look !== 'table';
   document.querySelectorAll('[name=tlLook]').forEach(r => r.checked = r.value === (crown ? 'crown' : 'table'));
   $('tlCrownSet').hidden = !crown; $('tlTableSet').hidden = crown; $('tcStage').hidden = !crown; $('tlStage').hidden = crown;
-  $('tlNc').value = tl.nc; $('tlLc').value = tl.lc; $('tlSize').value = tl.size; $('tlSizeV').textContent = tl.size;
-  const tb = $('tcBox'); tb.style.setProperty('--nc', tl.nc); tb.style.setProperty('--lc', tl.lc); tb.style.setProperty('--tcs', Math.min(1, tl.size / 100));
+  $('tlNc').value = tl.nc; $('tlLc').value = tl.lc; $('tlSize').value = tl.size; $('tlSizeV').textContent = tl.size; $('tlCr').value = tl.cr; $('tlCrV').textContent = tl.cr === 0 ? '0 (בלי כתר)' : tl.cr;
+  const tb = $('tcBox'); tb.style.setProperty('--nc', tl.nc); tb.style.setProperty('--lc', tl.lc); tb.style.setProperty('--tcs', Math.min(1, tl.size / 100)); tb.style.setProperty('--crk', (+tl.cr / 100));
   tcRender(tb, TC_SAMPLE.slice(0, tl.n).map(([name, likes]) => ({ name, likes, avatar:'' })), { gains: tcG });
   const box = $('tlBox'); box.textContent = '';
   for(const id in TLC){ const k = TLC[id]; $(id).value = tl[k]; if(/^#[0-9a-f]{6}$/i.test(tl[k])) box.style.setProperty('--' + k, tl[k]); }
@@ -2662,6 +2663,7 @@ document.querySelectorAll('[name=tlLook]').forEach(r => r.addEventListener('chan
 $('tlNc').addEventListener('input', () => { tl.nc = $('tlNc').value; persist(); tlDraw(); });
 $('tlLc').addEventListener('input', () => { tl.lc = $('tlLc').value; persist(); tlDraw(); });
 $('tlSize').addEventListener('input', () => { tl.size = +$('tlSize').value; persist(); tlDraw(); });
+$('tlCr').addEventListener('input', () => { tl.cr = +$('tlCr').value; persist(); tlDraw(); });
 $('tlCopy').addEventListener('click', async () => {
   const u = tlUrl(); if(!u){ tlDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('tlMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
