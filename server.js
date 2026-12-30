@@ -4,7 +4,13 @@
 // (TikTok LIVE Studio): POST /pub/<topic> stores and broadcasts, GET /sub/<topic> is an event stream.
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
-import { TikTokLiveConnection, WebcastEvent, ControlEvent, SignConfig } from 'tiktok-live-connector';
+import { TikTokLiveConnection, WebcastEvent, ControlEvent, SignConfig, RoomIdRouteConfig } from 'tiktok-live-connector';
+// The paid Euler room lookup always answers 401 for us: skip it, one less request per try
+try { RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; } catch (e) {}
+// The last live number we connected to for each user. When TikTok blocks the lookup (403), we try this one.
+const knownRooms = new Map();
+// After a failed try, wait before asking TikTok again. Many pages asking every second is what gets the server blocked.
+const failUntil = new Map();
 
 const PORT = process.env.PORT || 3000;
 // The site itself is served from here too, so the page and the gift server share one address.
@@ -143,6 +149,8 @@ const topDonors = room => [...(room.donors || new Map()).values()].sort((a, b) =
 const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
+  const wait = failUntil.get(user) || 0;
+  if (!old && Date.now() < wait) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((wait - Date.now()) / 1000)} שניות` };
   let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
   const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
   if (old) {
@@ -202,7 +210,18 @@ async function start(user, topic) {
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
-    const state = await conn.connect(); room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`);
+    let state;
+    try { state = await conn.connect(); }
+    catch (e1) {
+      // TikTok refused to say which live this is: try the live we knew from before (the same live after a drop or a restart)
+      const k = knownRooms.get(user), m1 = String(e1?.message || e1);
+      if (!(k && Date.now() - k.t < 10 * 3600e3 && /Room ID|403|blocked|SIGI/i.test(m1))) throw e1;
+      console.log(`[${user}] lookup blocked, trying the known room ${k.id}`);
+      try { conn.options.fetchRoomInfoOnConnect = false; } catch (e) {}
+      state = await conn.connect(k.id);
+    }
+    room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`); failUntil.delete(user);
+    if (conn.roomId) knownRooms.set(user, { id: String(conn.roomId), t: Date.now() });
     if (room.roomId && String(conn.roomId) !== room.roomId){ room.likers = new Map(); room.donors = new Map(); } // a new live starts new likes and donations tables
     room.roomId = String(conn.roomId || '');
     rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
@@ -223,7 +242,8 @@ async function start(user, topic) {
     const msg = String(e?.message || e);
     room.state = /offline|not live|UserOffline/i.test(msg + e?.name) ? 'offline' : 'error';
     room.error = msg.slice(0, 200);
-    console.error(`[${user}] connect failed:`, msg);
+    console.error(`[${user}] connect failed:`, msg.split('\n')[0]);
+    failUntil.set(user, Date.now() + (/403|blocked|SIGI|Room ID/i.test(msg) ? 25e3 : 12e3)); // wait before the next try
     if (((room.likers && room.likers.size) || (room.donors && room.donors.size))) savedLikes.set(user, { likers: room.likers, donors: room.donors, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
   }
