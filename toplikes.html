@@ -194,7 +194,7 @@ const cfg = OVERLAY
   ? { user:(Q.get('u')||'').toLowerCase(), topic:Q.get('t')||'', n:+Q.get('n') || 10, look:Q.get('look') === 'table' ? 'table' : 'crown', nc:Q.get('nc') || DEF.nc, lc:Q.get('lc') || DEF.lc, size:Math.max(50, Math.min(200, +Q.get('size') || 100)), cr:Q.get('cr') == null ? 100 : Math.max(0, Math.min(250, +Q.get('cr') || 0)), title:DEF.title, bg:Q.get('bg') || DEF.bg, fr:Q.get('fr') || DEF.fr, n1:Q.get('n1') || DEF.n1, n2:Q.get('n2') || DEF.n2, ht:Q.get('ht') || DEF.ht, green:Q.get('green') === '1' }
   : Object.assign({ user:'', topic:newTopic() }, DEF, store.get('tl-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
-if(![3,5,10].includes(+cfg.n)) cfg.n = 10;
+cfg.n = Math.max(1, Math.min(10, Math.round(+cfg.n) || 10)); // any number of viewers from 1 to 10
 for(const k of COLS) if(!cfg[k]) cfg[k] = DEF[k];
 if(cfg.bg === '#1b1b1d') cfg.bg = DEF.bg;
 
