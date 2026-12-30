@@ -204,11 +204,12 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 addEventListener('resize', () => { if(OVERLAY) draw(); });
 const gains = new Map();
+const holder = n => Array.from({ length: n }, (_, i) => ({ name: i ? '—' : 'אין עדיין לייקים', likes: 0, avatar: '' })); // same look and size before the first like
 function draw(){
   const crown = cfg.look !== 'table';
   $('tc').hidden = !crown; $('tl').hidden = crown;
   if(crown){
-    const list = top.slice(0, cfg.n), ts = $('tc').style;
+    const list = top.length ? top.slice(0, cfg.n) : holder(cfg.n), ts = $('tc').style;
     if(/^#[0-9a-f]{6}$/i.test(cfg.nc || '')) ts.setProperty('--nc', cfg.nc); if(/^#[0-9a-f]{6}$/i.test(cfg.lc || '')) ts.setProperty('--lc', cfg.lc);
     // fill the LIVE Studio source (sized for the full list), so making it smaller there keeps it sharp
     const fullH = 44 + 110 + (cfg.n - 1) * 90 + 10;
@@ -220,8 +221,7 @@ function draw(){
   const c = $('tl').style; for(const k of COLS) if(/^#[0-9a-f]{6}$/i.test(cfg[k] || '')) c.setProperty('--' + k, cfg[k]);
   $('ttl').textContent = cfg.title;
   const rows = $('rows'); rows.textContent = '';
-  const list = top.slice(0, cfg.n);
-  if(!list.length){ rows.append(el('div', 'wait', 'מחכים ללייקים…')); return; }
+  const list = top.length ? top.slice(0, cfg.n) : holder(cfg.n);
   list.forEach((e, i) => {
     const r = el('div', 'r');
     const key = e.name + '|' + (e.avatar || '');
