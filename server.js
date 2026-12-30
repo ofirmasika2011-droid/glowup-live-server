@@ -11,6 +11,8 @@ try { RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; } catch (e) {}
 const knownRooms = new Map();
 // After a failed try, wait before asking TikTok again. Many pages asking every second is what gets the server blocked.
 const failUntil = new Map();
+const failCount = new Map(); // failed tries in a row per user: the wait grows 30s, 1m, 2m, 4m, then every 5m
+let blockedUntil = 0, blockedHits = 0; // when TikTok blocks the server, everyone waits together (so the block can lift)
 
 const PORT = process.env.PORT || 3000;
 // The site itself is served from here too, so the page and the gift server share one address.
@@ -150,7 +152,8 @@ const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
   const wait = failUntil.get(user) || 0;
-  if (!old && Date.now() < wait) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((wait - Date.now()) / 1000)} שניות` };
+  const until = Math.max(wait, blockedUntil);
+  if (!old && Date.now() < until) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((until - Date.now()) / 1000)} שניות` };
   let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
   const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
   if (old) {
@@ -220,7 +223,7 @@ async function start(user, topic) {
       try { conn.options.fetchRoomInfoOnConnect = false; } catch (e) {}
       state = await conn.connect(k.id);
     }
-    room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`); failUntil.delete(user);
+    room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`); failUntil.delete(user); failCount.delete(user); blockedHits = 0;
     if (conn.roomId) knownRooms.set(user, { id: String(conn.roomId), t: Date.now() });
     if (room.roomId && String(conn.roomId) !== room.roomId){ room.likers = new Map(); room.donors = new Map(); } // a new live starts new likes and donations tables
     room.roomId = String(conn.roomId || '');
@@ -243,7 +246,9 @@ async function start(user, topic) {
     room.state = /offline|not live|UserOffline/i.test(msg + e?.name) ? 'offline' : 'error';
     room.error = msg.slice(0, 200);
     console.error(`[${user}] connect failed:`, msg.split('\n')[0]);
-    failUntil.set(user, Date.now() + (/403|blocked|SIGI|Room ID/i.test(msg) ? 25e3 : 12e3)); // wait before the next try
+    const blocked = /403|blocked|SIGI|Room ID|Rate Limited|rate_limit/i.test(msg), k = (failCount.get(user) || 0) + 1; failCount.set(user, k);
+    failUntil.set(user, Date.now() + (blocked ? Math.min(300e3, 30e3 * 2 ** (k - 1)) : 15e3)); // wait longer after each failed try
+    if (blocked && ++blockedHits >= 3) { blockedUntil = Date.now() + 120e3; blockedHits = 0; console.log('TikTok is blocking the server: everyone waits 2 minutes'); }
     if (((room.likers && room.likers.size) || (room.donors && room.donors.size))) savedLikes.set(user, { likers: room.likers, donors: room.donors, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
   }
