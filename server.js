@@ -22,7 +22,6 @@ const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only o
 const SKI = page(['./ski.html']); // "משחק עם הצופים": a flamingo skis down a hill, viewers get in his way
 const ALERTS = page(['./alerts.html']);
 const FCOUNT = page(['./followcount.html']); // follower counter (in the follower alerts page) // "התראות עוקב": new-follower alert for TikTok LIVE Studio
-const GOAL = page(['./goal.html']); // "מטרת תרומות": gift goal bar for TikTok LIVE Studio
 const MAX_ROOMS = +(process.env.MAX_ROOMS || 100);
 if (process.env.EULER_API_KEY) SignConfig.apiKey = process.env.EULER_API_KEY;
 
@@ -312,10 +311,6 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/alerts' || url.pathname === '/alerts.html') && ALERTS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(ALERTS);
-  }
-  if ((url.pathname === '/goal' || url.pathname === '/goal.html') && GOAL && req.method === 'GET') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(GOAL);
   }
   if ((url.pathname === '/toplikes' || url.pathname === '/toplikes.html') && TOPLIKES && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
