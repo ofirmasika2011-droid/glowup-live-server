@@ -11,6 +11,8 @@ try { RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; } catch (e) {}
 const knownRooms = new Map();
 // After a failed try, wait before asking TikTok again. Many pages asking every second is what gets the server blocked.
 const failUntil = new Map();
+// Euler answers "Premium Feature" to the by-username route on the free plan: try it only when EULER_BY_USER=1 (a paid plan)
+const byUserOk = process.env.EULER_BY_USER === '1';
 // Connect by username through Euler (no room lookup at TikTok, which is what TikTok blocks).
 // The library only knows "connect to room X", so a fake room "U:<user>" is sent to Euler's by-username route instead.
 async function connectByUser(conn, user) {
@@ -233,7 +235,7 @@ async function start(user, topic) {
       // TikTok refused to say which live this is: try the live we knew from before (the same live after a drop or a restart)
       const k = knownRooms.get(user), m1 = String(e1?.message || e1);
       if (!/Room ID|403|blocked|SIGI/i.test(m1)) throw e1;
-      try { console.log(`[${user}] lookup blocked, connecting by username`); state = await connectByUser(conn, user); }
+      try { if (!byUserOk) throw new Error('by-username needs a paid Euler plan'); console.log(`[${user}] lookup blocked, connecting by username`); state = await connectByUser(conn, user); }
       catch (e2) {
         console.log(`[${user}] by username failed:`, String(e2?.message || e2).split('\n')[0].slice(0, 200));
         if (!(k && Date.now() - k.t < 10 * 3600e3)) throw e1;
