@@ -201,12 +201,13 @@ async function start(user, topic) {
     const fu = d.user || {}; const who = fu.nickname || fu.uniqueId || '';
     const avatar = avatarOf(fu);
     console.log(`[${user}] follow from ${who} (followers now ${now || '?'})`);
+    room.lastFollower = who;
     const msg = { kind: 'follow', who, handle: fu.uniqueId || '', avatar, followers: room.followersNow || 0, follows: room.follows, t: Date.now() };
     for (const t of room.topics) publish(t, msg);
   });
   // How many are watching now (TikTok sends it every few seconds)
   conn.on(WebcastEvent.ROOM_USER, d => {
-    const n = +(d.viewerCount ?? d.totalUser ?? 0); if (!(n >= 0) || n === room.viewers) return;
+    const n = +(d.total ?? d.viewerCount ?? 0); // viewers now ("total"; totalUser counts everyone who ever came) if (!(n >= 0) || n === room.viewers) return;
     room.viewers = n;
     if (!room.viewT) room.viewT = setTimeout(() => { room.viewT = 0; const msg = { kind: 'viewers', n: room.viewers, t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1500);
   });
@@ -371,7 +372,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (!okUser(user) || !okTopic(topic)) return send(res, 400, { state: 'bad_request' });
-  if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 49, totalLikes: 4565, follows: 0 });
+  if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 57, totalLikes: 1290, lastFollower: 'צופה חדש', follows: 0 });
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
     const r = await start(user, topic);
@@ -383,7 +384,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, follows: r.follows || 0, topDonors: topDonors(r), roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, lastFollower: r.lastFollower || '', follows: r.follows || 0, topDonors: topDonors(r), roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
