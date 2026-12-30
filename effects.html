@@ -210,6 +210,7 @@ const cfg = OVERLAY
       mode: 'big', look: Q.get('st') === 'bar' ? 'bar' : 'gem', fname: Q.get('fname') !== '0', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b' }
   : Object.assign({ user:'', topic:newTopic(), mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
+cfg.gold = Q.get('gv') === 'old';
 cfg.wk = OVERLAY && cfg.look === 'bar' && Q.get('wk') === '1'; cfg.ws = +Q.get('ws') || 0;
 cfg.mode = 'big'; if(!OVERLAY && cfg.modeV !== 4){ cfg.fname = true; cfg.look = 'gem'; cfg.modeV = 4; }
 
@@ -246,6 +247,13 @@ function drawGem(pill, e){
   pill.className = 'pill gem' + (e ? '' : ' wait');
   if(!e){ pill.append(el('span', 'gwho', 'מחכים למתנה הראשונה…')); return; }
   const first = (e.donor||'?').trim().slice(0,1).toUpperCase();
+  if(cfg.gold){ // classic: gift picture in the middle, small picture next to the name
+    pill.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'));
+    const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
+    if(cfg.fname) row.append(el('span', 'gwho', e.donor || 'צופה')); pill.append(row);
+    const c = el('div', 'gcoins'); c.append(el('span', 'coin'), el('span', 'n', worth(e).toLocaleString('en-US')), el('span', '', 'מטבעות')); pill.append(c);
+    return;
+  }
   const gs = el('div', 'gst'); gs.dataset.av = '1'; gs.append(el('span', 'gry'));
   for(const [x, y, d] of [[8,18,0],[84,12,.6],[90,70,1.1],[12,78,.3],[50,2,.9],[48,92,1.4]]){ const sp = el('span', 'gsp'); sp.style.cssText = `left:${x}%;top:${y}%;animation-delay:${d}s`; gs.append(sp); }
   gs.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'), img(e.avatar, 'gface', first) || el('span', 'gface', first));
