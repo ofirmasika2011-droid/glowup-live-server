@@ -96,7 +96,7 @@ function giftOf(d, room) {
   if (giftOf.seen++ < 5) console.log('[avatar-check]', avatar ? avatar.slice(0, 90) : 'NONE', '| user keys:', Object.keys(u).join(','), '| thumb:', JSON.stringify(u.avatarThumb || u.profilePicture || null).slice(0, 300));
   rememberGift(name, img, coins);
   const pic = img || GIFTPICS.get(name)?.img || ''; // a gift without a picture gets it from TikTok's gift list
-  return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img: pic, avatar };
+  return { gift: name || 'מתנה', count, donor: u.nickname || who, coins, img: pic, avatar, uid: String(u.userId || who || u.nickname || '') };
 }
 
 // Finds the creator's name, picture and follower count in TikTok's room info, whatever its shape.
@@ -136,18 +136,20 @@ function ownerOf(info, user) {
 }
 
 const topLikers = room => [...(room.likers || new Map()).values()].sort((a, b) => b.likes - a.likes).slice(0, 10);
+// "top donations": who gave the most coins in this live (same shape as the likes table: likes = coins)
+const topDonors = room => [...(room.donors || new Map()).values()].sort((a, b) => b.likes - a.likes).slice(0, 10);
 
 // likes tables kept for a few hours, so a dropped or blocked connection doesn't start the table over
 const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
-  let keep = [], keepLikers = null, keepRoom = '';
-  const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; }
+  let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
+  const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
   if (old) {
     old.topics.add(topic); old.last = Date.now();
     if (old.state === 'connected' || old.state === 'connecting') return old;
     keep = [...old.topics]; // reconnecting: every page that was listening keeps getting messages
-    keepLikers = old.likers; keepRoom = old.roomId || ''; // and the likes table of the same live is kept
+    keepLikers = old.likers; keepRoom = old.roomId || ''; keepDonors = old.donors || null; // and the likes table of the same live is kept
     try { await old.conn.disconnect(); } catch (e) {}
     rooms.delete(user);
   }
@@ -160,11 +162,14 @@ async function start(user, topic) {
     if (!g) return;
     room.gifts += g.count; room.last = Date.now(); room.lastGift = g.gift + ' x' + g.count;
     console.log(`[${user}] gift ${g.gift} x${g.count} from ${g.donor}`);
-    const msg = { ...g, t: Date.now() };
+    const { uid, ...gg } = g; const msg = { ...gg, t: Date.now() };
     for (const t of room.topics) publish(t, msg); // the game and the effects page each have their own topic
+    // top donations table
+    if (uid) { const e = room.donors.get(uid) || { name: '', avatar: '', likes: 0 }; e.likes += Math.max(1, g.coins || 1) * g.count; e.name = g.donor || e.name; if (!e.avatar) e.avatar = g.avatar || ''; room.donors.set(uid, e); }
+    if (!room.donT) room.donT = setTimeout(() => { room.donT = 0; const dm = { kind: 'donors', top: topDonors(room), t: Date.now() }; for (const t of room.topics) publish(t, dm); }, 400);
   });
   // Likes: keep a table of who sent the most, and send the top 10 out a few times a second.
-  room.likers = keepLikers || new Map(); room.roomId = keepRoom;
+  room.likers = keepLikers || new Map(); room.roomId = keepRoom; room.donors = keepDonors || new Map();
   conn.on(WebcastEvent.LIKE, d => {
     const u = d.user || {}; const id = String(u.userId || u.uniqueId || u.nickname || ''); if (!id) return;
     // TikTok sends likes in batches; the batch size is `count` (older versions: `likeCount`)
@@ -198,7 +203,7 @@ async function start(user, topic) {
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
     const state = await conn.connect(); room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`);
-    if (room.roomId && String(conn.roomId) !== room.roomId) room.likers = new Map(); // a new live starts a new likes table
+    if (room.roomId && String(conn.roomId) !== room.roomId){ room.likers = new Map(); room.donors = new Map(); } // a new live starts new likes and donations tables
     room.roomId = String(conn.roomId || '');
     rememberRoomGifts(conn); if (!GIFTPICS.size) conn.fetchAvailableGifts?.().then(() => rememberRoomGifts(conn)).catch(() => {});
     const o = ownerOf(state?.roomInfo || conn.roomInfo, user);
@@ -219,7 +224,7 @@ async function start(user, topic) {
     room.state = /offline|not live|UserOffline/i.test(msg + e?.name) ? 'offline' : 'error';
     room.error = msg.slice(0, 200);
     console.error(`[${user}] connect failed:`, msg);
-    if (room.likers && room.likers.size) savedLikes.set(user, { likers: room.likers, roomId: room.roomId || '', t: Date.now() });
+    if (((room.likers && room.likers.size) || (room.donors && room.donors.size))) savedLikes.set(user, { likers: room.likers, donors: room.donors, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
   }
   return room;
@@ -262,6 +267,7 @@ http.createServer(async (req, res) => {
   const topic = String(url.searchParams.get('topic') || '');
   if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/likes') { publish(topic, { kind: 'likes', top: [['מסיקה כהן',4538],['Rafael',3407],['roin',1089],['Ilay Fisher',972],['מלך הדג דגיגים',592]].map(([name, likes]) => ({ name, likes, avatar: '' })), add: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/donors') { publish(topic, { kind: 'donors', top: [['Diana',4999],['מסיקה כהן',1200],['roin',299],['Ilay',30],['נועה',5]].map(([name, likes]) => ({ name, likes, avatar: '' })), t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/viewers') { publish(topic, { kind: 'viewers', n: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/gift') { rememberGift(url.searchParams.get('gift'), url.searchParams.get('img'), url.searchParams.get('coins')); publish(topic, { gift: url.searchParams.get('gift') || 'Rose', count: +url.searchParams.get('count') || 1, donor: url.searchParams.get('donor') || 'test', coins: +url.searchParams.get('coins') || 0, img: url.searchParams.get('img') || '', avatar: url.searchParams.get('avatar') || '', t: Date.now() }); return send(res, 200, { ok: true }); }
   if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
@@ -352,11 +358,11 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, follows: r.follows || 0, roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, follows: r.follows || 0, topDonors: topDonors(r), roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
-    if (r && r.topics.has(topic)) { r.topics.delete(topic); if (!r.topics.size) { clearInterval(r.refresh); await r.conn.disconnect().catch(() => {}); if (r.likers && r.likers.size) savedLikes.set(user, { likers: r.likers, roomId: r.roomId || '', t: Date.now() }); rooms.delete(user); } }
+    if (r && r.topics.has(topic)) { r.topics.delete(topic); if (!r.topics.size) { clearInterval(r.refresh); await r.conn.disconnect().catch(() => {}); if (((r.likers && r.likers.size) || (r.donors && r.donors.size))) savedLikes.set(user, { likers: r.likers, donors: r.donors, roomId: r.roomId || '', t: Date.now() }); rooms.delete(user); } }
     return send(res, 200, { state: 'stopped' });
   }
   send(res, 404, { state: 'not_found' });

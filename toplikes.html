@@ -145,6 +145,7 @@ ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--dim)}ol b
 <script>
 /*TLCROWN JS START*/
 // "top likes" in the crown look: big round pictures with medal rings, a crown on the leader, yellow names and like counts
+const TC_COIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="tccg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#f7c22c"/><stop offset="1" stop-color="#d18a07"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#tccg2)" stroke="#8a5a00" stroke-width="1.4"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#b07400" stroke-width="1.3"/><path d="M12 8.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="#fff3b8" stroke="#a86e00" stroke-width=".6"/></svg>';
 const TC_HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="tchg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c7c"/><stop offset="1" stop-color="#e8002d"/></linearGradient></defs><path d="M12 21C5 15.6 1 12 1 7.2 1 3.8 3.6 1.2 6.8 1.2c2.2 0 4 1.2 5.2 3 1.2-1.8 3-3 5.2-3C20.4 1.2 23 3.8 23 7.2 23 12 19 15.6 12 21z" fill="url(#tchg)" stroke="#7a0016" stroke-width="1.2"/><ellipse cx="7" cy="6" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-30 7 6)"/></svg>';
 const TC_CROWN = '<svg viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="tccg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffbf1a"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M10 60 4 20l24 18L50 8l22 30 24-18-6 40z" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4" stroke-linejoin="round"/><rect x="9" y="56" width="82" height="14" rx="5" fill="url(#tccg)" stroke="#5a3a00" stroke-width="4"/><g fill="#ffe680" stroke="#5a3a00" stroke-width="3"><circle cx="4" cy="18" r="6"/><circle cx="50" cy="7" r="6.5"/><circle cx="96" cy="18" r="6"/></g><circle cx="50" cy="44" r="5" fill="#fff6c2" opacity=".8"/></svg>';
 function tcRender(box, list, opt){
@@ -165,7 +166,7 @@ function tcRender(box, list, opt){
     if(i === 0){ const c = document.createElement('span'); c.className = 'tccr'; c.innerHTML = TC_CROWN; pic.append(c); }
     const t = document.createElement('div'); t.className = 'tct';
     const n = document.createElement('div'); n.className = 'tcn'; n.dir = 'auto'; n.textContent = e.name || 'צופה';
-    const l = document.createElement('div'); l.className = 'tcl'; l.innerHTML = TC_HEART; l.append(Math.round(e.likes).toLocaleString('en-US'));
+    const l = document.createElement('div'); l.className = 'tcl'; l.innerHTML = opt.icon || TC_HEART; l.append(Math.round(e.likes).toLocaleString('en-US'));
     t.append(n, l); r.append(pic, t); box.append(r);
   });
 }
@@ -186,6 +187,7 @@ const OVERLAY = Q.get('show') === '1';
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.6 2.8 5 6.3 5c2 0 3.3 1.1 4 2.2h3.4C14.4 6.1 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.7C19.5 16.4 12 21 12 21z"/></svg>';
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 const newTopic = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return 'glowuptl' + Array.from(a, b => (b % 36).toString(36)).join(''); };
+const COINS = new URLSearchParams(location.search).get('k') === 'coins'; // "טופ תרומות": same table, counts donated coins
 const DEF = { look:'crown', nc:'#fff200', lc:'#ffffff', size:100, n:10, title:'טופלייקים', bg:'#2e2656', fr:'#1c1838', n1:'#c77dff', n2:'#ffb347', ht:'#ff2e4d', green:false };
 const COLS = ['bg','fr','n1','n2','ht'];
 const cfg = OVERLAY
@@ -201,9 +203,9 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 addEventListener('resize', () => { if(OVERLAY) draw(); });
 const gains = new Map();
-const holder = n => Array.from({ length: n }, (_, i) => ({ name: i ? '—' : 'אין עדיין לייקים', likes: 0, avatar: '' })); // same look and size before the first like
+const holder = n => Array.from({ length: n }, (_, i) => ({ name: i ? '—' : (COINS ? 'אין עדיין תרומות' : 'אין עדיין לייקים'), likes: 0, avatar: '' })); // same look and size before the first like
 function draw(){
-  const crown = cfg.look !== 'table';
+  const crown = COINS || cfg.look !== 'table';
   $('tc').hidden = !crown; $('tl').hidden = crown;
   if(crown){
     const list = top.length ? top.slice(0, cfg.n) : holder(cfg.n), ts = $('tc').style;
@@ -213,7 +215,7 @@ function draw(){
     const top0 = Math.max(10, 44 + 46 * ((cfg.cr ?? 100) / 100 - 1)); ts.paddingTop = top0 + 'px'; const left0 = Math.max(26, 36 * ((cfg.cr ?? 100) / 100)); ts.paddingLeft = left0 + 'px'; // room for a bigger crown
     const fullH = top0 + cfg.n * 90 - 14 + 10; // every row is the same height now
     ts.setProperty('--tcs', (+cfg.size || 100) / 100 * Math.max(0.3, Math.min(innerWidth * 0.96 / (334 + left0), innerHeight * 0.96 / fullH)));
-    tcGains(gains, prev, list); tcRender($('tc'), list, { gains });
+    tcGains(gains, prev, list); tcRender($('tc'), list, { gains, icon: COINS ? TC_COIN : '' });
     prev = new Map(top.map(e => [e.name + '|' + (e.avatar || ''), e.likes]));
     return;
   }
@@ -248,11 +250,11 @@ const say = (t, ok) => { const s = $('status'); if(s){ s.textContent = t; s.clas
 function listen(){
   if(es) return;
   es = new EventSource('/sub/' + cfg.topic + '-gifts');
-  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m && m.kind === 'likes') setTop(m.top); };
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(m && m.kind === (COINS ? 'donors' : 'likes')) setTop(m.top); };
   es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } };
 }
 async function status(){
-  try { const s = await (await fetch('/status' + q())).json(); if(s.state === 'connected'){ setTop(s.topLikes); say(`מחובר ללייב של @${cfg.user}.`, true); } else start(); } catch(e) {}
+  try { const s = await (await fetch('/status' + q())).json(); if(s.state === 'connected'){ setTop(COINS ? s.topDonors : s.topLikes); say(`מחובר ללייב של @${cfg.user}.`, true); } else start(); } catch(e) {}
 }
 async function start(){
   if(!/^[a-z0-9._]{2,24}$/.test(cfg.user)){ say('כתבו את שם המשתמש בטיקטוק.'); return; }
