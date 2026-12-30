@@ -11,6 +11,19 @@ try { RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; } catch (e) {}
 const knownRooms = new Map();
 // After a failed try, wait before asking TikTok again. Many pages asking every second is what gets the server blocked.
 const failUntil = new Map();
+// Connect by username through Euler (no room lookup at TikTok, which is what TikTok blocks).
+// The library only knows "connect to room X", so a fake room "U:<user>" is sent to Euler's by-username route instead.
+async function connectByUser(conn, user) {
+  const live = conn.apiClients && conn.apiClients.tiktokLive;
+  if (!live || !live.anchors || !live.anchors.fetchWebcastURLByUniqueId || !live.rooms) throw new Error('no username route');
+  if (!live.rooms.__byUser) {
+    const orig = live.rooms.fetchWebcastURL.bind(live.rooms);
+    live.rooms.fetchWebcastURL = (roomId, ...rest) => String(roomId).startsWith('U:') ? live.anchors.fetchWebcastURLByUniqueId(String(roomId).slice(2), ...rest) : orig(roomId, ...rest);
+    live.rooms.__byUser = true;
+  }
+  try { conn.options.fetchRoomInfoOnConnect = false; } catch (e) {}
+  return conn.connect('U:' + user);
+}
 const failCount = new Map(); // failed tries in a row per user: the wait grows 30s, 1m, 2m, 4m, then every 5m
 let blockedUntil = 0, blockedHits = 0; // when TikTok blocks the server, everyone waits together (so the block can lift)
 
@@ -219,10 +232,15 @@ async function start(user, topic) {
     catch (e1) {
       // TikTok refused to say which live this is: try the live we knew from before (the same live after a drop or a restart)
       const k = knownRooms.get(user), m1 = String(e1?.message || e1);
-      if (!(k && Date.now() - k.t < 10 * 3600e3 && /Room ID|403|blocked|SIGI/i.test(m1))) throw e1;
-      console.log(`[${user}] lookup blocked, trying the known room ${k.id}`);
-      try { conn.options.fetchRoomInfoOnConnect = false; } catch (e) {}
-      state = await conn.connect(k.id);
+      if (!/Room ID|403|blocked|SIGI/i.test(m1)) throw e1;
+      try { console.log(`[${user}] lookup blocked, connecting by username`); state = await connectByUser(conn, user); }
+      catch (e2) {
+        console.log(`[${user}] by username failed:`, String(e2?.message || e2).split('\n')[0].slice(0, 200));
+        if (!(k && Date.now() - k.t < 10 * 3600e3)) throw e1;
+        console.log(`[${user}] trying the known room ${k.id}`);
+        try { conn.options.fetchRoomInfoOnConnect = false; } catch (e) {}
+        state = await conn.connect(k.id);
+      }
     }
     room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`); failUntil.delete(user); failCount.delete(user); blockedHits = 0;
     if (conn.roomId) knownRooms.set(user, { id: String(conn.roomId), t: Date.now() });
