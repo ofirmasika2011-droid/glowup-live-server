@@ -81,6 +81,10 @@ nav{max-width:1240px;margin-inline:auto;display:flex;align-items:center;gap:18px
 .links a:hover{opacity:1;color:var(--gold)}
 nav .btn{min-height:42px;padding:0 16px}
 #who{font-weight:700;color:var(--gold);direction:ltr}
+.livedot{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font:700 13px Rubik,Heebo,system-ui,sans-serif;white-space:nowrap;background:#ffffff14;color:#c9d6ff}
+.livedot::before{content:"";width:9px;height:9px;border-radius:50%;background:#8a93ad}
+.livedot.on{background:#16c47f22;color:#5ff0b0}.livedot.on::before{background:#22e08f;box-shadow:0 0 8px #22e08f}
+.livedot.off{background:#ff4d6d22;color:#ff9aac}.livedot.off::before{background:#ff4d6d}
 @media(max-width:820px){.links{display:none}nav .acts{margin-inline-start:auto}#who{display:none}}
 .acts{display:flex;gap:10px;align-items:center}
 
@@ -635,6 +639,7 @@ nav .acts{margin-inline-start:auto}
   <nav aria-label="ניווט ראשי">
     <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
     <div class="acts">
+      <span id="liveDot" class="livedot" hidden role="status" aria-live="polite"></span>
       <span id="who" hidden></span>
       <a class="btn tt" href="#signup" id="loginBtn">התחברות</a>
       <button class="btn up" type="button" id="upBtn" hidden>שדרוג</button>
@@ -1723,7 +1728,7 @@ for(const a of document.querySelectorAll('[data-tt]')) a.insertAdjacentHTML('aft
 // signup
 function drawUser(){
   const u = st.user;
-  $('who').hidden = !u;
+  $('who').hidden = !u; if(drawAll.lvU !== (u && u.handle)){ drawAll.lvU = u && u.handle; setTimeout(() => dispatchEvent(new Event('glowup-user')), 0); }
   $('loginBtn').hidden = !!u;
   $('upBtn').hidden = !u || u.plan === 'pro';
   $('navCta').textContent = u ? 'לסטודיו' : 'הרשמה';
@@ -3706,6 +3711,27 @@ $('fcCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#alerts') fcDraw(); });
 fcDraw();
+}
+// ---------- Live connection badge at the top: connected or not ----------
+{
+const LVBASE = OFFLINE ? '' : location.origin;
+let lvTopic = '', lvLastStart = 0, lvT = 0;
+function lvShow(state){ const d = $('liveDot'); d.hidden = false; d.className = 'livedot' + (state === 'on' ? ' on' : state === 'off' ? ' off' : ''); d.textContent = state === 'on' ? 'מחובר ללייב' : state === 'off' ? 'לא מחובר' : 'בודק…'; }
+async function lvTick(){
+  clearTimeout(lvT); lvT = setTimeout(lvTick, 8000);
+  if(!st.user || IN_CLAUDE || OFFLINE){ $('liveDot').hidden = true; return; }
+  if(!lvTopic){ st.lv = st.lv || {}; if(!/^glowup[a-z0-9]{6,40}$/.test(st.lv.topic || '')){ const a = new Uint8Array(9); crypto.getRandomValues(a); st.lv.topic = 'glowuplv' + Array.from(a, b => (b % 36).toString(36)).join(''); persist(); } lvTopic = st.lv.topic; }
+  const q = `?user=${encodeURIComponent(st.user.handle.toLowerCase())}&topic=${lvTopic}`;
+  try {
+    const s = await (await fetch(LVBASE + '/status' + q)).json();
+    if(s.state === 'connected'){ lvShow('on'); return; }
+    if(s.state === 'connecting'){ if($('liveDot').hidden) lvShow(''); return; }
+    lvShow('off');
+    if(Date.now() - lvLastStart > 25000){ lvLastStart = Date.now(); fetch(LVBASE + '/start' + q).then(r => r.json()).then(r => { if(r.state === 'connected') lvShow('on'); }).catch(() => {}); }
+  } catch(e) { lvShow('off'); }
+}
+addEventListener('glowup-user', () => { lvLastStart = 0; lvTick(); });
+lvTick();
 }
 // ---------- Install the site as an app on the computer ----------
 {
