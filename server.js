@@ -41,6 +41,7 @@ const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
+const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
 const SKI = page(['./ski.html']); // "משחק עם הצופים": a flamingo skis down a hill, viewers get in his way
@@ -109,6 +110,7 @@ class TikToolsConn extends EventEmitter {
       case 'like': this.emit(WebcastEvent.LIKE, { user: this.u(d.user), count: +d.likeCount || 1, total: +d.totalLikes || +d.totalLikeCount || 0 }); break;
       case 'social': if (/follow/i.test(String(d.action ?? d.displayType ?? ''))) this.emit(WebcastEvent.FOLLOW, { user: this.u(d.user), followCount: +d.followCount || 0 }); break;
       case 'follow': this.emit(WebcastEvent.FOLLOW, { user: this.u(d.user), followCount: +d.followCount || 0 }); break;
+      case 'chat': this.emit(WebcastEvent.CHAT, { user: this.u(d.user), comment: String(d.comment ?? d.text ?? '') }); break;
       case 'roomUserSeq': this.emit(WebcastEvent.ROOM_USER, { total: +d.viewerCount || 0 }); break;
       case 'roomInfo': this.roomInfo = d; break;
       case 'streamEnd': case 'liveEnd': this.emit(WebcastEvent.STREAM_END, d); break;
@@ -139,6 +141,7 @@ class TikToolsConn extends EventEmitter {
 
 // Gift pictures seen in any live (name -> picture and price), so the site's preview can show real TikTok gifts.
 const GIFTPICS = new Map();
+const TTS = new Map(); // small cache of spoken lines (read-aloud chat)
 function rememberGift(name, img, coins) {
   if (!name || !/^https:\/\//.test(img || '') || /\.heic/i.test(img)) return;
   if (!GIFTPICS.has(name) && GIFTPICS.size >= 1500) return;
@@ -284,6 +287,14 @@ async function start(user, topic, manual) {
     room.viewers = n;
     if (!room.viewT) room.viewT = setTimeout(() => { room.viewT = 0; const msg = { kind: 'viewers', n: room.viewers, t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1500);
   });
+  // chat comments, for the read-aloud chat ("צ'אט מוקרא")
+  conn.on(WebcastEvent.CHAT, d => {
+    const cu = d.user || {}; const text = String(d.comment || '').slice(0, 300); if (!text.trim()) return;
+    room.last = Date.now(); room.chats = (room.chats || 0) + 1;
+    if (room.chats <= 3) console.log(`[${user}] chat from ${cu.nickname || cu.uniqueId || '?'}: ${text.slice(0, 40)}`);
+    const msg = { kind: 'chat', who: cu.nickname || cu.uniqueId || '', handle: cu.uniqueId || '', avatar: avatarOf(cu), text, t: Date.now() };
+    for (const t of room.topics) publish(t, msg);
+  });
   conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; if (TIKTOOLS_KEY) failUntil.set(user, Date.now() + 60e3); });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
@@ -405,6 +416,14 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(WHEEL);
   }
+  if (process.env.DEV_TEST && url.pathname === '/dev/chat') {
+    publish(url.searchParams.get('topic'), { kind: 'chat', who: url.searchParams.get('who') || 'צופה', handle: 'x', avatar: url.searchParams.get('avatar') || '', text: url.searchParams.get('text') || 'שלום', t: Date.now() });
+    return send(res, 200, { ok: true });
+  }
+  if ((url.pathname === '/chat' || url.pathname === '/chat.html') && CHAT && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(CHAT);
+  }
   if ((url.pathname === '/jar' || url.pathname === '/jar.html') && JAR && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(JAR);
@@ -447,6 +466,18 @@ http.createServer(async (req, res) => {
     return res.end(SITE);
   }
   if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { ok: true, rooms: rooms.size, streams: subCount });
+  // Text to speech for the read-aloud chat: a Hebrew (or English) voice that works on every computer.
+  if (url.pathname === '/tts' && req.method === 'GET') {
+    const q = (url.searchParams.get('q') || '').slice(0, 200).trim(), l = url.searchParams.get('l') === 'en' ? 'en' : 'iw';
+    if (!q) return send(res, 400, { state: 'bad_request' });
+    const key = l + '|' + q, hit = TTS.get(key);
+    const out = buf => { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' }); res.end(buf); };
+    if (hit) return out(hit);
+    fetch(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${l}&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://translate.google.com/' } })
+      .then(async r => { if (!r.ok) throw new Error('tts ' + r.status); const buf = Buffer.from(await r.arrayBuffer()); TTS.set(key, buf); if (TTS.size > 150) TTS.delete(TTS.keys().next().value); out(buf); })
+      .catch(e => { console.log('[tts] failed:', e.message); send(res, 502, { state: 'tts_failed' }); });
+    return;
+  }
   if (url.pathname === '/giftpics') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify([...GIFTPICS.values()].sort((a, b) => a.coins - b.coins)));
@@ -466,7 +497,7 @@ http.createServer(async (req, res) => {
     if (!(r && r.topics.has(topic))) return send(res, 200, { state: 'idle' });
     const o = r.owner || {};
     return send(res, 200, { state: r.state, gifts: r.gifts, lastGift: r.lastGift,
-      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, lastFollower: r.lastFollower || '', follows: r.follows || 0, topDonors: topDonors(r), roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
+      name: o.name || '', avatar: o.avatar || '', followersBase: r.followersBase || 0, followersNow: r.followersNow || 0, viewers: r.viewers || 0, totalLikes: r.totalLikes || 0, lastFollower: r.lastFollower || '', follows: r.follows || 0, chats: r.chats || 0, topDonors: topDonors(r), roomId: r.state === 'connected' ? String(r.conn?.roomId || '') : '', topLikes: topLikers(r) });
   }
   if (url.pathname === '/stop') {
     const r = rooms.get(user);
