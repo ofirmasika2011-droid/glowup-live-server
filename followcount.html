@@ -51,10 +51,23 @@ body.green{background:#00ff00}
   </div>
   <div class="lf"><span class="k">Latest follower</span><span class="v" id="lf" dir="auto">—</span></div>
 </div></div></div>
+<script src="/pro.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
+// Pro only: the link carries the Pro code, which lasts 20 days
+function proGate(){
+  const u = Q.get('u'); if(window.GlowPro && GlowPro.owner(u)) return true;
+  const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
+  document.body.innerHTML = '';
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font:800 20px/1.4 Adapter,Rubik,sans-serif;padding:16px 26px;border-radius:18px;text-align:center;direction:rtl;max-width:90vw';
+  d.textContent = r && r.expired ? '🔒 מנוי ה־Pro נגמר. מחדשים את המנוי ומעתיקים את הקישור מחדש.' : '🔒 זה פתוח רק במנוי Pro.';
+  document.body.append(d); return false;
+}
+if(!proGate()) throw new Error('GlowUp: Pro needed');
+setInterval(() => { if(!proGate()) location.reload(); }, 300000);
 const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
 const cfg = { fb: Q.get('fb') == null ? null : Math.max(0, Math.round(+Q.get('fb') || 0)), user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', lb:Q.get('lb') || 'FOLLOWERS',
   nc:hex(Q.get('nc'), '#eafcff'), gc:hex(Q.get('gc'), '#4fc8ff'), card:Q.get('card') !== '0', vw:Q.get('vw') !== '0', green:Q.get('green') === '1' };
