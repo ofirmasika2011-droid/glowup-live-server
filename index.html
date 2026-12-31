@@ -500,21 +500,23 @@ nav .acts{margin-inline-start:auto}
 .fxgem .fgg{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
 /* design 1: the gift bursts open, then flips fast to the donor's picture, and back, non-stop */
 .fxgem .gst{position:relative;width:calc(var(--gs) * 6.4);height:calc(var(--gs) * 6.4);display:grid;place-items:center;perspective:calc(var(--gs) * 30)}
-.fxgem .gst .gry{position:absolute;inset:-14%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd76b 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);opacity:.35;animation:gspin 7s linear infinite;transition:opacity .25s;pointer-events:none}
+.fxgem .gst .gry{will-change:transform;position:absolute;inset:-14%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd76b 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);opacity:.35;animation:gspin 7s linear infinite;transition:opacity .25s;pointer-events:none}
 .fxgem .gst.face .gry{opacity:.95}
-.fxgem .gst .gflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .34s cubic-bezier(.55,0,.25,1);will-change:transform}
+.fxgem .gst .gflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.45,0,.2,1);will-change:transform}
 .fxgem .gst.face .gflip{transform:rotateY(180deg)}
 .fxgem .gst .gfront,.fxgem .gst .gback{position:absolute;inset:0;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .fxgem .gst .gback{transform:rotateY(180deg)}
-.fxgem .gst .ggem{width:88%;height:88%;object-fit:contain;display:grid;place-items:center;font-size:calc(var(--gs) * 4);animation:gfloat 1.6s ease-in-out infinite;will-change:transform}
-.fxgem .gst.burst .ggem{animation:gburst .75s cubic-bezier(.2,1.5,.4,1),gfloat 1.6s ease-in-out .75s infinite}
+.fxgem .gst .ggem{width:88%;height:88%;object-fit:contain;display:grid;place-items:center;font-size:calc(var(--gs) * 4);filter:drop-shadow(0 calc(var(--gs) * .3) calc(var(--gs) * .45) #0009);animation:gfloat 1.8s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
+.fxgem .gst .gglow{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,#ffe9a8cc 0,#ffd76b55 40%,transparent 68%);animation:gpulse 1.8s ease-in-out infinite;will-change:opacity,transform;pointer-events:none}
+.fxgem .gst.burst .ggem{animation:gburst .7s cubic-bezier(.2,1.4,.4,1),gfloat 1.8s ease-in-out .7s infinite}
 .fxgem .gst .gface{width:76%;height:76%;border-radius:50%;object-fit:cover;background:#3a2a10;color:#fff;display:grid;place-items:center;font:400 calc(var(--gs) * 2.6) WozL,AdapterPloni,Adapter,Rubik,sans-serif;box-shadow:0 0 0 calc(var(--gs) * .22) #f5c02a,0 0 0 calc(var(--gs) * .34) #6b4a08,0 0 calc(var(--gs) * 1.4) #ffd76bcc}
 .fxgem .gst .gfl{position:absolute;inset:8%;border-radius:50%;border:calc(var(--gs) * .25) solid #fff3c4;opacity:0;pointer-events:none}
 .fxgem .gst.burst .gfl{animation:gring .7s ease-out}
-.fxgem .gst .gsp{position:absolute;width:calc(var(--gs) * .5);height:calc(var(--gs) * .5);background:radial-gradient(circle,#fff 0 18%,#ffe9a8 30%,transparent 62%);animation:gtw 1.4s ease-in-out infinite;pointer-events:none}
+.fxgem .gst .gsp{will-change:opacity,transform;position:absolute;width:calc(var(--gs) * .5);height:calc(var(--gs) * .5);background:radial-gradient(circle,#fff 0 18%,#ffe9a8 30%,transparent 62%);animation:gtw 1.4s ease-in-out infinite;pointer-events:none}
 @keyframes gspin{to{transform:rotate(360deg)}}
-@keyframes gburst{0%{transform:scale(.15) rotate(-35deg);opacity:0;filter:brightness(3) drop-shadow(0 0 calc(var(--gs) * 2) #fff)}45%{transform:scale(1.22) rotate(8deg);opacity:1;filter:brightness(1.6) drop-shadow(0 0 calc(var(--gs) * 1.4) #ffd76b)}70%{transform:scale(.94) rotate(-3deg)}100%{transform:scale(1) rotate(0);filter:drop-shadow(0 6px 10px #0009)}}
-@keyframes gfloat{0%,100%{transform:translateY(0) scale(1) rotate(-4deg);filter:drop-shadow(0 6px 10px #0009) brightness(1)}50%{transform:translateY(-6%) scale(1.08) rotate(4deg);filter:drop-shadow(0 0 calc(var(--gs) * 1) #ffd76bdd) brightness(1.2)}}
+@keyframes gburst{0%{transform:scale(.2) rotate(-30deg);opacity:0}55%{transform:scale(1.12) rotate(6deg);opacity:1}78%{transform:scale(.97) rotate(-2deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes gfloat{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(-3deg)}50%{transform:translate3d(0,-5%,0) scale(1.04) rotate(3deg)}}
+@keyframes gpulse{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}
 @keyframes gring{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(1.45)}}
 @keyframes gtw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
 .fxgem .fgrow{display:flex;align-items:center;gap:calc(var(--gs) * .4);direction:rtl}
@@ -2395,7 +2397,7 @@ function fxFeedDraw(pop){
     const gs = mk('div', 'gst'); gs.dataset.av = '1'; gs.append(mk('span', 'gry'));
     for(const [x, y, dl] of [[8,18,0],[84,12,.6],[90,70,1.1],[12,78,.3],[50,2,.9],[48,92,1.4]]){ const sp = mk('span', 'gsp'); sp.style.cssText = `left:${x}%;top:${y}%;animation-delay:${dl}s`; gs.append(sp); }
     const fl = mk('div', 'gflip'), fr = mk('div', 'gfront'), bk = mk('div', 'gback');
-    if(d.pic){ const im = mk('img', 'ggem'); im.src = d.pic; im.alt = ''; fr.append(im); } else fr.append(mk('span', 'ggem', '🎁'));
+    fr.append(mk('span', 'gglow')); if(d.pic){ const im = mk('img', 'ggem'); im.src = d.pic; im.alt = ''; fr.append(im); } else fr.append(mk('span', 'ggem', '🎁'));
     bk.append(mk('span', 'gface', d.who.slice(0, 1).toUpperCase())); fl.append(fr, bk); gs.append(fl, mk('span', 'gfl'));
     const old = f.querySelector('.gst'); if(old && !pop){ gs.dataset.t0 = old.dataset.t0 || ''; gs.className = old.className.replace(' burst', ''); } else { gs.dataset.t0 = Date.now(); gs.classList.add('burst'); }
     g.append(gs);
