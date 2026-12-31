@@ -2226,7 +2226,7 @@ async function autoConnect(){
   if($('autoBox').classList.contains('on')){ autoStop(); fetch(base + '/stop' + q).catch(() => {}); autoSay('disconnected'); $('autoMsg').textContent = 'נותק.'; return; }
   autoSay('connecting'); $('autoMsg').textContent += ' (בפעם הראשונה השרת יכול לקחת עד דקה להתעורר)';
   try {
-    const r = await (await fetch(base + '/start' + q)).json();
+    const r = await (await fetch(base + '/start' + q + '&manual=1')).json();
     autoSay(r.state, r.error);
     if(r.state !== 'connected') autoStop();
     if(r.state === 'connected'){
@@ -3874,7 +3874,7 @@ document.addEventListener('click', async e => {
   let ok = false;
   try {
     const qs = `?user=${encodeURIComponent(u)}&topic=${encodeURIComponent(t)}`;
-    let r = await (await fetch('/start' + qs)).json(); ok = r.state === 'connected';
+    let r = await (await fetch('/start' + qs + '&manual=1')).json(); ok = r.state === 'connected';
     for(let i = 0; !ok && i < 5 && (r.state === 'connecting'); i++){ await new Promise(z => setTimeout(z, 1500)); r = await (await fetch('/status' + qs)).json(); ok = r.state === 'connected'; }
   } catch(err) {}
   b.textContent = ok ? '✓ מחובר ללייב' : 'לא מחובר, נסו שוב';

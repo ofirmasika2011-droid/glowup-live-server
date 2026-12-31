@@ -216,8 +216,12 @@ const topDonors = room => [...(room.donors || new Map()).values()].sort((a, b) =
 
 // likes tables kept for a few hours, so a dropped or blocked connection doesn't start the table over
 const savedLikes = new Map();
-async function start(user, topic) {
+const lastManual = new Map();
+async function start(user, topic, manual) {
   const old = rooms.get(user);
+  // a new connection is tried only when someone clicks "חיבור ללייב" on the site (every try uses one of the day's tik.tools sessions)
+  if (!old && !manual) return { state: 'idle', error: 'לוחצים על "חיבור ללייב" באתר כדי להתחבר' };
+  if (!old && manual) { const lm = lastManual.get(user) || 0; if (Date.now() - lm < 10e3) return { state: 'retry', error: 'רגע, מנסים כבר' }; lastManual.set(user, Date.now()); failUntil.delete(user); }
   const wait = failUntil.get(user) || 0;
   const until = TIKTOOLS_KEY ? Math.max(wait, quotaUntil) : Math.max(wait, blockedUntil);
   if (!old && Date.now() < until) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((until - Date.now()) / 1000)} שניות` };
@@ -451,7 +455,7 @@ http.createServer(async (req, res) => {
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/status') return send(res, 200, { state: 'connected', name: 'נועה 🌸', avatar: '', followersNow: 9913, viewers: 57, totalLikes: 1290, lastFollower: 'צופה חדש', follows: 0 });
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
-    const r = await start(user, topic);
+    const r = await start(user, topic, url.searchParams.get('manual') === '1');
     return send(res, 200, { state: r.state, error: r.error || '', gifts: r.gifts || 0 });
   }
   if (url.pathname === '/status') {
