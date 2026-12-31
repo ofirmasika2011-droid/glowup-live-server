@@ -68,11 +68,11 @@ button,input{font:inherit;color:inherit}
 .gem .gav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;flex:none;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 2px #fff,0 3px 8px #0007;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Adapter,Rubik,sans-serif;color:#fff}
 .gem .gwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .12) #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em;padding:2px 4px}
 /* design 1: everything a little closer to the gift; small space between the letters of names */
-.card:has(.pill.gem) #ctitle{margin-bottom:calc(var(--gs) * -.7)}
-.gem .grow{margin-top:calc(var(--gs) * -.45)}
-.gem .gcoins,.gem .gstx{margin-top:calc(var(--gs) * -.45)}
+.card:has(.pill.gem) #ctitle{margin-bottom:calc(var(--gs) * var(--sT,-.7))}
+.gem .grow{margin-top:calc(var(--gs) * var(--sN,-.45))}
+.gem .gcoins,.gem .gstx{margin-top:calc(var(--gs) * var(--sC,-.2))}
 .gem .gstx .gcoins{margin-top:0}
-.gem .gwho{letter-spacing:.045em}
+.gem .gwho{letter-spacing:var(--sL,.045em)}
 .gem .gcoins{display:flex;align-items:baseline;gap:calc(var(--gs) * .35);direction:ltr;color:var(--cc,#ffd76b);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-transform:uppercase;letter-spacing:.04em}
 .gem .gcoins .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 @font-face{font-family:WozNum;src:url(/fonts/wozcott-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002C-002E}
@@ -84,6 +84,7 @@ button,input{font:inherit;color:inherit}
 .gem .gx.pop{animation:gxpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gxpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
 .gem .gcoins .n{direction:ltr;unicode-bidi:isolate;font-family:WozNum,AdapterPloni,Adapter,sans-serif}
+.gem .gcoins .n,.gem .gx{-webkit-text-stroke:1.5px #151515!important}
 .fbar .femo{display:grid;place-items:center;font-size:calc(var(--gs) * 1.2);line-height:1}
 .card .pill.none .gwho,.card .pill.none .fwho{color:#c9d6ff}
 .card .pill.gem.wait .gwho{-webkit-text-stroke:0;color:#c9d6ff;font-size:calc(var(--gs) * 1.05)}
@@ -250,7 +251,8 @@ function look(){
   // in LIVE Studio: grow with the source, so making it smaller there keeps it sharp
   const F = OVERLAY ? Math.max(0.5, Math.min(innerWidth / 420, innerHeight / 460)) : 1;
   c.setProperty('--ts', Math.min(90, Math.max(14, +cfg.ts || 34)) * F + 'px'); c.setProperty('--gs', Math.min(48, Math.max(12, +cfg.gs || 20)) * F + 'px');
-  c.setProperty('--tc', COL(cfg.tc) || '#ffffff'); c.setProperty('--nc', COL(cfg.nc) || '#ffffff'); c.setProperty('--gc', COL(cfg.gc) || '#ffd76b'); c.setProperty('--cc', COL(cfg.cc) || '#ffd76b');
+  c.setProperty('--tc', COL(cfg.tc) || '#ffffff'); c.setProperty('--nc', COL(cfg.nc) || '#ffffff'); c.setProperty('--gc', COL(cfg.gc) || '#ffd76b');
+  for(const [q, v, f] of [['st','--sT',1],['sn','--sN',1],['sc','--sC',1],['sl','--sL',0]]){ const x = Q.get(q); if(x != null && isFinite(+x)) c.setProperty(v, f ? String(Math.max(-3, Math.min(3, +x))) : Math.max(0, Math.min(.4, +x)) + 'em'); } c.setProperty('--cc', COL(cfg.cc) || '#ffd76b');
   c.setProperty('--ta', {right:'start', left:'end'}[cfg.ta] || 'center');
 }
 function draw(fresh){
