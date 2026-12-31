@@ -278,6 +278,7 @@ function drawGem(pill, e){
     const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
     if(cfg.fname || none) row.append(el('span', 'gwho', e.donor || 'צופה')); pill.append(row);
     x.textContent = 'X ' + (none ? 0 : (+e.count || 1)); const c = el('div', 'gstx'); c.append(x); pill.append(c);
+    const cc = el('div', 'gcoins'); cc.append(el('span', 'n', (none ? 0 : worth(e)).toLocaleString('en-US')), el('span', 'cw', 'COINS')); pill.append(cc);
     return;
   }
   if(cfg.gold){ // classic: gift picture in the middle, small picture next to the name

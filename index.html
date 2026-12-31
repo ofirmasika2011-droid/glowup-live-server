@@ -2399,6 +2399,7 @@ function fxFeedDraw(pop){
       g.append(w);
       const row = mk('div', 'fgrow'); row.append(mk('span', 'fgav', d.who.slice(0, 1).toUpperCase())); if(fx.fname) row.append(mk('span', 'fgwho', d.who)); g.append(row);
       const c = mk('div', 'gstx'); c.append(mk('span', 'fgx' + (pop ? ' pop' : ''), 'X ' + (+d.count > 1 ? d.count : 3))); g.append(c);
+      const cc = mk('div', 'fgcoins'); cc.append(mk('span', 'n', ((+d.coins || 1) * (+d.count > 1 ? d.count : 3)).toLocaleString('en-US')), mk('span', 'cw', 'COINS')); g.append(cc);
       f.textContent = ''; f.append(g);
     } else if(fx.gv === 'old'){
       if(d.pic){ const im = mk('img', 'fgg'); im.src = d.pic; im.alt = ''; g.append(im); } else g.append(mk('span', 'fgg', '🎁'));
