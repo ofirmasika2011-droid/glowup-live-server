@@ -28,7 +28,7 @@ async function connectByUser(conn, user) {
   return conn.connect('U:' + user);
 }
 const failCount = new Map(); // failed tries in a row per user: the wait grows 30s, 1m, 2m, 4m, then every 5m
-let blockedUntil = 0, blockedHits = 0; // when TikTok blocks the server, everyone waits together (so the block can lift)
+let blockedUntil = 0, blockedHits = 0, quotaUntil = 0; // when TikTok blocks the server, everyone waits together (so the block can lift)
 
 const PORT = process.env.PORT || 3000;
 // The site itself is served from here too, so the page and the gift server share one address.
@@ -219,7 +219,7 @@ const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
   const wait = failUntil.get(user) || 0;
-  const until = TIKTOOLS_KEY ? wait : Math.max(wait, blockedUntil);
+  const until = TIKTOOLS_KEY ? Math.max(wait, quotaUntil) : Math.max(wait, blockedUntil);
   if (!old && Date.now() < until) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((until - Date.now()) / 1000)} שניות` };
   let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
   const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
@@ -324,6 +324,7 @@ async function start(user, topic) {
     const blocked = /403|blocked|SIGI|Room ID|Rate Limited|rate_limit/i.test(msg), k = (failCount.get(user) || 0) + 1; failCount.set(user, k);
     const retryS = +((msg.match(/Retry after (\d+)s/i) || [])[1] || 0);
     failUntil.set(user, Date.now() + (TIKTOOLS_KEY ? Math.max(60e3, retryS * 1000) : blocked ? Math.min(300e3, 30e3 * 2 ** (k - 1)) : 15e3)); // wait longer after each failed try (tik.tools: each try is one of the day's sessions)
+    if (/4429|Daily Demo Limit|Upgrade Required/i.test(msg)) { quotaUntil = Date.now() + 20 * 60e3; console.log('tik.tools daily limit reached: no new tries for 20 minutes'); }
     if (blocked && ++blockedHits >= 3) { blockedUntil = Date.now() + 120e3; blockedHits = 0; console.log('TikTok is blocking the server: everyone waits 2 minutes'); }
     if (((room.likers && room.likers.size) || (room.donors && room.donors.size))) savedLikes.set(user, { likers: room.likers, donors: room.donors, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
