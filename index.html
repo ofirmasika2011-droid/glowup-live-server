@@ -492,6 +492,7 @@ nav .acts{margin-inline-start:auto}
 #fxPill{display:none}
 
 .fxh2{margin-top:14px}
+a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-allowed;box-shadow:none!important}
 .sndbox{display:grid;gap:10px}.sndbox h3{margin:0}
 .sndrow{display:flex;gap:8px;align-items:center}.sndrow select{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line,#28305a);background:#0c1128;color:inherit;padding:0 10px;font:inherit}
 .fxbstage{padding:0;min-height:0}
@@ -3863,23 +3864,33 @@ for(const id of Object.values(PAGE_BTN)) new MutationObserver(syncTop).observe($
 addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop, 0);
 }
 // ---------- "חיבור ללייב" connects right here, without opening another tab ----------
+// each user can try to connect 5 times a day; after that the buttons stop and say so (until midnight, Israel time)
+const ilDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+const LIMTXT = 'נגמרו 5 הניסיונות של היום, נסו מחר';
+function limOn(u){ try { const l = JSON.parse(localStorage.getItem('glowup-lim') || 'null'); return !!(l && l.day === ilDay() && l.u === String(u).toLowerCase()); } catch(e) { return false; } }
+function limDraw(){ document.querySelectorAll('a.fxlivebtn').forEach(b => { let u = ''; try { u = new URL(b.href).searchParams.get('u') || ''; } catch(e) {} const on = !!u && limOn(u);
+  if(on){ if(!b.dataset.label) b.dataset.label = b.textContent; b.textContent = LIMTXT; b.classList.add('lim'); b.setAttribute('aria-disabled', 'true'); }
+  else if(b.classList.contains('lim')){ b.classList.remove('lim'); b.textContent = b.dataset.label || 'חיבור ללייב'; b.setAttribute('aria-disabled', 'false'); } }); }
+setInterval(limDraw, 5000); setTimeout(limDraw, 500);
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('a.fxlivebtn'); if(!b || !b.href || IN_CLAUDE || OFFLINE) return;
   let u, t; try { const q = new URL(b.href).searchParams; u = q.get('u'); t = q.get('t'); } catch(err) { return; }
   if(!u || !t) return;
   e.preventDefault();
+  if(limOn(u)){ limDraw(); return; }
   if(b.dataset.busy) return; b.dataset.busy = '1';
   const label = b.dataset.label || (b.dataset.label = b.textContent);
   b.textContent = 'מתחבר…';
-  let ok = false;
+  let ok = false, left = null, lim = false;
   try {
     const qs = `?user=${encodeURIComponent(u)}&topic=${encodeURIComponent(t)}`;
-    let r = await (await fetch('/start' + qs + '&manual=1')).json(); ok = r.state === 'connected';
+    let r = await (await fetch('/start' + qs + '&manual=1')).json(); ok = r.state === 'connected'; left = r.left; lim = r.state === 'limit';
     for(let i = 0; !ok && i < 5 && (r.state === 'connecting'); i++){ await new Promise(z => setTimeout(z, 1500)); r = await (await fetch('/status' + qs)).json(); ok = r.state === 'connected'; }
   } catch(err) {}
-  b.textContent = ok ? '✓ מחובר ללייב' : 'לא מחובר, נסו שוב';
+  if(lim || (!ok && left === 0)){ try { localStorage.setItem('glowup-lim', JSON.stringify({ day: ilDay(), u: String(u).toLowerCase() })); } catch(e) {} delete b.dataset.busy; limDraw(); dispatchEvent(new Event('glowup-user')); return; }
+  b.textContent = ok ? '✓ מחובר ללייב' : (left != null ? `לא מחובר, נשארו ${left} ניסיונות היום` : 'לא מחובר, נסו שוב');
   dispatchEvent(new Event('glowup-user'));
-  setTimeout(() => { b.textContent = label; delete b.dataset.busy; }, ok ? 4000 : 3000);
+  setTimeout(() => { b.textContent = label; delete b.dataset.busy; }, ok ? 4000 : 4000);
 });
 sndMount();
 drawAll(); drawRules(); routeLive();

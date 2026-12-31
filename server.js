@@ -218,13 +218,14 @@ const topDonors = room => [...(room.donors || new Map()).values()].sort((a, b) =
 const savedLikes = new Map();
 const lastManual = new Map(), triesToday = new Map(), TRIES_PER_DAY = 5; // each user may try to connect 5 times a day (Israel time)
 async function start(user, topic, manual) {
-  const old = rooms.get(user);
+  const old = rooms.get(user); let manualLeft = null;
   // a new connection is tried only when someone clicks "חיבור ללייב" on the site (every try uses one of the day's tik.tools sessions)
   if (!old && !manual) return { state: 'idle', error: 'לוחצים על "חיבור ללייב" באתר כדי להתחבר' };
-  if (!old && manual) { const lm = lastManual.get(user) || 0; if (Date.now() - lm < 10e3) return { state: 'retry', error: 'רגע, מנסים כבר' }; const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }), tc = triesToday.get(user); const n = tc && tc.day === day ? tc.n : 0; if (n >= TRIES_PER_DAY) return { state: 'error', error: `נגמרו ${TRIES_PER_DAY} הניסיונות להתחבר להיום. אפשר לנסות שוב מחר` }; triesToday.set(user, { day, n: n + 1 }); lastManual.set(user, Date.now()); failUntil.delete(user); }
+  if (!old && manual) { const lm = lastManual.get(user) || 0; if (Date.now() - lm < 10e3) return { state: 'retry', error: 'רגע, מנסים כבר' }; const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }), tc = triesToday.get(user); const n = tc && tc.day === day ? tc.n : 0; if (n >= TRIES_PER_DAY) return { state: 'limit', left: 0, error: `נגמרו ${TRIES_PER_DAY} הניסיונות של היום. אפשר לנסות שוב מחר` }; manualLeft = { day, n }; failUntil.delete(user); }
   const wait = failUntil.get(user) || 0;
   const until = TIKTOOLS_KEY ? Math.max(wait, quotaUntil) : Math.max(wait, blockedUntil);
   if (!old && Date.now() < until) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((until - Date.now()) / 1000)} שניות` };
+  if (!old && manualLeft) { triesToday.set(user, { day: manualLeft.day, n: manualLeft.n + 1 }); lastManual.set(user, Date.now()); } // count the try only when it really goes out
   let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
   const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
   if (old) {
@@ -456,7 +457,8 @@ http.createServer(async (req, res) => {
   if (process.env.DEV_TEST && user === 'devtest' && url.pathname === '/start') return send(res, 200, { state: 'connected', gifts: 0 });
   if (url.pathname === '/start') {
     const r = await start(user, topic, url.searchParams.get('manual') === '1');
-    return send(res, 200, { state: r.state, error: r.error || '', gifts: r.gifts || 0 });
+    const tc = triesToday.get(user), dd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+    return send(res, 200, { state: r.state, error: r.error || '', gifts: r.gifts || 0, left: Math.max(0, TRIES_PER_DAY - (tc && tc.day === dd ? tc.n : 0)) });
   }
   if (url.pathname === '/status') {
     const r = rooms.get(user);
