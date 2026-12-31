@@ -969,7 +969,7 @@ nav .acts{margin-inline-start:auto}
     <p class="lead">על המסך בלייב מופיע "המתנה הכי גדולה": תמונת הפרופיל של מי ששלח, השם שלו והמתנה, עם ברק וזיקוקים בכל פעם שמישהו שובר את השיא. מגדירים כאן, מעתיקים את הקישור ל־TikTok LIVE Studio, וזהו. זה עובד במקביל למשחק.</p>
     <div class="fxgrid">
       <div class="fxbox">
-        <h3>הגדרות</h3>
+        <h3>הגדרות: עיצוב 1 (מתנה גדולה במרכז)</h3>
         <p class="hint">כל מתנה נחשבת. הכרטיס מציג את המתנה הכי גדולה בלייב, ומתחלף רק כשמגיעה מתנה גדולה יותר מזו שמוצגת.</p>
         <label class="chk" id="fxFnameRow"><input type="checkbox" id="fxFname">להציג את השם של מי ששלח</label>
         <label for="fxTitle" id="fxTitleRow">כותרת הכרטיס<input id="fxTitle" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
@@ -997,10 +997,8 @@ nav .acts{margin-inline-start:auto}
           <p class="hint">שמאלה = יותר קרוב למתנה, ימינה = יותר רחוק. הכול נשמר בקישור.</p>
           <button class="btn alt" type="button" id="fxSpReset">חזרה לברירת המחדל</button>
         </details>
-        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="fxGreen">רקע ירוק (לחיתוך ב־OBS)</label>
         <div class="row"><button class="btn alt" type="button" id="fxDemo">הצגת דוגמה</button></div>
-        <p class="hint">ההגדרות חלות על שני העיצובים. בצד בוחרים איזה מהם להוסיף ללייב, כל אחד עם קישור משלו.</p>
       </div>
       <div class="fxbox">
         <h3>עיצוב 1: מתנה גדולה במרכז</h3>
@@ -1008,20 +1006,54 @@ nav .acts{margin-inline-start:auto}
         <div class="fxstage" id="fxStage"><div class="fxcard" id="fxCard"><h4 id="fxCTitle">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed"></div><div class="fxpill wait" id="fxPill"><div class="fxshine"></div><span class="fxwho">מחכים למתנה הראשונה…</span></div></div></div>
         <div class="fxlink"><input type="text" id="fxLink" readonly aria-label="קישור לעיצוב מתנה גדולה במרכז"><button class="btn dark" type="button" id="fxCopy">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
-        <h3 class="fxh2">עיצוב 2: פס שחור</h3>
-        <div class="fxstage"><div class="fxcard" id="fxCard2"><h4 id="fxCTitle2">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed2"></div></div></div>
+      </div>
+    </div>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>הגדרות: עיצוב 2 (פס שחור)</h3>
+        <p class="hint">ההגדרות כאן חלות רק על הפס השחור.</p>
+        <label class="chk"><input type="checkbox" id="fxFnameB">להציג את השם של מי ששלח</label>
+        <label for="fxTitleB">כותרת<input id="fxTitleB" type="text" value="המתנה הכי גדולה" maxlength="30"></label>
+        <h3>עיצוב הכתב</h3>
+        <div class="fxtwo">
+          <label for="fxTsB">גודל הכותרת<input id="fxTsB" type="range" min="16" max="80" step="1"></label>
+          <label for="fxTcB">צבע הכותרת<input id="fxTcB" type="color"></label>
+        </div>
+        <fieldset class="fxseg"><legend>מיקום הכותרת</legend>
+          <label><input type="radio" name="fxTaB" value="right"><span>ימין</span></label>
+          <label><input type="radio" name="fxTaB" value="center"><span>מרכז</span></label>
+          <label><input type="radio" name="fxTaB" value="left"><span>שמאל</span></label>
+        </fieldset>
+        <div class="fxtwo">
+          <label for="fxGsB">גודל הפס<input id="fxGsB" type="range" min="12" max="40" step="1"></label>
+          <label for="fxNcB">צבע השם<input id="fxNcB" type="color"></label>
+          <label for="fxGcB">צבע שם המתנה<input id="fxGcB" type="color"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="fxGreenB">רקע ירוק (לחיתוך ב־OBS)</label>
         <div class="fxweek">
           <label class="chk"><input type="checkbox" id="fxWk">לקלוט את כל התרומות של השבוע: כל מי שתרם מופיע על הפס לכמה שניות ומתחלף לבא בתור, בלי הגבלה על מספר האנשים. מי שתורם נכנס לסבב, וגם בלייב הבא באותו שבוע הם עדיין שם.</label>
           <div class="row"><button class="btn alt" type="button" id="fxWkGo">▶ התחלת שבוע מהיום</button></div>
           <p class="hint" id="fxWkMsg" role="status"></p>
         </div>
+      </div>
+      <div class="fxbox">
+        <h3>עיצוב 2: פס שחור</h3>
+        <div class="fxstage"><div class="fxcard" id="fxCard2"><h4 id="fxCTitle2">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed2"></div></div></div>
         <div class="fxlink"><input type="text" id="fxLink2" readonly aria-label="קישור לעיצוב פס שחור"><button class="btn dark" type="button" id="fxCopy2">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen2" target="_blank" rel="noopener">חיבור ללייב</a></div>
-        <h3 class="fxh2">עיצוב 3: זיקוק מתנה</h3>
+      </div>
+    </div>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>עיצוב 3: זיקוק מתנה</h3>
         <p class="hint">התמונה של המתנה עפה למסך עם שובל של ניצוצות, מתפוצצת לעיגול של תמונות וכוכבים, והשם של מי שתרם זוהר באמצע. כל מתנה מקבלת זיקוק משלה.</p>
         <div class="fxstage fxbstage"><canvas id="fxCv3" aria-label="תצוגה מקדימה של זיקוק מתנה"></canvas></div>
         <div class="fxlink"><input type="text" id="fxLink3" readonly aria-label="קישור לעיצוב זיקוק מתנה"><button class="btn dark" type="button" id="fxCopy3">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen3" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
+        <p class="hint">הצליל משותף לכל העיצובים.</p>
         <p class="hint" id="fxMsg" role="status"></p>
         <h3>איך מוסיפים ל־TikTok LIVE Studio</h3>
         <ol class="fxsteps">
@@ -2380,14 +2412,24 @@ const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, ti
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
 fx.mode = 'big'; if(fx.modeV !== 4){ fx.fname = true; fx.look = 'gem'; fx.modeV = 4; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fxUrl = (look) => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc','cc']) p.set(k, String(fx[k]));
-  if(look !== 'bar'){ p.set('st', String(fx.sT)); p.set('sn', String(fx.sN)); p.set('sc', String(fx.sC)); p.set('sl', String(fx.sL)); } if(!fx.fname) p.set('fname', '0'); if(look !== 'bar' && (fx.gv === 'old' || fx.gv === 'streak')) p.set('gv', fx.gv); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
+const fxb = st.fxb = Object.assign({ title:fx.title, fname:fx.fname, ts:fx.ts, tc:fx.tc, ta:fx.ta, gs:fx.gs, nc:fx.nc, gc:fx.gc, green:fx.green }, st.fxb || {});
+const fxUrl = (look) => { if(!st.user) return ''; const o = look === 'bar' ? fxb : fx; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:o.title }); if(o.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(o[k])); if(look !== 'bar') p.set('cc', String(fx.cc));
+  if(look !== 'bar'){ p.set('st', String(fx.sT)); p.set('sn', String(fx.sN)); p.set('sc', String(fx.sC)); p.set('sl', String(fx.sL)); } if(!o.fname) p.set('fname', '0'); if(look !== 'bar' && (fx.gv === 'old' || fx.gv === 'streak')) p.set('gv', fx.gv); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
   c.setProperty('--ts', Math.min(80, Math.max(16, +fx.ts || 34)) * .88 + 'px'); c.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .95 + 'px');
   c.setProperty('--tc', col(fx.tc) || '#fff'); c.setProperty('--nc', col(fx.nc) || '#fff'); c.setProperty('--gc', col(fx.gc) || '#ffd76b');
   c.setProperty('--ta', {right:'start', left:'end'}[fx.ta] || 'center'); }
+function fxLookB(){ const col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null, c = $('fxCard2').style, f = $('fxFeed2').style;
+  c.setProperty('--ts', Math.min(80, Math.max(16, +fxb.ts || 34)) * .88 + 'px'); c.setProperty('--gs', Math.min(40, Math.max(12, +fxb.gs || 20)) * .95 + 'px');
+  c.setProperty('--tc', col(fxb.tc) || '#fff'); c.setProperty('--nc', col(fxb.nc) || '#fff'); c.setProperty('--gc', col(fxb.gc) || '#ffd76b'); c.setProperty('--ta', {right:'start', left:'end'}[fxb.ta] || 'center');
+  f.setProperty('--gs', Math.min(40, Math.max(12, +fxb.gs || 20)) * .78 + 'px'); f.setProperty('--nc', col(fxb.nc) || '#fff'); f.setProperty('--gc', col(fxb.gc) || '#ffd76b'); }
+function fxDrawB(){
+  $('fxFnameB').checked = !!fxb.fname; $('fxTitleB').value = fxb.title; $('fxGreenB').checked = !!fxb.green;
+  $('fxTsB').value = fxb.ts; $('fxGsB').value = fxb.gs; $('fxTcB').value = fxb.tc; $('fxNcB').value = fxb.nc; $('fxGcB').value = fxb.gc;
+  document.querySelectorAll('[name=fxTaB]').forEach(r => r.checked = r.value === fxb.ta);
+}
 let fxDemoGift = { who:'Snoke', gift:'Game Controller', pic:'', coins:100 };
 // real gift pictures from TikTok, collected by the gift server in lives (kept here too, for when the server just woke up)
 let fxGiftPics = (() => { try { return JSON.parse(localStorage.getItem('glowup-giftpics') || '[]'); } catch(e) { return []; } })();
@@ -2406,7 +2448,7 @@ function fxFeedDraw(pop){
   $('fxFname').checked = !!fx.fname;
   const f = $('fxFeed'), col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
   f.style.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .78 + 'px'); f.style.setProperty('--nc', col(fx.nc) || '#fff'); f.style.setProperty('--gc', col(fx.gc) || '#ffd76b'); f.style.setProperty('--cc', col(fx.cc) || '#ffd76b'); f.style.setProperty('--sT', fx.sT); f.style.setProperty('--sN', fx.sN); f.style.setProperty('--sC', fx.sC); f.style.setProperty('--sL', fx.sL + 'em');
-  { const f2 = $('fxFeed2'); f2.style.cssText = f.style.cssText; $('fxCard2').style.cssText = $('fxCard').style.cssText; }
+  fxLookB();
   { // design 1: big gift picture in the middle, name and coins below
     const d = fxDemoGift, g = document.createElement('div'); g.className = 'fxgem' + (pop ? ' pop' : '');
     const mk = (tag, c, t) => { const x = document.createElement(tag); x.className = c; if(t != null) x.textContent = t; return x; };
@@ -2439,7 +2481,7 @@ function fxFeedDraw(pop){
   const d = fxDemoGift, b = document.createElement('div'); b.className = 'fxbar' + (pop ? ' pop' : '');
   const part = (c, t) => { const x = document.createElement('span'); x.className = c; x.textContent = t; b.append(x); return x; };
   part('fbav', d.who.slice(0, 1).toUpperCase());
-  if(fx.fname) part('fbtx', d.who);
+  if(fxb.fname) part('fbtx', d.who);
   part('fbtx', 'שלח'); part('fbg', fxHe(d.gift));
   if(d.pic){ const im = document.createElement('img'); im.className = 'fbgi'; im.src = d.pic; im.alt = ''; b.append(im); }
   part('fbx', 'x1');
@@ -2452,7 +2494,7 @@ function fxDraw(){
   for(const [id, k] of [['fxSt','sT'],['fxSn','sN'],['fxSc','sC'],['fxSl','sL']]){ $(id).value = fx[k]; $(id + 'V').textContent = (+fx[k]).toFixed(k === 'sL' ? 3 : 2); }
   document.querySelectorAll('[name=fxTa]').forEach(r => r.checked = r.value === fx.ta); fxLook();
   $('fxCTitle').textContent = fx.title; { const o = $('fxOpen'), u0 = fxUrl(); if(u0) o.href = u0; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u0 ? 'false' : 'true'); }
-  $('fxLink').value = fxUrl(); fxLinks2();
+  fxDrawB(); $('fxLink').value = fxUrl(); fxLinks2();
   const lb = $('fxLiveBtn'), u = fxUrl(); if(u) lb.href = u; else lb.removeAttribute('href'); lb.setAttribute('aria-disabled', u ? 'false' : 'true');
   lb.title = u ? 'פותח את כרטיס האפקטים ומתחבר ללייב' : 'קודם מתחברים עם שם המשתמש בטיקטוק';
   if(!st.user) $('fxMsg').textContent = 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';
@@ -2461,12 +2503,18 @@ const fxSave = () => { persist(); fxDraw(); };
 $('fxFname').addEventListener('change', () => { fx.fname = $('fxFname').checked; fxSave(); });
 $('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked; fxSave(); });
+const fxSaveB = () => { persist(); fxFeedDraw(false); fxDrawB(); fxLinks2(); };
+$('fxFnameB').addEventListener('change', () => { fxb.fname = $('fxFnameB').checked; fxSaveB(); });
+$('fxGreenB').addEventListener('change', () => { fxb.green = $('fxGreenB').checked; fxSaveB(); });
+$('fxTitleB').addEventListener('input', () => { fxb.title = $('fxTitleB').value.trim() || 'המתנה הכי גדולה'; persist(); fxLinks2(); });
+for(const [id, k] of [['fxTsB','ts'],['fxGsB','gs'],['fxTcB','tc'],['fxNcB','nc'],['fxGcB','gc']]) $(id).addEventListener('input', () => { fxb[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLookB(); fxLinks2(); });
+document.querySelectorAll('[name=fxTaB]').forEach(r => r.addEventListener('change', () => { fxb.ta = r.value; persist(); fxLookB(); fxLinks2(); }));
 const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc', fxCc:'cc'};
 for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
 const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); sndSet(p); return FXBASE + '/burst?' + p; };
 function fxLinks2(){
-  const u = fxUrl('bar'), o = $('fxOpen2'); $('fxLink2').value = u; $('fxCTitle2').textContent = fx.title;
+  const u = fxUrl('bar'), o = $('fxOpen2'); $('fxLink2').value = u; $('fxCTitle2').textContent = fxb.title;
   if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   const u3 = fxUrl3(), o3 = $('fxOpen3'); $('fxLink3').value = u3;
   if(u3) o3.href = u3; else o3.removeAttribute('href'); o3.setAttribute('aria-disabled', u3 ? 'false' : 'true');
