@@ -520,7 +520,7 @@ nav .acts{margin-inline-start:auto}
 .fxgem .fgrow{display:flex;align-items:center;gap:calc(var(--gs) * .4);direction:rtl}
 .fxgem .fgav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;background:#3a64c8;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;font:800 calc(var(--gs) * .9) WozL,Adapter,Rubik,sans-serif;color:#fff}
 .fxgem .fgwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 WozL,Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .12) #000;paint-order:stroke fill;padding:2px 4px}
-.fxgem .fgcoins{display:flex;align-items:center;gap:calc(var(--gs) * .35);padding:calc(var(--gs) * .2) calc(var(--gs) * .75);border-radius:999px;background:#170f33;box-shadow:0 0 0 2px #2c2160;color:var(--gc);font:800 calc(var(--gs) * .95)/1.2 WozL,Adapter,Rubik,sans-serif;direction:rtl}
+.fxgem .fgcoins{display:flex;align-items:baseline;gap:calc(var(--gs) * .35);direction:ltr;color:var(--cc,#ffd76b);font:800 calc(var(--gs) * .95)/1.2 WozL,Adapter,Rubik,sans-serif;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-transform:uppercase;letter-spacing:.04em}
 .fxgem .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 .fxgem .n{direction:ltr;unicode-bidi:isolate}
 .fxbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:100%;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;direction:rtl}
@@ -971,6 +971,7 @@ nav .acts{margin-inline-start:auto}
           <label for="fxGs">גודל השם והמתנה<input id="fxGs" type="range" min="12" max="40" step="1"></label>
           <label for="fxNc">צבע השם<input id="fxNc" type="color"></label>
           <label for="fxGc">צבע שם המתנה<input id="fxGc" type="color"></label>
+          <label for="fxCc">צבע המטבעות (COINS)<input id="fxCc" type="color"></label>
         </div>
         <div class="sndbox" data-snd><h3>צליל לתרומה</h3><div class="sndrow"><select aria-label="צליל לתרומה"></select><button class="btn alt" type="button">▶ השמעה</button></div><label><span>עוצמה: <span class="sndv"></span>%</span><input type="range" min="10" max="100" step="5" aria-label="עוצמת הצליל"></label></div>
         <label class="chk"><input type="checkbox" id="fxGreen">רקע ירוק (לחיתוך ב־OBS)</label>
@@ -2351,11 +2352,11 @@ window.addEventListener('storage', e => {
 // ---------- Live effects (big gift card for TikTok LIVE Studio) ----------
 {
 const FXBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, st.fx || {});
+const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b', cc:'#ffd76b' }, st.fx || {});
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
 fx.mode = 'big'; if(fx.modeV !== 4){ fx.fname = true; fx.look = 'gem'; fx.modeV = 4; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
-const fxUrl = (look) => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); if(look !== 'bar' && fx.gv === 'old') p.set('gv', 'old'); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
+const fxUrl = (look) => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:fx.title }); if(fx.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc','cc']) p.set(k, String(fx[k])); if(!fx.fname) p.set('fname', '0'); if(look !== 'bar' && fx.gv === 'old') p.set('gv', 'old'); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -2377,7 +2378,7 @@ document.querySelectorAll('[name=fxGv]').forEach(r => r.addEventListener('change
 function fxFeedDraw(pop){
   $('fxFname').checked = !!fx.fname;
   const f = $('fxFeed'), col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
-  f.style.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .78 + 'px'); f.style.setProperty('--nc', col(fx.nc) || '#fff'); f.style.setProperty('--gc', col(fx.gc) || '#ffd76b');
+  f.style.setProperty('--gs', Math.min(40, Math.max(12, +fx.gs || 20)) * .78 + 'px'); f.style.setProperty('--nc', col(fx.nc) || '#fff'); f.style.setProperty('--gc', col(fx.gc) || '#ffd76b'); f.style.setProperty('--cc', col(fx.cc) || '#ffd76b');
   { const f2 = $('fxFeed2'); f2.style.cssText = f.style.cssText; $('fxCard2').style.cssText = $('fxCard').style.cssText; }
   { // design 1: big gift picture in the middle, name and coins below
     const d = fxDemoGift, g = document.createElement('div'); g.className = 'fxgem' + (pop ? ' pop' : '');
@@ -2386,7 +2387,7 @@ function fxFeedDraw(pop){
     if(fx.gv === 'old'){
       if(d.pic){ const im = mk('img', 'fgg'); im.src = d.pic; im.alt = ''; g.append(im); } else g.append(mk('span', 'fgg', '🎁'));
       const row = mk('div', 'fgrow'); row.append(mk('span', 'fgav', d.who.slice(0, 1).toUpperCase())); if(fx.fname) row.append(mk('span', 'fgwho', d.who)); g.append(row);
-      const c = mk('div', 'fgcoins'); c.append(mk('span', 'coin'), mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', '', 'מטבעות')); g.append(c);
+      const c = mk('div', 'fgcoins'); c.append(mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', 'cw', 'COINS')); g.append(c);
       f.textContent = ''; f.append(g);
     } else {
     const gs = mk('div', 'gst'); gs.dataset.av = '1'; gs.append(mk('span', 'gry'));
@@ -2397,7 +2398,7 @@ function fxFeedDraw(pop){
     const old = f.querySelector('.gst'); if(old && !pop){ gs.dataset.t0 = old.dataset.t0 || ''; gs.className = old.className.replace(' burst', ''); } else { gs.dataset.t0 = Date.now(); gs.classList.add('burst'); }
     g.append(gs);
     const row = mk('div', 'fgrow'); if(fx.fname) row.append(mk('span', 'fgwho', d.who)); g.append(row);
-    const c = mk('div', 'fgcoins'); c.append(mk('span', 'coin'), mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', '', 'מטבעות')); g.append(c);
+    const c = mk('div', 'fgcoins'); c.append(mk('span', 'n', (+d.coins || 1).toLocaleString('en-US')), mk('span', 'cw', 'COINS')); g.append(c);
     f.textContent = ''; f.append(g);
     }
   }
@@ -2413,7 +2414,7 @@ function fxFeedDraw(pop){
 function fxDraw(){
   fxFeedDraw(false);
   $('fxTitle').value = fx.title; $('fxGreen').checked = !!fx.green;
-  $('fxTs').value = fx.ts; $('fxGs').value = fx.gs; $('fxTc').value = fx.tc; $('fxNc').value = fx.nc; $('fxGc').value = fx.gc;
+  $('fxTs').value = fx.ts; $('fxGs').value = fx.gs; $('fxTc').value = fx.tc; $('fxNc').value = fx.nc; $('fxGc').value = fx.gc; $('fxCc').value = fx.cc;
   document.querySelectorAll('[name=fxTa]').forEach(r => r.checked = r.value === fx.ta); fxLook();
   $('fxCTitle').textContent = fx.title; { const o = $('fxOpen'), u0 = fxUrl(); if(u0) o.href = u0; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u0 ? 'false' : 'true'); }
   $('fxLink').value = fxUrl(); fxLinks2();
@@ -2425,7 +2426,7 @@ const fxSave = () => { persist(); fxDraw(); };
 $('fxFname').addEventListener('change', () => { fx.fname = $('fxFname').checked; fxSave(); });
 $('fxTitle').addEventListener('input', () => { fx.title = $('fxTitle').value.trim() || 'המתנה הכי גדולה'; persist(); $('fxCTitle').textContent = fx.title; $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 $('fxGreen').addEventListener('change', () => { fx.green = $('fxGreen').checked; fxSave(); });
-const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc'};
+const fxMap = {fxTs:'ts', fxGs:'gs', fxTc:'tc', fxNc:'nc', fxGc:'gc', fxCc:'cc'};
 for(const id in fxMap) $(id).addEventListener('input', () => { const k = fxMap[id]; fx[k] = /s$/.test(k) ? +$(id).value : $(id).value; persist(); fxLook(); fxFeedDraw(false); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); });
 document.querySelectorAll('[name=fxTa]').forEach(r => r.addEventListener('change', () => { fx.ta = r.value; persist(); fxLook(); $('fxLink').value = fxUrl(); fxLinks2(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
 const fxUrl3 = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, nc:fx.nc }); if(fx.green) p.set('green', '1'); sndSet(p); return FXBASE + '/burst?' + p; };
