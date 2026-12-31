@@ -126,10 +126,12 @@ class TikToolsConn extends EventEmitter {
         let j; try { j = JSON.parse(raw); } catch (e) { return; }
         const ev = j.event || j.type || ''; const d = j.data ?? j;
         if (ev === 'error' || j.error) { const msg = String(d?.message || j.error || j.message || 'error'); console.log(`[${this.user}] tik.tools error:`, msg.slice(0, 200)); if (!done) return finish(new Error(/offline|not live|isn't live|not online/i.test(msg) ? 'UserOffline: ' + msg : 'tik.tools: ' + msg)); return; }
-        if (!done && /connected|roomInfo|gift|like|chat|member|roomUserSeq|social/.test(ev)) finish();
+        if (ev === 'roomInfo' && d && d.live === false) { if (!done) finish(new Error('UserOffline: Creator is not currently live')); try { ws.close(); } catch (e) {} return; }
+        if (!done && /roomInfo|gift|like|chat|member|roomUserSeq|social/.test(ev)) finish();
         this.handle(ev, d);
+        if (ev === 'streamEnd' || ev === 'liveEnd') { try { ws.close(); } catch (e) {} }
       };
-      ws.onclose = e => { if (!done) finish(new Error(`tik.tools closed (${e.code}) ${String(e.reason || '').slice(0, 150)}`)); else this.emit(ControlEvent.DISCONNECTED); };
+      ws.onclose = e => { const why = String(e.reason || '').slice(0, 150); if (!done) finish(new Error(`${e.code === 4404 || /not currently live|offline/i.test(why) ? 'UserOffline: ' : ''}tik.tools closed (${e.code}) ${why}`)); else this.emit(ControlEvent.DISCONNECTED); };
       ws.onerror = () => {};
     });
   }
@@ -224,6 +226,7 @@ async function start(user, topic) {
   if (old) {
     old.topics.add(topic); old.last = Date.now();
     if (old.state === 'connected' || old.state === 'connecting') return old;
+    if (TIKTOOLS_KEY && Date.now() < wait) return old; // the live just ended: wait a minute before using another session
     keep = [...old.topics]; // reconnecting: every page that was listening keeps getting messages
     keepLikers = old.likers; keepRoom = old.roomId || ''; keepDonors = old.donors || null; // and the likes table of the same live is kept
     try { await old.conn.disconnect(); } catch (e) {}
@@ -276,7 +279,7 @@ async function start(user, topic) {
     room.viewers = n;
     if (!room.viewT) room.viewT = setTimeout(() => { room.viewT = 0; const msg = { kind: 'viewers', n: room.viewers, t: Date.now() }; for (const t of room.topics) publish(t, msg); }, 1500);
   });
-  conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; });
+  conn.on(WebcastEvent.STREAM_END, () => { room.state = 'ended'; if (TIKTOOLS_KEY) failUntil.set(user, Date.now() + 60e3); });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.state === 'connected') room.state = 'disconnected'; });
   try {
     let state;
@@ -319,7 +322,8 @@ async function start(user, topic) {
     room.error = msg.slice(0, 200);
     console.error(`[${user}] connect failed:`, msg.split('\n')[0]);
     const blocked = /403|blocked|SIGI|Room ID|Rate Limited|rate_limit/i.test(msg), k = (failCount.get(user) || 0) + 1; failCount.set(user, k);
-    failUntil.set(user, Date.now() + (blocked ? Math.min(300e3, 30e3 * 2 ** (k - 1)) : 15e3)); // wait longer after each failed try
+    const retryS = +((msg.match(/Retry after (\d+)s/i) || [])[1] || 0);
+    failUntil.set(user, Date.now() + (TIKTOOLS_KEY ? Math.max(60e3, retryS * 1000) : blocked ? Math.min(300e3, 30e3 * 2 ** (k - 1)) : 15e3)); // wait longer after each failed try (tik.tools: each try is one of the day's sessions)
     if (blocked && ++blockedHits >= 3) { blockedUntil = Date.now() + 120e3; blockedHits = 0; console.log('TikTok is blocking the server: everyone waits 2 minutes'); }
     if (((room.likers && room.likers.size) || (room.donors && room.donors.size))) savedLikes.set(user, { likers: room.likers, donors: room.donors, roomId: room.roomId || '', t: Date.now() });
     rooms.delete(user);
