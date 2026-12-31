@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}
 .fbar{display:flex;align-items:center;gap:calc(var(--gs) * .6);width:max-content;max-width:94vw;padding:calc(var(--gs) * .35) calc(var(--gs) * .4) calc(var(--gs) * .35) calc(var(--gs) * 1.1);border-radius:999px;background:#000;border:3px solid #fff;box-shadow:inset 0 0 0 2px #2a1f7a,inset 0 0 16px #3b2cff70,0 0 0 2px #14102e,0 8px 22px #0006;opacity:0;transform:translateY(16px) scale(.9)}
 .card .pill.fbar{opacity:1;transform:none;width:max-content;min-height:0;gap:calc(var(--gs) * .6);overflow:hidden;justify-self:center}
 /* style 2: big gift picture in the middle, name and coins below (no background) */
-.card .pill.gem{display:grid;justify-items:center;gap:calc(var(--gs) * .35);width:auto;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-self:center}
+.card .pill.gem{display:grid;justify-items:center;gap:calc(var(--gs) * .15);width:auto;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;justify-self:center}
 .card .pill.gem .shine{display:none}
 .gem .ggem{width:calc(var(--gs) * 5.6);height:calc(var(--gs) * 5.6);object-fit:contain;filter:drop-shadow(0 6px 10px #0009);display:grid;place-items:center;font-size:calc(var(--gs) * 4)}
 /* design 1: the gift bursts open, then flips fast to the donor's picture, and back, non-stop */
@@ -67,6 +67,12 @@ button,input{font:inherit;color:inherit}
 .gem .grow{display:flex;align-items:center;gap:calc(var(--gs) * .4);max-width:94vw}
 .gem .gav{width:calc(var(--gs) * 2);height:calc(var(--gs) * 2);border-radius:50%;flex:none;object-fit:cover;background:#3a64c8;box-shadow:0 0 0 2px #fff,0 3px 8px #0007;display:grid;place-items:center;font:800 calc(var(--gs) * .9) Adapter,Rubik,sans-serif;color:#fff}
 .gem .gwho{color:var(--nc);font:900 calc(var(--gs) * 1.35)/1.15 Adapter,Rubik,sans-serif;-webkit-text-stroke:calc(var(--gs) * .12) #000;paint-order:stroke fill;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em;padding:2px 4px}
+/* design 1: everything a little closer to the gift; small space between the letters of names */
+.card:has(.pill.gem) #ctitle{margin-bottom:calc(var(--gs) * -.7)}
+.gem .grow{margin-top:calc(var(--gs) * -.45)}
+.gem .gcoins,.gem .gstx{margin-top:calc(var(--gs) * -.45)}
+.gem .gstx .gcoins{margin-top:0}
+.gem .gwho{letter-spacing:.045em}
 .gem .gcoins{display:flex;align-items:baseline;gap:calc(var(--gs) * .35);direction:ltr;color:var(--cc,#ffd76b);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-transform:uppercase;letter-spacing:.04em}
 .gem .gcoins .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 @font-face{font-family:WozNum;src:url(/fonts/wozcott-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002C-002E}
