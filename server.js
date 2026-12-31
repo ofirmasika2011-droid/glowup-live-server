@@ -376,7 +376,7 @@ http.createServer(async (req, res) => {
     return res.end(SUBATHON);
   }
   // the Adapter font for the LIVE Studio pages
-  const fm = url.pathname.match(/^\/fonts\/((?:adapter-(?:400|600|700|800|900|ploni)|fredoka-num|telaviv-num|wozcott)\.woff2)$/);
+  const fm = url.pathname.match(/^\/fonts\/((?:adapter-(?:400|600|700|800|900|ploni)|fredoka-num|telaviv-num|wozcott|wozcott-num)\.woff2)$/);
   if (fm && req.method === 'GET') {
     const f = page(['./fonts/' + fm[1]]);
     if (!f) return send(res, 404, { state: 'not_found' });
