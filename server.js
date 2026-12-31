@@ -4,6 +4,7 @@
 // (TikTok LIVE Studio): POST /pub/<topic> stores and broadcasts, GET /sub/<topic> is an event stream.
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
+import { EventEmitter } from 'node:events';
 import { TikTokLiveConnection, WebcastEvent, ControlEvent, SignConfig, RoomIdRouteConfig } from 'tiktok-live-connector';
 // The paid Euler room lookup always answers 401 for us: skip it, one less request per try
 try { RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; } catch (e) {}
@@ -83,6 +84,55 @@ function avatarOf(u) {
   };
   for (const k of ['avatarMedium', 'avatarLarge', 'avatarThumb', 'avatarJpg', 'profilePictureMedium', 'profilePicture', 'profilePictureLarge', 'avatar_medium', 'avatar_thumb', 'avatar_large']) walk(u[k], 0);
   return all.find(x => x.startsWith('https://') && !/\.heic/i.test(x)) || all.find(x => !/\.heic/i.test(x)) || all[0] || '';
+}
+
+// ---------- tik.tools: they find the live and connect to TikTok on their own servers ----------
+// When TIKTOOLS_API_KEY is set, every live goes through wss://api.tik.tools, so TikTok blocking this server doesn't matter.
+// Their events are turned into the same shapes the TikTok library gives, so the rest of the server stays the same.
+const TIKTOOLS_KEY = process.env.TIKTOOLS_API_KEY || '';
+class TikToolsConn extends EventEmitter {
+  constructor(user) { super(); this.user = user; this.roomId = ''; this.roomInfo = null; this.availableGifts = []; this.options = {}; this.ws = null; this.logged = 0; }
+  async fetchRoomInfo() { return this.roomInfo || {}; }
+  async disconnect() { try { this.ws && this.ws.close(); } catch (e) {} }
+  u(x) { x = x || {}; const pic = x.profilePictureUrl || x.avatar || ''; return { uniqueId: x.uniqueId || '', nickname: x.nickname || x.uniqueId || '', userId: String(x.id || x.userId || x.uniqueId || ''), profilePicture: pic ? { url: [pic] } : (x.profilePicture || undefined) }; }
+  handle(ev, d) {
+    d = d || {};
+    if (this.logged < 12) { this.logged++; console.log(`[${this.user}] tik.tools event ${ev}:`, Object.keys(d).join(',').slice(0, 160)); }
+    if (d.roomId && !this.roomId) this.roomId = String(d.roomId);
+    switch (ev) {
+      case 'gift': {
+        const streak = +(d.giftType ?? 1) === 1;
+        this.emit(WebcastEvent.GIFT, { giftId: d.giftId, giftName: d.giftName, gift: { name: d.giftName }, groupId: d.groupId || '', repeatCount: +d.repeatCount || 1,
+          repeatEnd: streak ? (d.repeatEnd ? 1 : 0) : 1, user: this.u(d.user),
+          giftDetails: { giftName: d.giftName, diamondCount: +d.diamondCount || 0, giftImage: { giftPictureUrl: d.giftPictureUrl || d.giftImage || d.image || '' } } });
+        break; }
+      case 'like': this.emit(WebcastEvent.LIKE, { user: this.u(d.user), count: +d.likeCount || 1, total: +d.totalLikes || +d.totalLikeCount || 0 }); break;
+      case 'social': if (/follow/i.test(String(d.action ?? d.displayType ?? ''))) this.emit(WebcastEvent.FOLLOW, { user: this.u(d.user), followCount: +d.followCount || 0 }); break;
+      case 'follow': this.emit(WebcastEvent.FOLLOW, { user: this.u(d.user), followCount: +d.followCount || 0 }); break;
+      case 'roomUserSeq': this.emit(WebcastEvent.ROOM_USER, { total: +d.viewerCount || 0 }); break;
+      case 'roomInfo': this.roomInfo = d; break;
+      case 'streamEnd': case 'liveEnd': this.emit(WebcastEvent.STREAM_END, d); break;
+    }
+  }
+  connect() {
+    return new Promise((resolve, reject) => {
+      const WS = globalThis.WebSocket; if (!WS) return reject(new Error('no WebSocket in this Node version'));
+      const url = `wss://api.tik.tools?uniqueId=${encodeURIComponent(this.user)}&apiKey=${encodeURIComponent(TIKTOOLS_KEY)}`;
+      let done = false; const finish = (err) => { if (done) return; done = true; clearTimeout(t); err ? reject(err) : resolve({ roomInfo: this.roomInfo }); };
+      const t = setTimeout(() => finish(), 9000); // open and no error for a few seconds: we're in
+      const ws = this.ws = new WS(url);
+      ws.onmessage = async m => {
+        let raw = m.data; if (typeof raw !== 'string') { try { raw = typeof raw.text === 'function' ? await raw.text() : Buffer.from(raw).toString('utf8'); } catch (e) { return; } }
+        let j; try { j = JSON.parse(raw); } catch (e) { return; }
+        const ev = j.event || j.type || ''; const d = j.data ?? j;
+        if (ev === 'error' || j.error) { const msg = String(d?.message || j.error || j.message || 'error'); console.log(`[${this.user}] tik.tools error:`, msg.slice(0, 200)); if (!done) return finish(new Error(/offline|not live|isn't live|not online/i.test(msg) ? 'UserOffline: ' + msg : 'tik.tools: ' + msg)); return; }
+        if (!done && /connected|roomInfo|gift|like|chat|member|roomUserSeq|social/.test(ev)) finish();
+        this.handle(ev, d);
+      };
+      ws.onclose = e => { if (!done) finish(new Error(`tik.tools closed (${e.code}) ${String(e.reason || '').slice(0, 150)}`)); else this.emit(ControlEvent.DISCONNECTED); };
+      ws.onerror = () => {};
+    });
+  }
 }
 
 // Gift pictures seen in any live (name -> picture and price), so the site's preview can show real TikTok gifts.
@@ -167,7 +217,7 @@ const savedLikes = new Map();
 async function start(user, topic) {
   const old = rooms.get(user);
   const wait = failUntil.get(user) || 0;
-  const until = Math.max(wait, blockedUntil);
+  const until = TIKTOOLS_KEY ? wait : Math.max(wait, blockedUntil);
   if (!old && Date.now() < until) return { state: 'retry', error: `מנסים שוב בעוד ${Math.ceil((until - Date.now()) / 1000)} שניות` };
   let keep = [], keepLikers = null, keepRoom = '', keepDonors = null;
   const sv = savedLikes.get(user); if (sv && Date.now() - sv.t < 6 * 3600000) { keepLikers = sv.likers; keepRoom = sv.roomId; keepDonors = sv.donors || null; }
@@ -180,7 +230,7 @@ async function start(user, topic) {
     rooms.delete(user);
   }
   if (rooms.size >= MAX_ROOMS) return { state: 'full' };
-  const conn = new TikTokLiveConnection(user, { enableExtendedGiftInfo: true });
+  const conn = TIKTOOLS_KEY ? new TikToolsConn(user) : new TikTokLiveConnection(user, { enableExtendedGiftInfo: true });
   const room = { conn, topics: new Set([...keep, topic]), state: 'connecting', error: '', gifts: 0, last: Date.now(), streaks: new Map(), lastGift: '' };
   rooms.set(user, room);
   conn.on(WebcastEvent.GIFT, d => {
@@ -232,6 +282,7 @@ async function start(user, topic) {
     let state;
     try { state = await conn.connect(); }
     catch (e1) {
+      if (TIKTOOLS_KEY) throw e1;
       // TikTok refused to say which live this is: try the live we knew from before (the same live after a drop or a restart)
       const k = knownRooms.get(user), m1 = String(e1?.message || e1);
       if (!/Room ID|403|blocked|SIGI/i.test(m1)) throw e1;
@@ -244,7 +295,7 @@ async function start(user, topic) {
         state = await conn.connect(k.id);
       }
     }
-    room.state = 'connected'; console.log(`[${user}] connected, room ${conn.roomId}`); failUntil.delete(user); failCount.delete(user); blockedHits = 0;
+    room.state = 'connected'; console.log(`[${user}] connected${TIKTOOLS_KEY ? ' via tik.tools' : ''}, room ${conn.roomId}`); failUntil.delete(user); failCount.delete(user); blockedHits = 0;
     if (conn.roomId) knownRooms.set(user, { id: String(conn.roomId), t: Date.now() });
     if (room.roomId && String(conn.roomId) !== room.roomId){ room.likers = new Map(); room.donors = new Map(); } // a new live starts new likes and donations tables
     room.roomId = String(conn.roomId || '');
