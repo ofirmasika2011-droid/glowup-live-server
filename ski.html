@@ -643,7 +643,7 @@ async function start(){
   if(!PLAY) return; // the playing window listens to the live; the LIVE Studio link only draws
   if(!/^[a-z0-9._]{2,24}$/.test(T.user) || !/^glowup[a-z0-9]{6,40}$/.test(T.topic)) return;
   listen(); listenCtl();
-  try { await fetch('/start' + qs()); } catch(e) {}
+  try { await fetch('/start' + qs() + '&manual=1'); } catch(e) {} // opening the game window is the click that connects
   setTimeout(check, 4000); clearInterval(poll); poll = setInterval(check, 15000);
 }
 start();
