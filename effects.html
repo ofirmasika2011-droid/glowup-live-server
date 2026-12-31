@@ -70,6 +70,8 @@ button,input{font:inherit;color:inherit}
 .gem .gcoins{display:flex;align-items:baseline;gap:calc(var(--gs) * .35);direction:ltr;color:var(--cc,#ffd76b);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-transform:uppercase;letter-spacing:.04em}
 .gem .gcoins .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 @font-face{font-family:WozNum;src:url(/fonts/wozcott-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002C-002E}
+.gem .gstx{display:flex;justify-content:center;margin-top:calc(var(--gs) * -.1)}
+.gem .gstx .gx{margin:0;font-size:calc(var(--gs) * 1.15)}
 .gem .gstk{position:relative;display:grid;place-items:center}
 .gem .gstk .ggem{animation:none}
 .gem .gx{display:inline-block;margin-inline-end:calc(var(--gs) * .3);direction:ltr;font:inherit;font-family:WozNum,AdapterPloni,Adapter,sans-serif;line-height:inherit;vertical-align:baseline;color:var(--cc,#ffd76b);-webkit-text-stroke:3px #151515;paint-order:stroke fill;transform:none}
@@ -275,7 +277,7 @@ function drawGem(pill, e){
     pill.append(w);
     const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
     if(cfg.fname || none) row.append(el('span', 'gwho', e.donor || 'צופה')); pill.append(row);
-    const c = el('div', 'gcoins'); c.append(x, el('span', 'n', (none ? 0 : worth(e)).toLocaleString('en-US')), el('span', 'cw', 'COINS')); pill.append(c);
+    x.textContent = 'X ' + (none ? 0 : (+e.count || 1)); const c = el('div', 'gstx'); c.append(x); pill.append(c);
     return;
   }
   if(cfg.gold){ // classic: gift picture in the middle, small picture next to the name
