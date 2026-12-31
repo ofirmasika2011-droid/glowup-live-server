@@ -70,6 +70,11 @@ button,input{font:inherit;color:inherit}
 .gem .gcoins{display:flex;align-items:baseline;gap:calc(var(--gs) * .35);direction:ltr;color:var(--cc,#ffd76b);font:800 calc(var(--gs) * .95)/1.2 Adapter,Rubik,sans-serif;-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-transform:uppercase;letter-spacing:.04em}
 .gem .gcoins .coin{width:calc(var(--gs) * .85);height:calc(var(--gs) * .85);border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5c02a 55%,#d28d0c);box-shadow:inset 0 0 0 1.5px #b77a08}
 @font-face{font-family:WozNum;src:url(/fonts/wozcott-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002C-002E}
+.gem .gstk{position:relative;display:grid;place-items:center}
+.gem .gstk .ggem{animation:none}
+.gem .gx{position:absolute;right:calc(var(--gs) * -1.5);bottom:calc(var(--gs) * -.2);direction:ltr;font:400 calc(var(--gs) * 2.4)/1 WozNum,AdapterPloni,Adapter,sans-serif;color:var(--cc,#ffd76b);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 calc(var(--gs) * .6) color-mix(in srgb,var(--cc,#ffd76b) 70%,transparent);transform:rotate(-8deg);will-change:transform}
+.gem .gx.pop{animation:gxpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gxpop{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.35) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 .gem .gcoins .n{direction:ltr;unicode-bidi:isolate;font-family:WozNum,AdapterPloni,Adapter,sans-serif}
 .fbar .femo{display:grid;place-items:center;font-size:calc(var(--gs) * 1.2);line-height:1}
 .card .pill.none .gwho,.card .pill.none .fwho{color:#c9d6ff}
@@ -223,7 +228,7 @@ const cfg = OVERLAY
       mode: 'big', look: Q.get('st') === 'bar' ? 'bar' : 'gem', fname: Q.get('fname') !== '0', ts: +Q.get('ts') || 34, tc: Q.get('tc') || '#ffffff', ta: Q.get('ta') || 'center', gs: +Q.get('gs') || 20, nc: Q.get('nc') || '#ffffff', gc: Q.get('gc') || '#ffd76b', cc: Q.get('cc') || '#ffd76b' }
   : Object.assign({ user:'', topic:newTopic(), mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b' }, store.get('fx-cfg', {}));
 if(!/^glowup[a-z0-9]{6,40}$/.test(cfg.topic)) cfg.topic = newTopic();
-cfg.gold = Q.get('gv') === 'old';
+cfg.gold = Q.get('gv') === 'old'; cfg.gstreak = Q.get('gv') === 'streak';
 cfg.wk = OVERLAY && cfg.look === 'bar' && Q.get('wk') === '1'; cfg.ws = +Q.get('ws') || 0;
 cfg.mode = 'big'; if(!OVERLAY && cfg.modeV !== 4){ cfg.fname = true; cfg.look = 'gem'; cfg.modeV = 4; }
 
@@ -262,6 +267,17 @@ function drawGem(pill, e){
   pill.className = 'pill gem' + (e ? '' : ' none');
   const none = !e; if(none) e = { donor:'אין עדיין תורם', gift:'', count:0, coins:0, img:'', avatar:'' }; // same look and size before anyone gives
   const first = none ? '?' : (e.donor||'?').trim().slice(0,1).toUpperCase();
+  if(cfg.gstreak){ // streak: big gift with a big xN that grows with every gift sent in a row
+    const w = el('div', 'gstk'); w.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'));
+    const x = el('span', 'gx', 'x' + (none ? 0 : (+e.count || 1)));
+    const key = (e.donor || '') + '|' + e.gift + '|' + (+e.count || 1);
+    if(!none && drawGem.lastX !== key){ x.classList.add('pop'); drawGem.lastX = key; }
+    w.append(x); pill.append(w);
+    const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
+    if(cfg.fname || none) row.append(el('span', 'gwho', e.donor || 'צופה')); pill.append(row);
+    const c = el('div', 'gcoins'); c.append(el('span', 'n', (none ? 0 : worth(e)).toLocaleString('en-US')), el('span', 'cw', 'COINS')); pill.append(c);
+    return;
+  }
   if(cfg.gold){ // classic: gift picture in the middle, small picture next to the name
     pill.append(img(e.img, 'ggem') || el('span', 'ggem', '🎁'));
     const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
