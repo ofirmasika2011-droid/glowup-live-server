@@ -72,7 +72,7 @@ button,input{font:inherit;color:inherit}
 @font-face{font-family:WozNum;src:url(/fonts/wozcott-num.woff2) format('woff2');font-display:block;unicode-range:U+0030-0039,U+002C-002E}
 .gem .gstk{position:relative;display:grid;place-items:center}
 .gem .gstk .ggem{animation:none}
-.gem .gx{position:absolute;right:calc(var(--gs) * -1.5);bottom:calc(var(--gs) * -.2);direction:ltr;font:400 calc(var(--gs) * 2.4)/1 WozNum,AdapterPloni,Adapter,sans-serif;color:var(--cc,#ffd76b);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 calc(var(--gs) * .6) color-mix(in srgb,var(--cc,#ffd76b) 70%,transparent);transform:rotate(-8deg);will-change:transform}
+.gem .gx{display:inline-block;margin-inline-start:calc(var(--gs) * .25);direction:ltr;font:400 calc(var(--gs) * 1.5)/1 WozNum,AdapterPloni,Adapter,sans-serif;color:var(--cc,#ffd76b);-webkit-text-stroke:3px #151515;paint-order:stroke fill;text-shadow:0 0 calc(var(--gs) * .6) color-mix(in srgb,var(--cc,#ffd76b) 70%,transparent);transform:rotate(-8deg);will-change:transform}
 .gem .gx.pop{animation:gxpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gxpop{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.35) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 .gem .gcoins .n{direction:ltr;unicode-bidi:isolate;font-family:WozNum,AdapterPloni,Adapter,sans-serif}
@@ -272,10 +272,10 @@ function drawGem(pill, e){
     const x = el('span', 'gx', 'x' + (none ? 0 : (+e.count || 1)));
     const key = (e.donor || '') + '|' + e.gift + '|' + (+e.count || 1);
     if(!none && drawGem.lastX !== key){ x.classList.add('pop'); drawGem.lastX = key; }
-    w.append(x); pill.append(w);
+    pill.append(w);
     const row = el('div', 'grow'); row.append(img(e.avatar, 'gav', first) || el('span', 'gav', first));
     if(cfg.fname || none) row.append(el('span', 'gwho', e.donor || 'צופה')); pill.append(row);
-    const c = el('div', 'gcoins'); c.append(el('span', 'n', (none ? 0 : worth(e)).toLocaleString('en-US')), el('span', 'cw', 'COINS')); pill.append(c);
+    const c = el('div', 'gcoins'); c.append(el('span', 'n', (none ? 0 : worth(e)).toLocaleString('en-US')), el('span', 'cw', 'COINS'), x); pill.append(c);
     return;
   }
   if(cfg.gold){ // classic: gift picture in the middle, small picture next to the name
