@@ -43,7 +43,7 @@ const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const PLANE = page(['./plane.html']); // paper plane for new followers
-const EAT = page(['./eat.html']); const VENDOR = new Map(); // "אוכל את העולם": the eat-the-world game
+const EAT = page(['./eat.html']); const VENDOR = new Map(); const AVA = new Map(); // "אוכל את העולם": the eat-the-world game
 const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
@@ -388,7 +388,7 @@ http.createServer(async (req, res) => {
   }
   const user = String(url.searchParams.get('user') || '').trim().replace(/^@/, '').toLowerCase();
   const topic = String(url.searchParams.get('topic') || '');
-  if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: 'test', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
+  if (process.env.DEV_TEST && url.pathname === '/dev/follow') { publish(topic, { kind: 'follow', who: url.searchParams.get('who') || 'test', handle: url.searchParams.get('who') || '', avatar: url.searchParams.get('avatar') || '', followers: +url.searchParams.get('followers') || 0, follows: +url.searchParams.get('follows') || 1, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/likes') { publish(topic, { kind: 'likes', top: [['מסיקה כהן',4538],['Rafael',3407],['roin',1089],['Ilay Fisher',972],['מלך הדג דגיגים',592]].map(([name, likes]) => ({ name, likes, avatar: '' })), add: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/donors') { publish(topic, { kind: 'donors', top: [['Diana',4999],['מסיקה כהן',1200],['roin',299],['Ilay',30],['נועה',5]].map(([name, likes]) => ({ name, likes, avatar: '' })), t: Date.now() }); return send(res, 200, { ok: true }); }
   if (process.env.DEV_TEST && url.pathname === '/dev/viewers') { publish(topic, { kind: 'viewers', n: +url.searchParams.get('n') || 0, t: Date.now() }); return send(res, 200, { ok: true }); }
@@ -411,6 +411,19 @@ http.createServer(async (req, res) => {
     if (!f) return send(res, 404, { state: 'not_found' });
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
     return res.end(f);
+  }
+  // a viewer's TikTok profile picture, passed through so the 3D game may draw it (TikTok's image hosts only)
+  if (url.pathname === '/avatar' && req.method === 'GET') {
+    let u; try { u = new URL(url.searchParams.get('u') || ''); } catch (e) { return send(res, 400, { state: 'bad' }); }
+    if (u.protocol !== 'https:' || !/(^|\.)(tiktokcdn\.com|tiktokcdn-us\.com|tiktokcdn-eu\.com|ibyteimg\.com|byteimg\.com|tiktok\.com|muscdn\.com)$/.test(u.hostname)) return send(res, 400, { state: 'bad' });
+    const hit = AVA.get(u.href); if (hit) { res.writeHead(200, { 'content-type': hit.t, 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' }); return res.end(hit.b); }
+    try {
+      const r = await fetch(u.href, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+      const t = r.headers.get('content-type') || ''; if (!r.ok || !/^image\/(jpeg|png|webp|gif)/.test(t)) return send(res, 404, { state: 'not_found' });
+      const b = Buffer.from(await r.arrayBuffer()); if (b.length > 1500000) return send(res, 413, { state: 'too_big' });
+      if (AVA.size > 400) AVA.delete(AVA.keys().next().value); AVA.set(u.href, { b, t });
+      res.writeHead(200, { 'content-type': t, 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' }); return res.end(b);
+    } catch (e) { return send(res, 404, { state: 'not_found' }); }
   }
   if ((url.pathname === '/eat' || url.pathname === '/eat.html') && EAT && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });

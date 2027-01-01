@@ -1395,7 +1395,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
 <section class="band fxsec" id="eat">
   <div class="wrap">
     <h2>🍰 אוכל את העולם</h2>
-    <p class="lead">משחק מגוף ראשון: מחזיקים מזלג וחופרים באמת בכל דבר בעולם (באדמה, בכביש, בעץ, בבית) ומגלים שמבפנים הכול עוגה. אוכלים את הגזע מסביב והעץ נופל, אוכלים את הבסיס של קיר והבית קורס, ואי אפשר להיכנס לבית בלי לאכול בו חור. כל ביס נותן קלוריות, עם הקלוריות משדרגים את הגוף ופותחים כלים חזקים יותר, וכשאוכלים את כל העולם עוברים לעולם הבא. אוכלים כמה שרוצים, בלי הגבלה. <b>הצופים משנים את העולם</b>: מתנה אחת מוסיפה לו עוד מה לאכול, ומתנה אחרת עוזרת ומורידה ממנו.</p>
+    <p class="lead">משחק מגוף ראשון: מחזיקים מזלג וחופרים באמת בכל דבר בעולם (באדמה, בכביש, בעץ, בבית) ומגלים שמבפנים הכול עוגה. אוכלים את הגזע מסביב והעץ נופל, אוכלים את הבסיס של קיר והבית קורס, ואי אפשר להיכנס לבית בלי לאכול בו חור. כל ביס נותן קלוריות, עם הקלוריות משדרגים את הגוף ופותחים כלים חזקים יותר, וכשאוכלים את כל העולם עוברים לעולם הבא. אוכלים כמה שרוצים, בלי הגבלה. לוחצים "להוסיף אנשים" ובמשך דקה כל מי שעוקב מקבל בית משלו בעולם, עם התמונה והשם שלו ודמות שעומדת ליד הבית (ואפשר לאכול גם אותם). במשחק יש גם מפה (M). <b>הצופים משנים את העולם</b>: מתנה אחת מוסיפה לו עוד מה לאכול, ומתנה אחרת עוזרת ומורידה ממנו.</p>
     <div class="fxgrid">
       <div class="fxbox">
         <h3>מה הצופים עושים במשחק</h3>
@@ -1409,7 +1409,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
         <h3>משחקים</h3>
         <div class="row"><a class="fxlivebtn" id="eaOpen" target="_blank" rel="noopener">▶ פתיחת המשחק</a></div>
         <div class="fxlink"><input type="text" id="eaLink" readonly aria-label="קישור למשחק"><button class="btn dark" type="button" id="eaCopy">העתקה</button></div>
-        <div class="row"><button class="btn alt" type="button" id="eaTest">+100 לעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestH">−100 מהעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestG">ענק לבדיקה</button><button class="btn alt" type="button" id="eaReset">עולם חדש מההתחלה</button></div>
+        <div class="row"><button class="btn alt" type="button" id="eaTest">+100 לעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestH">−100 מהעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestG">ענק לבדיקה</button><button class="btn alt" type="button" id="eaPpl">👥 להוסיף אנשים לדקה</button><button class="btn alt" type="button" id="eaReset">עולם חדש מההתחלה</button></div>
         <p class="hint" id="eaMsg" role="status"></p>
         <ol class="fxsteps">
           <li>לוחצים <b>פתיחת המשחק</b>. הוא נפתח בחלון משלו ומתחבר ללייב לבד (זה נספר כלחיצה על "חיבור ללייב").</li>
@@ -3909,6 +3909,7 @@ $('eaAdd').addEventListener('click', () => { ea.rules.push({ k:'g', a:'Rose', n:
 $('eaTest').addEventListener('click', () => eaCtl('add', 100, 'נוספו 100 קלוריות לעולם.'));
 $('eaTestH').addEventListener('click', () => eaCtl('help', 100, 'ירדו 100 קלוריות מהעולם.'));
 $('eaTestG').addEventListener('click', () => eaCtl('grow', 20, 'השחקן הפך לענק ל־20 שניות.'));
+$('eaPpl').addEventListener('click', () => eaCtl('people', 0, 'במשך דקה, כל מי שעוקב מקבל בית משלו במשחק עם התמונה והשם שלו.'));
 $('eaReset').addEventListener('click', () => { if(!confirm('להתחיל את העולם מההתחלה? כל הקלוריות והשדרוגים במשחק יימחקו.')) return; eaCtl('restart', 0, 'המשחק התחיל מחדש.'); });
 $('eaCopy').addEventListener('click', async () => { const u = eaUrl(); if(!u){ eaDraw(); return; } try { await navigator.clipboard.writeText(u); $('eaMsg').textContent = 'הקישור הועתק. פותחים אותו בדפדפן.'; } catch(e) { $('eaLink').select(); $('eaMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; } });
 addEventListener('hashchange', () => { if(location.hash === '#eat') eaDraw(); });

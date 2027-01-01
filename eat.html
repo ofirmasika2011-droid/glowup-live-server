@@ -35,6 +35,17 @@ canvas{display:block;outline:none}
 #bites.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{40%{transform:scale(1.25)}}
 #tool{position:fixed;left:14px;bottom:14px;z-index:3;padding:8px 14px;display:flex;align-items:center;gap:10px;pointer-events:none}
 #tool .e{font-size:30px}#tool b{display:block;font-size:18px;font-weight:400}#tool small{font-size:13px;opacity:.85}
+#pbar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:4;display:flex;gap:10px}
+#pbar button{font:inherit;font-size:18px;color:#fff;padding:9px 18px;cursor:pointer;white-space:nowrap}
+#pplBtn.on{background:#1f7a4ad9;border-color:#7dffb0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #7dffb044}}
+#map .box{position:relative;width:min(86vmin,760px);aspect-ratio:1;background:#8fcf6a;border:4px solid #fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #0009}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#map .pp{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:2px;pointer-events:none}
+#map .pp img,#map .pp i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#ffd447;display:grid;place-items:center;font-style:normal;font-size:18px;box-shadow:0 2px 6px #0007}
+#map .pp b{font-size:13px;font-weight:400;background:#000b;padding:1px 7px;border-radius:999px;white-space:nowrap;-webkit-text-stroke:0}
+#map .pp.eaten{opacity:.45;filter:grayscale(1)}
+#map h2{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-weight:400;font-size:24px;z-index:2}
+#map .x{position:absolute;top:10px;left:12px;z-index:3;font:inherit;font-size:20px;background:#000a;color:#fff;border:0;border-radius:999px;width:40px;height:40px;cursor:pointer}
 #upbtn{position:fixed;right:14px;bottom:14px;z-index:4;font:inherit;font-size:18px;color:#fff;padding:9px 18px;cursor:pointer}
 #upbtn.can{background:#e0407ad9;border-color:#ffd1e0;animation:pop 1.6s infinite}
 #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;z-index:3;pointer-events:none}
@@ -79,6 +90,7 @@ canvas{display:block;outline:none}
 <div id="rules" class="st"></div>
 <div id="tool" class="glass st"><span class="e" id="toole">🍴</span><div><b id="tooln">מזלג קינוחים</b><small id="toolx"></small></div></div>
 <button id="upbtn" class="glass st" type="button">⬆️ שדרוגים (U)</button>
+<div id="pbar"><button id="pplBtn" class="glass st" type="button">👥 התחל להוסיף אנשים (דקה)</button><button id="mapBtn" class="glass st" type="button">🗺️ מפה (M)</button></div>
 <div id="cross"></div><div id="tip" class="st"></div><div id="msg" class="st"></div>
 <div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס · U: שדרוגים · F: מסך מלא<br>הצופים מוסיפים לעולם עוד מה לאכול, או עוזרים ומורידים ממנו</p></div></div>
 <div id="conn" hidden></div>
@@ -293,7 +305,7 @@ function stepFalls(dt){
     f.piv.quaternion.setFromAxisAngle(f.axis, f.th);
   }
 }
-let shake = 0;
+let shake = 0, pplReady = false;
 
 // ---------- digging the ground: real holes, cake all the way down ----------
 const PS = 6, PN = 96, patches = new Map();
@@ -710,7 +722,7 @@ function frame(){
   } else { hand.position.set(HAND_REST.x + sway, HAND_REST.y + Math.abs(sway) * .8, HAND_REST.z); hand.rotation.set(...HAND_ROT); }
   // aim help
   if(!panel){ const h = aim(); const tip = $('tip'); if(h && h.distance <= reach()){ const t = h.object.userData.t; tip.textContent = t ? t.name + ' · נשאר ' + Math.max(1, Math.round(t.hp / t.max * 100)) + '%' : (h.object.userData.ground || ''); } else tip.textContent = h && h.distance < reach() + 6 ? 'צריך להתקרב' : ''; }
-  stepFalls(dt); stepCollapses(now);
+  stepFalls(dt); stepCollapses(now); if(pplReady) peopleTick(now);
   // eaten things shrink away
   for(let i = gone.length - 1; i >= 0; i--){ const g = gone[i], p = Math.min(1, (now - g.t0) / 700); g.t.g.scale.setScalar(g.s * (1 - p)); g.t.g.position.y = g.from.y + p * 1.5; if(p >= 1){ g.t.g.visible = false; gone.splice(i, 1); } }
   for(let i = crumbs.length - 1; i >= 0; i--){ const c = crumbs[i]; c.userData.t += dt; c.userData.v.y -= 9 * dt; c.position.addScaledVector(c.userData.v, dt); if(c.userData.t > .8 || c.position.y < 0){ scene.remove(c); crumbs.splice(i, 1); } }
@@ -720,6 +732,85 @@ function frame(){
   requestAnimationFrame(frame);
 }
 frame();
+
+// ---------- viewers who follow join the world: their own house, with their picture and name ----------
+S.people = Array.isArray(S.people) ? S.people : [];
+let addUntil = 0;
+const SLOTS = []; for(const row of [50, 79, 108, 137]) for(let z = -130; z <= 130; z += 20){ if(Math.abs(z) < 14) continue; for(const side of [-1, 1]) SLOTS.push({ x: side * row, z, face: side < 0 ? Math.PI / 2 : -Math.PI / 2 }); }
+SLOTS.sort((a, b) => (Math.abs(a.x) - Math.abs(b.x)) * 10 + Math.abs(a.z - 20) - Math.abs(b.z - 20) || a.x - b.x);
+function loadAva(url, cb){ if(!/^https:\/\//.test(url || '')){ cb(null); return; } const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => cb(im); im.onerror = () => cb(null); im.src = '/avatar?u=' + encodeURIComponent(url); }
+function drawAva(g, im, x, y, r, name){ g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.closePath(); g.fillStyle = '#ffd447'; g.fill(); g.clip(); if(im) g.drawImage(im, x - r, y - r, r * 2, r * 2); else { g.fillStyle = '#2a1d14'; g.font = `700 ${r}px Adapter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((name || '?').slice(0, 1).toUpperCase(), x, y + 2); } g.restore(); g.lineWidth = r * .14; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
+function nameSign(e, scale){
+  const c = document.createElement('canvas'); c.width = 640; c.height = 180; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const draw = im => { const g = c.getContext('2d'); g.clearRect(0, 0, 640, 180); g.fillStyle = '#ffffff'; g.strokeStyle = '#2a1d14'; g.lineWidth = 10; g.beginPath(); g.roundRect(8, 18, 624, 144, 72); g.fill(); g.stroke(); drawAva(g, im, 92, 90, 62, e.n);
+    g.fillStyle = '#2a1d14'; g.font = '700 64px Adapter, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; let nm = e.n; while(g.measureText(nm).width > 440 && nm.length > 2) nm = nm.slice(0, -1); if(nm !== e.n) nm += '…'; g.fillText(nm, 390, 94); tex.needsUpdate = true; };
+  draw(null); loadAva(e.a, im => im && draw(im));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.scale.set(3.6 * scale, 1.01 * scale, 1); sp.renderOrder = 3; return sp;
+}
+const peopleT = [];
+function personChar(x, z, e){
+  const g = new THREE.Group(), hsh = [...(e.id || e.n)].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7), shirtC = ['#e84a5f', '#2f80ed', '#27ae60', '#f2c94c', '#9b51e0', '#f2994a'][Math.abs(hsh) % 6];
+  const skinM = mat(['#f1c6a0', '#e0ac7e', '#c68642', '#8d5524'][Math.abs(hsh >> 3) % 4], { roughness: .6 }), pants = mat('#2d3e5c'), shirt = mat(shirtC, { roughness: .7 }), hair = mat(['#2b1b12', '#5a3a1e', '#d8b26e', '#111111'][Math.abs(hsh >> 5) % 4]);
+  for(const sx of [-.11, .11]) g.add(cyl(.08, .08, .8, pants, sx, .4, 0, 10), box(.16, .1, .26, mat('#222222'), sx, .05, .04, .04));
+  g.add(box(.46, .62, .28, shirt, 0, 1.12, 0, .1));
+  const armL = cyl(.065, .065, .6, shirt, -.31, 1.12, 0, 8), armR = cyl(.065, .065, .6, shirt, .31, 1.12, 0, 8); g.add(armL, armR);
+  g.add(ball(.25, skinM, 0, 1.68, 0, 3), ball(.262, hair, 0, 1.76, -.03, 2));
+  const t = thing(g, e.n, 3, 5, x, z, { r: .4 });
+  // the face: their profile picture
+  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace;
+  const fdraw = im => { const q = fc.getContext('2d'); q.clearRect(0, 0, 256, 256); drawAva(q, im, 128, 128, 118, e.n); ft.needsUpdate = true; }; fdraw(null); loadAva(e.a, im => im && fdraw(im));
+  const face = new THREE.Mesh(new THREE.CircleGeometry(.2, 32), new THREE.MeshBasicMaterial({ map: ft, transparent: true })); face.position.set(0, 1.66, .255); g.add(face);
+  const tag = nameSign(e, .7); tag.position.set(0, 2.35, 0); g.add(tag);
+  t.person = { armL, armR, ph: Math.random() * 6 }; peopleT.push(t); return t;
+}
+function buildPerson(e, i){
+  const sl = SLOTS[i % SLOTS.length], ring = Math.floor(i / SLOTS.length), x = sl.x + Math.sign(sl.x) * ring * 116, z = sl.z;
+  const t = house(x, z, sl.face); t.owner = e; t.name = 'הבית של ' + e.n;
+  const sign = nameSign(e, 2.2); sign.position.set(-t.walls.w * .12, t.walls.h + 1.9, t.walls.d / 2 + 1.2); t.g.add(sign);
+  const v = new THREE.Vector3(-t.walls.w * .12 + 2, 0, t.walls.d / 2 + 3.4); t.g.localToWorld(v);
+  const pc = personChar(v.x, v.z, e); pc.g.rotation.y = sl.face;
+  return t;
+}
+function addPerson(m){
+  const id = String(m.handle || m.who || '').toLowerCase().slice(0, 60); if(!id || S.people.some(p => p.id === id)) return;
+  const e = { id, n: String(m.who || m.handle).slice(0, 40), a: /^https:\/\//.test(m.avatar || '') ? m.avatar : '' };
+  const before = things.length; S.people.push(e); const t = buildPerson(e, S.people.length - 1); save();
+  let add = 0; for(let k = before; k < things.length; k++) add += things[k].max * things[k].cal * 40;
+  banner({ who: e.n, avatar: e.a }, '🏠 ' + e.n + ' הצטרף לעולם! +' + fmt(add) + ' לאכול'); snd('dingdong'); flashLeft('#ff8fa8'); hud();
+}
+function peopleTick(now){
+  const b = $('pplBtn'), left = Math.ceil((addUntil - Date.now()) / 1000);
+  if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… עוד ' + left + ' שניות · כל מי שעוקב נכנס'; }
+  else if(b.classList.contains('on')){ b.classList.remove('on'); b.textContent = '👥 התחל להוסיף אנשים (דקה)'; say('⏱️ נגמרה הדקה. נכנסו ' + S.people.length + ' אנשים לעולם', 2200); }
+  for(const t of peopleT){ if(t.eaten || t.g.scale.x < .99) continue; const p = t.person, dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, d = Math.hypot(dx, dz);
+    if(d < 25){ const want = Math.atan2(dx, dz); let da = want - t.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); t.g.rotation.y += da * .08; }
+    p.armR.rotation.z = d < 8 ? -2.4 + Math.sin(now / 160 + p.ph) * .5 : Math.sin(now / 700 + p.ph) * .08; p.armR.position.y = d < 8 ? 1.42 : 1.12; p.armL.rotation.z = Math.sin(now / 700 + p.ph + 1) * .08; }
+}
+S.people.forEach((e, i) => { try { buildPerson(e, i); } catch(err) { console.warn('person', err); } });
+for(const id of S.eaten){ const t = things[id]; if(t && !t.eaten){ t.eaten = true; t.g.visible = false; } }
+for(const [id, hp] of Object.entries(S.hurt)){ const t = things[id]; if(t && !t.eaten) t.hp = hp; }
+hud(); pplReady = true;
+function toggleAdd(){ if(Date.now() < addUntil){ addUntil = 0; peopleTick(performance.now()); } else { addUntil = Date.now() + 60000; say('👥 דקה אחת: כל מי שעוקב עכשיו מקבל בית משלו בעולם!', 2400); snd('tada'); } }
+$('pplBtn').addEventListener('click', e => { e.stopPropagation(); toggleAdd(); e.currentTarget.blur(); });
+$('mapBtn').addEventListener('click', e => { e.stopPropagation(); openMap(); e.currentTarget.blur(); });
+addEventListener('keydown', e => { if(e.repeat) return; if(e.code === 'KeyM'){ if($('map')) $('map').remove(); else openMap(); } if(e.code === 'KeyP') toggleAdd(); });
+function openMap(){
+  if(document.exitPointerLock) document.exitPointerLock();
+  const wrap = document.createElement('div'); wrap.className = 'panel st'; wrap.id = 'map';
+  wrap.innerHTML = '<div class="box"><canvas width="900" height="900"></canvas><h2>🗺️ המפה · ' + S.people.length + ' אנשים בעולם</h2><button class="x" type="button" aria-label="סגירה">✕</button></div>';
+  document.body.append(wrap); const bx = wrap.querySelector('.box'), c = wrap.querySelector('canvas'), g = c.getContext('2d');
+  let span = 175; for(const t of things) span = Math.max(span, Math.abs(t.g.position.x) + 20, Math.abs(t.g.position.z) + 20);
+  const X = x => (x / span * .5 + .5) * 900, Z = z => (z / span * .5 + .5) * 900;
+  g.fillStyle = W.grass; g.fillRect(0, 0, 900, 900); g.fillStyle = W.walk; g.fillRect(X(-7.6), 0, X(7.6) - X(-7.6), 900); g.fillRect(0, Z(-7.6), 900, Z(7.6) - Z(-7.6)); g.fillStyle = W.road; g.fillRect(X(-5), Z(-150), X(5) - X(-5), Z(150) - Z(-150)); g.fillRect(X(-125), Z(-5), X(125) - X(-125), Z(5) - Z(-5));
+  for(const t of things){ if(t.eaten) continue; const p = t.g.position;
+    if(t.walls){ g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-t.g.rotation.y); g.fillStyle = t.owner ? '#ffd447' : '#f2efe8'; g.strokeStyle = '#2a1d14'; g.lineWidth = 2; const sw = t.walls.w / span * 450, sd = t.walls.d / span * 450; g.fillRect(-sw / 2, -sd / 2, sw * 1.35, sd); g.strokeRect(-sw / 2, -sd / 2, sw * 1.35, sd); g.restore(); }
+    else if(t.stem){ g.fillStyle = '#2f7a2a'; g.beginPath(); g.arc(X(p.x), Z(p.z), 4, 0, 7); g.fill(); } }
+  g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(-P.yaw); g.fillStyle = '#ff3b6b'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 10); g.lineTo(0, 5); g.lineTo(-10, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+  for(const t of peopleT){ const p = t.g.position, el = document.createElement('div'); el.className = 'pp' + (t.eaten ? ' eaten' : ''); el.style.left = (X(p.x) / 9) + '%'; el.style.top = (Z(p.z) / 9) + '%';
+    const e = S.people.find(q => q.n === t.name) || {}; if(/^https:\/\//.test(e.a || '')){ const im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = ''; im.src = e.a; im.onerror = () => { const i = document.createElement('i'); i.textContent = '🙂'; im.replaceWith(i); }; el.append(im); } else { const i = document.createElement('i'); i.textContent = (t.name || '?').slice(0, 1); el.append(i); }
+    const b = document.createElement('b'); b.textContent = t.name; el.append(b); bx.append(el); }
+  wrap.querySelector('.x').addEventListener('click', () => wrap.remove()); wrap.addEventListener('click', e => { if(e.target === wrap) wrap.remove(); });
+}
 
 // ---------- the live: gifts, likes and follows give bites ----------
 function avatarEl(i){ if(/^https:\/\//.test(i.avatar || '')){ const im = new Image(); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = i.avatar; return im; } const s = document.createElement('span'); s.className = 'av'; s.textContent = i.icon || (i.who || '?').trim().slice(0, 1).toUpperCase(); return s; }
@@ -734,7 +825,7 @@ function flashLeft(c){ const el = $('leftv'); el.style.transition = 'none'; el.s
 let likeAcc = 0, lastLikeT = Date.now() - 5000; const seenF = new Set();
 function onMsg(m){
   if(!m) return;
-  if(m.kind === 'follow'){ const rs = RULES.filter(r => r.k === 'f'); if(!rs.length) return; const id = (m.handle || m.who || '').toLowerCase(); if(!id || seenF.has(id)) return; seenF.add(id); for(const r of rs) give(r.n, { who: m.who, avatar: m.avatar, line: 'עוקב חדש' }, r.e); return; }
+  if(m.kind === 'follow'){ if(Date.now() < addUntil) addPerson(m); const rs = RULES.filter(r => r.k === 'f'); if(!rs.length) return; const id = (m.handle || m.who || '').toLowerCase(); if(!id || seenF.has(id)) return; seenF.add(id); for(const r of rs) give(r.n, { who: m.who, avatar: m.avatar, line: 'עוקב חדש' }, r.e); return; }
   if(m.kind === 'likes'){ if(!(+m.add > 0) || !(+m.t > lastLikeT)) return; lastLikeT = +m.t; const before = likeAcc; likeAcc += Math.round(+m.add);
     for(const r of RULES.filter(r => r.k === 'l')){ const N = Math.max(1, +r.a || 100), n = Math.floor(likeAcc / N) - Math.floor(before / N); if(n > 0) give(r.n * Math.min(n, 20), { who: 'הצופים', icon: '❤️', line: (n * N).toLocaleString('en-US') + ' לייקים' }, r.e); } return; }
   if(!m.kind && m.gift){ const n = Math.max(1, Math.min(100, +m.count || 1)); for(const r of RULES.filter(r => r.k === 'g' && String(r.a).toLowerCase() === String(m.gift).toLowerCase())) give(r.n * n, { who: m.donor, avatar: m.avatar, line: r.l + (n > 1 ? ' ×' + n : '') }, r.e); }
@@ -743,7 +834,7 @@ const qs = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
 let es = null, retry = 0, lastCmd = 0;
 function listen(){ if(es) return; es = new EventSource('/sub/' + T.topic + '-gifts'); es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } onMsg(m); }; es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } }; }
 function listenCtl(){ const c = new EventSource('/sub/' + T.topic + '-ctl'); c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !m.id || m.id <= lastCmd || Date.now() - m.id > 60000) return; lastCmd = m.id;
-  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'add' || m.act === 'help') give(Math.max(1, Math.min(1e6, +m.n || 100)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, m.act); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
+  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'people') toggleAdd(); else if(m.act === 'add' || m.act === 'help') give(Math.max(1, Math.min(1e6, +m.n || 100)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, m.act); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
 async function check(){ try { const s = await (await fetch('/status' + qs())).json(); const ok = s.state === 'connected', c = $('conn'); c.hidden = ok; c.textContent = s.state === 'connecting' ? '● מתחבר ללייב…' : '● לא מחובר ללייב'; if(!ok) fetch('/start' + qs()).catch(() => {}); } catch(e) {} }
 if(/^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
   listen(); listenCtl();
