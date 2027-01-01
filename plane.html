@@ -55,8 +55,7 @@ function createPlane(stage, opt){
     const st = document.createElement('style'); st.id = 'plane-css';
     st.textContent = `
 .pln{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
-.pln .fly{position:absolute;left:0;top:0;display:flex;align-items:center;direction:ltr;offset-path:var(--path);offset-rotate:auto;animation:plnfly 5.2s cubic-bezier(.45,.05,.55,.95) forwards}
-@keyframes plnfly{from{offset-distance:0%}to{offset-distance:100%}}
+.pln .fly{position:absolute;left:0;top:0;display:flex;align-items:center;direction:ltr;transform-origin:100% 50%;will-change:transform}
 .pln .plane{position:relative;width:34cqmin;height:22cqmin;flex:none;filter:drop-shadow(0 2cqmin 2cqmin #0006)}
 .pln .plane svg{position:absolute;inset:0;width:100%;height:100%}
 .pln .who{position:absolute;left:30%;top:22%;display:flex;align-items:center;gap:1cqmin;transform:rotate(4deg)}
@@ -78,8 +77,8 @@ function createPlane(stage, opt){
   function play(e){
     busy = true; root.replaceChildren(); root.style.setProperty('--c', opt.color || '#ff5fa2');
     const W = root.clientWidth || innerWidth, H = root.clientHeight || innerHeight, y = H * (.18 + Math.random() * .5);
-        const a = H * .06; const path = `path("M ${-W * .7} ${y + a} C ${W * .1} ${y - a * 1.6}, ${W * .35} ${y + a * 1.6}, ${W * .6} ${y} S ${W * 1.05} ${y + a * 1.4}, ${W * 1.75} ${y - a}")`; // a gentle wave across the screen
-    const fly = el('div', 'fly'); fly.style.setProperty('--path', path);
+        const a = H * .06;
+    const fly = el('div', 'fly');
     const plane = el('div', 'plane'); plane.innerHTML = PLANE;
     const who = el('div', 'who');
     if(/^https:\/\//.test(e.avatar || '')){ const i = new Image(); i.className = 'av'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = e.avatar; who.append(i); } else who.append(el('span', 'av', (e.who || '?').trim().slice(0, 1).toUpperCase()));
@@ -88,6 +87,16 @@ function createPlane(stage, opt){
     const flag = el('div', 'flag'); flag.append(el('b', '', opt.text || 'תודה על העוקב!'), el('small', '', '💜 ' + (e.who || '')));
     fly.append(flag, el('div', 'rope'), plane);
     root.append(fly);
+    // fly in a gentle wave from off the left side to off the right side, nose first
+    const fw = fly.offsetWidth, fh = fly.offsetHeight, t0 = performance.now(), DUR = 5200;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / DUR), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const x = -fw + (W + fw * 1.1) * e, yy = y + Math.sin(e * Math.PI * 2.2) * a;
+      const slope = Math.cos(e * Math.PI * 2.2) * a * Math.PI * 2.2 / (W + fw * 1.1);
+      fly.style.transform = `translate(${x}px, ${yy - fh / 2}px) rotate(${Math.atan(slope) * .8}rad)`;
+      if(p < 1 && fly.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
     const tr = setInterval(() => { const r = plane.getBoundingClientRect(), rr = root.getBoundingClientRect(); const d = el('i', 'trail'); d.style.left = (r.left - rr.left + r.width * .05) + 'px'; d.style.top = (r.top - rr.top + r.height * .5) + 'px'; root.append(d); setTimeout(() => d.remove(), 1200); }, 90);
     setTimeout(() => { clearInterval(tr); root.replaceChildren(); busy = false; if(q.length) play(q.shift()); }, 5300);
   }
