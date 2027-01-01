@@ -1047,10 +1047,10 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
     </div>
     <div class="fxgrid">
       <div class="fxbox">
-        <h3>עיצוב 3: זיקוק מתנה</h3>
-        <p class="hint">התמונה של המתנה עפה למסך עם שובל של ניצוצות, מתפוצצת לעיגול של תמונות וכוכבים, והשם של מי שתרם זוהר באמצע. כל מתנה מקבלת זיקוק משלה.</p>
-        <div class="fxstage fxbstage"><canvas id="fxCv3" aria-label="תצוגה מקדימה של זיקוק מתנה"></canvas></div>
-        <div class="fxlink"><input type="text" id="fxLink3" readonly aria-label="קישור לעיצוב זיקוק מתנה"><button class="btn dark" type="button" id="fxCopy3">העתקה</button></div>
+        <h3>עיצוב 3: גשם מתנות</h3>
+        <p class="hint">כשמגיעה מתנה, עשרות עותקים קטנים שלה יורדים מלמעלה על כל המסך, והתמונה והשם של מי ששלח קופצים באמצע. יותר מתנות ברצף = גשם חזק יותר.</p>
+        <div class="fxstage fxbstage"><canvas id="fxCv3" aria-label="תצוגה מקדימה של גשם מתנות"></canvas></div>
+        <div class="fxlink"><input type="text" id="fxLink3" readonly aria-label="קישור לעיצוב גשם מתנות"><button class="btn dark" type="button" id="fxCopy3">העתקה</button></div>
         <div class="row"><a class="fxlivebtn" id="fxOpen3" target="_blank" rel="noopener">חיבור ללייב</a></div>
       </div>
       <div class="fxbox">
@@ -2546,7 +2546,7 @@ setInterval(() => {
 }, 300);
 $('fxCopy3').addEventListener('click', async () => {
   const u = fxUrl3(); if(!u){ fxDraw(); return; }
-  try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של זיקוק המתנה הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  try { await navigator.clipboard.writeText(u); $('fxMsg').textContent = 'הקישור של גשם המתנות הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
   catch(e) { $('fxLink3').select(); $('fxMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
 // whole-week mode for the black bar: everyone who gave this week takes turns on the bar
@@ -2868,13 +2868,13 @@ function createJar(cv, opt){
 }
 /*JAR ENGINE END*/
 /*BURST ENGINE START*/
-// Gift firework: the gift picture swoops in with a trail of sparks, bursts into a ring of its pictures and stars,
-// and the donor's name glows in the middle.
+// Gift rain: when a gift comes in, dozens of small copies of the gift rain down over the whole screen,
+// and the donor's picture and name pop up in the middle.
 function createBurst(cv, opt){
-  const ctx = cv.getContext('2d'), queue = [], sparks = [], pics = new Map();
+  const ctx = cv.getContext('2d'), queue = [], drops = [], pics = new Map();
   let W = 0, H = 0, dpr = 1, cur = null, raf = 0, nc = opt.nc || '#ffd447';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  function size(){ dpr = 2; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   function pic(src){
     if(!/^https:\/\//.test(src || '')) return null;
     let p = pics.get(src); if(p) return p;
@@ -2883,73 +2883,65 @@ function createBurst(cv, opt){
   function add(e){
     const key = (e.who || '') + '|' + (e.gift || '');
     const last = queue[queue.length - 1];
-    if(last && last.key === key){ last.count += e.count || 1; return; } // clicks in a row: one firework, x count
-    queue.push({ key, who: e.who || '', gift: e.gift || '', count: e.count || 1, img: pic(e.img), emoji: e.emoji || '🎁' });
+    if(last && last.key === key){ last.count += e.count || 1; return; } // clicks in a row: one rain, x count
+    queue.push({ key, who: e.who || '', gift: e.gift || '', count: e.count || 1, img: pic(e.img), av: pic(e.avatar), emoji: e.emoji || '🎁' });
     if(queue.length > 15) queue.splice(0, queue.length - 15);
     if(!raf) raf = requestAnimationFrame(frame);
   }
   const ease = t => 1 - Math.pow(1 - t, 3);
-  function star(x, y, r, rot, a){
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.beginPath();
-    for(let i = 0; i < 10; i++){ const rr = i % 2 ? r * 0.45 : r, an = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
-    ctx.closePath(); ctx.fillStyle = '#ffd84a'; ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 10; ctx.fill(); ctx.restore();
-  }
   function giftAt(e, x, y, s, rot, a){
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a;
     if(e.img && e.img.complete && e.img.naturalWidth) ctx.drawImage(e.img, -s / 2, -s / 2, s, s);
     else { ctx.font = s * 0.8 + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e.emoji, 0, s * 0.05); }
     ctx.restore();
   }
-  function spark(x, y, vx, vy, life, col){ sparks.push({ x, y, vx, vy, life, max: life, col }); if(sparks.length > 400) sparks.shift(); }
-  const FLY = 1100, HOLD = 2600, OUT = 700, TOTAL = FLY + HOLD + OUT;
+  const SHOW = 3400, OUT = 500, TOTAL = SHOW + OUT;
   function frame(now){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    if(!cur && queue.length){ cur = queue.shift(); cur.t0 = now; cur.side = Math.random() < .5 ? -1 : 1; cur.burst = false; }
-    const cx = W / 2, cy = H * 0.5, S = Math.min(W, H) / 400 * (opt.scale || 1);
-    if(cur){
-      const t = now - cur.t0;
-      if(t < FLY){
-        // swoop in on a curve from below, spinning, with a sparkly comet tail
-        const k = ease(t / FLY), x0 = cx + cur.side * W * 0.42, y0 = H + 40;
-        const qx = cx - cur.side * W * 0.30, qy = H * 0.15;
-        const x = (1 - k) * (1 - k) * x0 + 2 * (1 - k) * k * qx + k * k * cx, y = (1 - k) * (1 - k) * y0 + 2 * (1 - k) * k * qy + k * k * cy;
-        const s = (46 + 30 * k) * S;
-        for(let i = 0; i < (reduce ? 1 : 4); i++) spark(x + (Math.random() - .5) * 10, y + (Math.random() - .5) * 10, (Math.random() - .5) * .6, (Math.random() - .5) * .6 + .3, 500 + Math.random() * 400, Math.random() < .5 ? '#ffe680' : '#ff9ad5');
-        giftAt(cur, x, y, s, k * Math.PI * 4 * cur.side, 1);
-      } else {
-        const b = t - FLY;
-        if(!cur.burst){ cur.burst = true; for(let i = 0; i < (reduce ? 10 : 50); i++){ const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 4; spark(cx, cy, Math.cos(a) * v, Math.sin(a) * v, 600 + Math.random() * 600, ['#ffe680', '#fff', '#ff9ad5', '#9be7ff'][i % 4]); } }
-        const k = ease(Math.min(1, b / 700)), fade = b > HOLD ? Math.max(0, 1 - (b - HOLD) / OUT) : 1;
-        // flash
-        if(b < 220){ ctx.save(); ctx.globalAlpha = 1 - b / 220; const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120 * S); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S); ctx.restore(); }
-        // ring of gift pictures, and stars between them
-        const N = 12, R = (40 + 105 * k) * S, spin = b / 4000;
-        for(let i = 0; i < N; i++){ const a = i / N * Math.PI * 2 + spin; giftAt(cur, cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.92, 34 * S, a + Math.PI / 2, fade); }
-        for(let i = 0; i < N; i++){ const a = (i + .5) / N * Math.PI * 2 - spin * 1.4, r = R * 0.72; star(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.92, (8 + 3 * Math.sin(b / 180 + i)) * S, b / 500 + i, fade); }
-        // the donor's name, glowing
-        const nk = ease(Math.min(1, b / 500)), fs = Math.round(34 * S);
-        ctx.save(); ctx.globalAlpha = nk * fade; ctx.translate(cx, cy); ctx.scale(.6 + .4 * nk, .6 + .4 * nk); ctx.rotate(-0.05);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-        ctx.font = '900 ' + fs + 'px Adapter, Rubik, Heebo, sans-serif';
-        const name = cur.who.length > 16 ? cur.who.slice(0, 16) + '…' : cur.who;
-        ctx.shadowColor = nc; ctx.shadowBlur = 22; ctx.fillStyle = nc; ctx.fillText(name, 0, 0);
-        ctx.shadowBlur = 8; ctx.fillStyle = '#fffbe6'; ctx.globalAlpha = nk * fade * .55; ctx.fillText(name, 0, 0);
-        if(cur.count > 1){ ctx.globalAlpha = nk * fade; ctx.font = '700 ' + Math.round(fs * .7) + 'px FredokaNum, Rubik, sans-serif'; ctx.direction = 'ltr'; ctx.shadowBlur = 14; ctx.fillStyle = nc; ctx.fillText('x' + cur.count, 0, fs * 0.95); }
-        ctx.restore();
-        if(t >= TOTAL) cur = null;
-      }
+    const S = Math.min(W, H) / 400 * (opt.scale || 1);
+    if(!cur && queue.length){
+      cur = queue.shift(); cur.t0 = now;
+      // more gifts = heavier rain
+      const n = reduce ? 12 : Math.min(90, 38 + cur.count * 4);
+      for(let i = 0; i < n; i++) drops.push({ e: cur, x: Math.random() * W, y: -40 * S - Math.random() * H * .9, s: (18 + Math.random() * 30) * S, v: (2.4 + Math.random() * 2.6) * S, r: Math.random() * 6, vr: (Math.random() - .5) * .08, sw: Math.random() * 6, a: 1 });
     }
-    // sparks
-    for(let i = sparks.length - 1; i >= 0; i--){
-      const p = sparks[i]; p.life -= 16; if(p.life <= 0){ sparks.splice(i, 1); continue; }
-      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= .985; p.vy *= .985;
-      ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.3); ctx.fill();
+    // the rain
+    for(let i = drops.length - 1; i >= 0; i--){
+      const d = drops[i]; d.y += d.v; d.r += d.vr; d.v += .04 * S;
+      if(d.y > H + 60 * S){ drops.splice(i, 1); continue; }
+      giftAt(d.e, d.x + Math.sin(d.y / 60 + d.sw) * 8 * S, d.y, d.s, d.r, 1);
+    }
+    // the donor in the middle
+    if(cur){
+      const t = now - cur.t0, k = ease(Math.min(1, t / 450)), pop = t < 450 ? .5 + .6 * k - .1 * Math.sin(k * Math.PI) : 1, fade = t > SHOW ? Math.max(0, 1 - (t - SHOW) / OUT) : 1;
+      const cx = W / 2, cy = H * .46;
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(cx, cy); ctx.scale(pop, pop);
+      const R = 46 * S;
+      // glow
+      const g = ctx.createRadialGradient(0, 0, R * .6, 0, 0, R * 2.2); g.addColorStop(0, nc + 'aa'); g.addColorStop(1, nc + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 2.2, 0, 7); ctx.fill();
+      // the picture: the donor, or the gift if there is no picture
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.closePath(); ctx.fillStyle = '#8a4dff'; ctx.fill(); ctx.clip();
+      if(cur.av && cur.av.complete && cur.av.naturalWidth) ctx.drawImage(cur.av, -R, -R, R * 2, R * 2);
+      else { ctx.font = '900 ' + Math.round(R) + 'px Adapter, Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText((cur.who || '?').trim().slice(0, 1).toUpperCase(), 0, R * .06); }
+      ctx.restore();
+      ctx.lineWidth = 4 * S; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+      // the gift next to the picture
+      giftAt(cur, R * .85, R * .8, R * .95, -.15, 1);
+      // name and count
+      const fs = Math.round(32 * S), name = cur.who.length > 16 ? cur.who.slice(0, 16) + '…' : cur.who;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.lineJoin = 'round';
+      ctx.font = '900 ' + fs + 'px Adapter, Rubik, Heebo, sans-serif';
+      ctx.lineWidth = 6 * S; ctx.strokeStyle = '#000'; ctx.strokeText(name, 0, R + fs * .9);
+      ctx.shadowColor = nc; ctx.shadowBlur = 16; ctx.fillStyle = nc; ctx.fillText(name, 0, R + fs * .9); ctx.shadowBlur = 0;
+      if(cur.count > 1){ ctx.direction = 'ltr'; ctx.font = '700 ' + Math.round(fs * .8) + 'px FredokaNum, Rubik, sans-serif'; ctx.strokeText('x' + cur.count, 0, R + fs * 1.95); ctx.fillStyle = '#fff'; ctx.fillText('x' + cur.count, 0, R + fs * 1.95); }
+      ctx.restore();
+      if(t >= TOTAL) cur = null;
     }
     ctx.globalAlpha = 1;
-    if(cur || queue.length || sparks.length) raf = requestAnimationFrame(frame); else { raf = 0; ctx.clearRect(0, 0, W, H); }
+    if(cur || queue.length || drops.length) raf = requestAnimationFrame(frame); else { raf = 0; ctx.clearRect(0, 0, W, H); }
   }
   addEventListener('resize', size); size();
-  return { add, size, setColor(c){ nc = c; }, setScale(s){ opt.scale = s; } };
+  return { add, size, setColor(c){ nc = c || nc; }, setScale(s){ opt.scale = s; } };
 }
 /*BURST ENGINE END*/
 /*SOUNDS START*/
