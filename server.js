@@ -43,6 +43,7 @@ const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
 const PLANE = page(['./plane.html']); // paper plane for new followers
+const EAT = page(['./eat.html']); const VENDOR = new Map(); // "אוכל את העולם": the eat-the-world game
 const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
@@ -395,6 +396,18 @@ http.createServer(async (req, res) => {
   if ((url.pathname === '/subathon' || url.pathname === '/subathon.html') && SUBATHON && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(SUBATHON);
+  }
+  // the 3D library for the "אוכל את העולם" game, served from this server
+  const vm = url.pathname.match(/^\/vendor\/three\/((?:build|examples\/jsm)\/[A-Za-z0-9_\/.-]+\.js)$/);
+  if (vm && req.method === 'GET' && !vm[1].includes('..')) {
+    let f = VENDOR.get(vm[1]); if (f === undefined) { f = page(['./node_modules/three/' + vm[1]]); if (VENDOR.size < 300) VENDOR.set(vm[1], f); }
+    if (!f) return send(res, 404, { state: 'not_found' });
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
+    return res.end(f);
+  }
+  if ((url.pathname === '/eat' || url.pathname === '/eat.html') && EAT && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(EAT);
   }
   // the Adapter font for the LIVE Studio pages
   const fm = url.pathname.match(/^\/fonts\/((?:adapter-(?:400|600|700|800|900|ploni)|fredoka-num|telaviv-num|wozcott|wozcott-num)\.woff2)$/);
