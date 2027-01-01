@@ -3906,7 +3906,7 @@ addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop
 // ---------- "חיבור ללייב" connects right here, without opening another tab ----------
 // each user can try to connect 5 times a day; after that the buttons stop and say so (until midnight, Israel time)
 const ilDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
-const LIMTXT = 'נגמרו 5 הניסיונות של היום, נסו מחר';
+const LIMTXT = 'נגמרו הניסיונות של היום, נסו מחר';
 function limOn(u){ try { const l = JSON.parse(localStorage.getItem('glowup-lim') || 'null'); return !!(l && l.day === ilDay() && l.u === String(u).toLowerCase()); } catch(e) { return false; } }
 function limDraw(){ document.querySelectorAll('a.fxlivebtn').forEach(b => { let u = ''; try { u = new URL(b.href).searchParams.get('u') || ''; } catch(e) {} const on = !!u && limOn(u);
   if(on){ if(!b.dataset.label) b.dataset.label = b.textContent; b.textContent = LIMTXT; b.classList.add('lim'); b.setAttribute('aria-disabled', 'true'); }
