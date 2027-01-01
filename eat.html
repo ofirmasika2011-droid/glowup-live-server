@@ -24,9 +24,10 @@ canvas{display:block;outline:none}
 #wname{font-size:14px;opacity:.95;display:flex;justify-content:space-between}
 #world{position:fixed;left:50%;top:10px;transform:translateX(-50%);text-align:center;z-index:3;pointer-events:none}
 #world .l{font-size:clamp(14px,1.6vw,20px)}
+@font-face{font-family:FredokaNum;src:url(/fonts/fredoka-num.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0030-0039,U+002B-002E}
 #world .l{font-size:clamp(16px,1.9vw,24px)}
-#world .n{font-size:clamp(52px,7vw,104px);line-height:1.05;letter-spacing:.07em;padding-inline-start:.07em;direction:ltr;font-variant-numeric:tabular-nums;-webkit-text-stroke:5px #000b;margin-top:2px}
-#world{background:#1b1230a6;border:2px solid #ffffff2e;border-radius:22px;padding:6px 28px 8px;backdrop-filter:blur(6px)}
+#world .n{font-family:FredokaNum,Adapter,sans-serif;font-weight:700;font-size:clamp(60px,8vw,118px);line-height:1;letter-spacing:.01em;direction:ltr;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:0;paint-order:normal;text-shadow:0 0 0 #000;filter:drop-shadow(0 3px 0 #0006);margin-top:2px}
+#world .n{-webkit-text-stroke:2.5px #1a1a1a;paint-order:stroke fill}
 #bites{position:fixed;right:14px;top:12px;z-index:3;padding:8px 16px;font-size:22px;display:flex;align-items:center;gap:8px;pointer-events:none}
 #bites b{color:#ffd447;font-weight:400;font-size:28px;letter-spacing:.06em}
 #giant{position:fixed;left:50%;top:clamp(110px,12vw,160px);transform:translateX(-50%);z-index:3;padding:6px 16px;font-size:20px;pointer-events:none}
