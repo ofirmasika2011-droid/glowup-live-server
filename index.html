@@ -3904,6 +3904,25 @@ for(const id of Object.values(PAGE_BTN)) new MutationObserver(syncTop).observe($
 addEventListener('hashchange', () => setTimeout(syncTop, 0)); setTimeout(syncTop, 0);
 }
 // ---------- "חיבור ללייב" connects right here, without opening another tab ----------
+// Live settings: every link the site shows is sent to its page in LIVE Studio, so a change here shows up there by itself
+const cfgSent = {}, cfgWait = {};
+function cfgSync(){
+  const by = {};
+  document.querySelectorAll('input[id$="Link"], input[id$="Link2"], input[id$="Link3"], a.fxlivebtn').forEach(el => {
+    const v = el.tagName === 'A' ? el.href : el.value; if(!v || !/^https?:\/\//.test(v)) return;
+    let u; try { u = new URL(v); } catch(e) { return; }
+    const t = u.searchParams.get('t'); if(u.searchParams.get('show') !== '1' || !t || !/^glowup[a-z0-9]{6,40}$/.test(t)) return;
+    const g = by[t] || (by[t] = { origin: u.origin, links: [] }); const l = { path: u.pathname.replace(/\.html$/, ''), q: u.search.slice(1) };
+    if(!g.links.some(x => x.path === l.path && x.q === l.q)) g.links.push(l);
+  });
+  for(const [t, g] of Object.entries(by)){
+    const body = JSON.stringify({ links: g.links.slice(0, 20) }); if(cfgSent[t] === body || body.length > 15000) continue;
+    if(cfgWait[t] !== body){ cfgWait[t] = body; continue; } // wait until it stops changing (e.g. while dragging a slider)
+    cfgSent[t] = body;
+    fetch(g.origin + '/pub/' + t + '-cfg', { method:'POST', headers:{ 'content-type':'application/json' }, body }).catch(() => { delete cfgSent[t]; });
+  }
+}
+setInterval(cfgSync, 1500);
 // each user can try to connect 5 times a day; after that the buttons stop and say so (until midnight, Israel time)
 const ilDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 const LIMTXT = 'נגמרו הניסיונות של היום, נסו מחר';

@@ -142,5 +142,6 @@ setInterval(() => { const r = fc.getBoundingClientRect(); if(r.left < 0 || r.top
 if(/^[a-z0-9._]{2,24}$/.test(cfg.user) && /^glowup[a-z0-9]{6,40}$/.test(cfg.topic)){ listen(); start().then(status); setInterval(status, 5000); }
 }
 </script>
+<script src="/sync.js"></script>
 </body>
 </html>

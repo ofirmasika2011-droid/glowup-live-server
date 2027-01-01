@@ -37,7 +37,8 @@ const SITE = page(['./index.html', './public/index.html']);
 const EFFECTS = page(['./effects.html']); // "אפקטים לייב": big-gift banner for TikTok LIVE Studio
 const TOPLIKES = page(['./toplikes.html']); // "טופלייקים": top likers table for TikTok LIVE Studio
 const SUBATHON = page(['./subathon.html']); // "טיימר סבאתון": subathon timer
-const SOUNDS = page(['./sounds.js']); // donation sounds shared by the overlays
+const SOUNDS = page(['./sounds.js']);
+const SYNC = page(['./sync.js']); // live settings: overlays pick up changes made on the site // donation sounds shared by the overlays
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
@@ -56,7 +57,7 @@ const okTopic = t => /^glowup[a-z0-9]{6,40}$/.test(t);
 
 // --- relay: topic -> { last, subs:Set<res> } ---
 const chans = new Map();
-const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts|-ctl|-state|-week)?$/.test(c); // -ctl / -state: the subathon timer's controls and its time
+const okChan = c => /^glowup[a-z0-9]{6,40}(-gifts|-ctl|-state|-week|-cfg)?$/.test(c); // -ctl / -state: the subathon timer's controls and its time
 const chan = c => { let x = chans.get(c); if (!x) { x = { last: null, subs: new Set(), at: Date.now() }; chans.set(c, x); } return x; };
 let subCount = 0;
 function broadcast(c, text, keep) {
@@ -401,6 +402,10 @@ http.createServer(async (req, res) => {
     if (!f) return send(res, 404, { state: 'not_found' });
     res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
     return res.end(f);
+  }
+  if (url.pathname === '/sync.js' && SYNC && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(SYNC);
   }
   if (url.pathname === '/sounds.js' && SOUNDS && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
