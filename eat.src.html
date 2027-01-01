@@ -79,6 +79,15 @@ canvas{display:block;outline:none}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 </style>
 @@WOZ@@
+<script src="/pro.js"></script>
+<script>
+// Pro only: the link carries the Pro code, which lasts 20 days
+window.__proGate = () => { const Q = new URLSearchParams(location.search), u = Q.get('u'); if(window.GlowPro && GlowPro.owner(u)) return true; const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
+  document.body.innerHTML = ''; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font:800 22px/1.4 Adapter,Rubik,sans-serif;padding:18px 28px;border-radius:18px;text-align:center;direction:rtl;max-width:90vw';
+  d.textContent = r && r.expired ? '🔒 מנוי ה־Pro נגמר. מחדשים את המנוי ומעתיקים את הקישור מחדש.' : '🔒 המשחק "אוכל את העולם" פתוח רק במנוי Pro.'; document.body.append(d); return false; };
+addEventListener('DOMContentLoaded', () => { window.__proOk = window.__proGate(); });
+setInterval(() => { if(!window.__proGate()) location.reload(); }, 300000);
+</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/","three-mesh-bvh":"/vendor/three-mesh-bvh.js","three-bvh-csg":"/vendor/three-bvh-csg.js"}}</script>
 </head>
 <body>
@@ -97,6 +106,7 @@ canvas{display:block;outline:none}
 <script src="/sounds.js"></script>
 <script src="/sync.js"></script>
 <script type="module">
+if(!window.__proGate()) throw new Error('GlowUp: Pro needed');
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
