@@ -492,6 +492,7 @@ nav .acts{margin-inline-start:auto}
 #fxPill{display:none}
 
 .fxh2{margin-top:14px}
+.plstage{position:relative;aspect-ratio:9/16;width:min(100%,300px);margin:0 auto;border-radius:18px;overflow:hidden;background:repeating-conic-gradient(#2a2f45 0 25%,#22263a 0 50%) 0 0/24px 24px}
 #chVoice{display:block;width:100%;margin-top:6px;background:#0e1430;color:#f2f4ff;border:2px solid #28305a;border-radius:12px;padding:10px;font:inherit}
 a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-allowed;box-shadow:none!important}
 .sndbox{display:grid;gap:10px}.sndbox h3{margin:0}
@@ -1158,6 +1159,24 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
           <li>הסופר ממלא את המקור. מקטינים אותו ושמים איפה שרוצים.</li>
           <li>התמונה, השם ומספר העוקבים נלקחים מהלייב שלך לבד. מספר העוקבים מתעדכן עם כל עוקב חדש.</li>
         </ol>
+      </div>
+    </div>
+    <div class="fxgrid">
+      <div class="fxbox">
+        <h3>✈️ מטוס נייר לעוקבים</h3>
+        <p class="hint">כשמישהו עושה עוקב, מטוס נייר עף על המסך עם התמונה והשם שלו, וגורר דגל עם המשפט שלך.</p>
+        <label for="plTx">המשפט על הדגל<input id="plTx" type="text" maxlength="40" placeholder="תודה על העוקב!"></label>
+        <label for="plFc">צבע הדגל<input id="plFc" type="color"></label>
+        <label class="chk"><input type="checkbox" id="plGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><button class="btn alt" type="button" id="plDemo">הצגת דוגמה</button><a class="fxlivebtn" id="plOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="fxstage plstage" id="plStage"></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="plLink" readonly aria-label="קישור למטוס נייר לעוקבים"><button class="btn dark" type="button" id="plCopy">העתקה</button></div>
+        <p class="hint" id="plMsg" role="status"></p>
+        <p class="hint">ב־LIVE Studio: <b>הוספת מקור</b> ← <b>קישור</b>, מדביקים, ומדליקים <b>רזולוציה מותאמת אישית</b> 1080 × 1920. הרקע שקוף, רואים רק את המטוס.</p>
       </div>
     </div>
   </div>
@@ -3806,6 +3825,85 @@ $('fcCopy').addEventListener('click', async () => {
 });
 addEventListener('hashchange', () => { if(location.hash === '#alerts') fcDraw(); });
 fcDraw();
+}
+// ---------- Paper plane for new followers (in the follower alerts page) ----------
+/*PLANE ENGINE START*/
+// Paper plane: when someone follows, a paper plane flies across the screen
+// with the follower's picture and name on it, towing a banner with the streamer's thank-you line.
+function createPlane(stage, opt){
+  opt = opt || {};
+  const q = []; let busy = false;
+  if(!document.getElementById('plane-css')){
+    const st = document.createElement('style'); st.id = 'plane-css';
+    st.textContent = `
+.pln{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+.pln .fly{position:absolute;left:0;top:0;display:flex;align-items:center;direction:ltr;offset-path:var(--path);offset-rotate:auto;animation:plnfly 5.2s cubic-bezier(.45,.05,.55,.95) forwards}
+@keyframes plnfly{from{offset-distance:0%}to{offset-distance:100%}}
+.pln .plane{position:relative;width:34cqmin;height:22cqmin;flex:none;filter:drop-shadow(0 2cqmin 2cqmin #0006)}
+.pln .plane svg{position:absolute;inset:0;width:100%;height:100%}
+.pln .who{position:absolute;left:30%;top:22%;display:flex;align-items:center;gap:1cqmin;transform:rotate(4deg)}
+.pln .av{width:9cqmin;height:9cqmin;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#8a4dff,#ff5fa2);display:grid;place-items:center;font:900 4.6cqmin/1 Adapter,Rubik,sans-serif;color:#fff;box-shadow:0 0 0 .6cqmin #fff;flex:none}
+.pln .nm{font:400 3.6cqmin/1.1 AdapterPloni,Adapter,Rubik,sans-serif;color:#2a3150;max-width:14cqmin;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
+.pln .rope{width:7cqmin;height:.5cqmin;background:#fff;flex:none;order:-1;border-radius:2px;box-shadow:0 0 0 .2cqmin #0003}
+.pln .flag{order:-2;display:flex;align-items:center;gap:1.6cqmin;background:var(--c);color:#fff;padding:1.8cqmin 3.4cqmin 1.8cqmin 2.4cqmin;border-radius:1.6cqmin 4cqmin 4cqmin 1.6cqmin;box-shadow:0 0 0 .7cqmin #fff,0 1.6cqmin 2.4cqmin #0005;direction:rtl;white-space:nowrap;animation:plnwave .8s ease-in-out infinite alternate;transform-origin:100% 50%}
+@keyframes plnwave{from{transform:skewY(-3deg)}to{transform:skewY(3deg)}}
+.pln .flag b{font:400 5.2cqmin/1.1 AdapterPloni,Adapter,Rubik,sans-serif;-webkit-text-stroke:.5cqmin #0006;paint-order:stroke fill}
+.pln .flag small{font:400 4cqmin/1.1 AdapterPloni,Adapter,Rubik,sans-serif;opacity:.95}
+.pln .trail{position:absolute;width:2cqmin;height:2cqmin;border-radius:50%;background:#fff;opacity:.8;animation:plntr 1.2s ease-out forwards}
+@keyframes plntr{to{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pln .flag{animation:none}}`;
+    document.head.append(st);
+  }
+  const root = document.createElement('div'); root.className = 'pln'; stage.append(root);
+  const el = (t, c, txt) => { const e = document.createElement(t); if(c) e.className = c; if(txt != null) e.textContent = txt; return e; };
+  const PLANE = '<svg viewBox="0 0 170 110" aria-hidden="true"><path d="M4 56 L166 6 L60 74 Z" fill="#ffffff"/><path d="M60 74 L166 6 L78 104 Z" fill="#dfe6f3"/><path d="M60 74 L166 6 L46 66 Z" fill="#c7d1e6"/><path d="M4 56 L166 6 L60 74 Z" fill="none" stroke="#9aa6c2" stroke-width="2" stroke-linejoin="round"/><path d="M60 74 L78 104 L166 6" fill="none" stroke="#9aa6c2" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function play(e){
+    busy = true; root.replaceChildren(); root.style.setProperty('--c', opt.color || '#ff5fa2');
+    const W = root.clientWidth || innerWidth, H = root.clientHeight || innerHeight, y = H * (.18 + Math.random() * .5);
+        const a = H * .06; const path = `path("M ${-W * .7} ${y + a} C ${W * .1} ${y - a * 1.6}, ${W * .35} ${y + a * 1.6}, ${W * .6} ${y} S ${W * 1.05} ${y + a * 1.4}, ${W * 1.75} ${y - a}")`; // a gentle wave across the screen
+    const fly = el('div', 'fly'); fly.style.setProperty('--path', path);
+    const plane = el('div', 'plane'); plane.innerHTML = PLANE;
+    const who = el('div', 'who');
+    if(/^https:\/\//.test(e.avatar || '')){ const i = new Image(); i.className = 'av'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = e.avatar; who.append(i); } else who.append(el('span', 'av', (e.who || '?').trim().slice(0, 1).toUpperCase()));
+    who.append(el('span', 'nm', e.who || 'צופה'));
+    plane.append(who);
+    const flag = el('div', 'flag'); flag.append(el('b', '', opt.text || 'תודה על העוקב!'), el('small', '', '💜 ' + (e.who || '')));
+    fly.append(flag, el('div', 'rope'), plane);
+    root.append(fly);
+    const tr = setInterval(() => { const r = plane.getBoundingClientRect(), rr = root.getBoundingClientRect(); const d = el('i', 'trail'); d.style.left = (r.left - rr.left + r.width * .05) + 'px'; d.style.top = (r.top - rr.top + r.height * .5) + 'px'; root.append(d); setTimeout(() => d.remove(), 1200); }, 90);
+    setTimeout(() => { clearInterval(tr); root.replaceChildren(); busy = false; if(q.length) play(q.shift()); }, 5300);
+  }
+  return {
+    add(e){ if(busy){ if(q.length < 20 && !q.some(x => x.who === e.who)) q.push(e); } else play(e); },
+    set(o){ Object.assign(opt, o); }
+  };
+}
+/*PLANE ENGINE END*/
+{
+const PLBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
+const pls = st.pl = Object.assign({ tx:'תודה על העוקב!', fc:'#ff5fa2', green:false }, st.pl || {});
+const plUrl = () => { if(!st.user || !pro()) return ''; const p = proLink(new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:st.al.topic, tx:pls.tx, fc:pls.fc })); if(pls.green) p.set('green', '1'); sndSet(p); return PLBASE + '/plane?' + p; };
+let plFx = null;
+const plDemo = () => { if(!plFx) plFx = createPlane($('plStage'), { text: pls.tx, color: pls.fc }); plFx.set({ text: pls.tx, color: pls.fc }); const nm = ['Dana','Yossi','Avi','נועה','Snoke'][Math.floor(Math.random() * 5)]; plFx.add({ who: nm }); };
+function plDraw(){
+  if(document.activeElement !== $('plTx')) $('plTx').value = pls.tx; $('plFc').value = pls.fc; $('plGreen').checked = pls.green;
+  if(plFx) plFx.set({ text: pls.tx, color: pls.fc });
+  const u = plUrl(), o = $('plOpen'); $('plLink').value = u; if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+}
+$('plTx').addEventListener('input', () => { pls.tx = $('plTx').value.trim().slice(0, 40) || 'תודה על העוקב!'; persist(); plDraw(); });
+$('plFc').addEventListener('input', () => { pls.fc = $('plFc').value; persist(); plDraw(); });
+$('plGreen').addEventListener('change', () => { pls.green = $('plGreen').checked; persist(); plDraw(); });
+$('plDemo').addEventListener('click', plDemo);
+$('plCopy').addEventListener('click', async () => {
+  const u = plUrl(); if(!u){ plDraw(); return; }
+  try { await navigator.clipboard.writeText(u); $('plMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
+  catch(e) { $('plLink').select(); $('plMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
+});
+// the preview flies by itself every few seconds while the page is open
+setInterval(() => { if(location.hash === '#alerts' && !document.hidden && $('plStage').clientWidth) plDemo(); }, 6500);
+addEventListener('hashchange', () => { if(location.hash === '#alerts') plDraw(); });
+addEventListener('glowup-snd', plDraw); addEventListener('glowup-user', plDraw);
+plDraw();
 }
 // ---------- Live connection badge at the top: connected or not ----------
 {

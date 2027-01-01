@@ -42,6 +42,7 @@ const SYNC = page(['./sync.js']); // live settings: overlays pick up changes mad
 const BURST = page(['./burst.html']); // live effects, design 3: gift firework
 const COINMATCH = page(['./coinmatch.html']); // "קרב תרומות": timed donation race, first place wins
 const WHEEL = page(['./wheel.html']); // "גלגל מזל": wheel of fortune
+const PLANE = page(['./plane.html']); // paper plane for new followers
 const CHAT = page(['./chat.html']); // "צ'אט מוקרא": read-aloud chat
 const JAR = page(['./jar.html']); // "צנצנת מתנות": gift jar for TikTok LIVE Studio
 const PROJS = page(['./pro.js']); // Pro code check (20 days) for the Pro-only overlays
@@ -426,6 +427,10 @@ http.createServer(async (req, res) => {
   if (process.env.DEV_TEST && url.pathname === '/dev/chat') {
     publish(url.searchParams.get('topic'), { kind: 'chat', who: url.searchParams.get('who') || 'צופה', handle: 'x', avatar: url.searchParams.get('avatar') || '', text: url.searchParams.get('text') || 'שלום', t: Date.now() });
     return send(res, 200, { ok: true });
+  }
+  if ((url.pathname === '/plane' || url.pathname === '/plane.html') && PLANE && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(PLANE);
   }
   if ((url.pathname === '/chat' || url.pathname === '/chat.html') && CHAT && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
