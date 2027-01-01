@@ -13,7 +13,7 @@ canvas{display:block;outline:none}
 .glass{background:#1b1230b3;border:2px solid #ffffff30;border-radius:16px;backdrop-filter:blur(6px)}
 #cal{position:fixed;left:14px;top:12px;display:grid;gap:6px;z-index:3;pointer-events:none;min-width:240px}
 #cal .top{display:flex;align-items:center;gap:10px}
-#cal .n{font-size:38px;line-height:1}
+#cal .n{font-size:38px;line-height:1;letter-spacing:.06em;direction:ltr}
 #cal .u{font-size:16px;opacity:.9}
 #cal .mul{margin-inline-start:auto;font-size:15px;padding:3px 10px;border-radius:999px;background:#fff;color:#2a1d14;-webkit-text-stroke:0}
 #wbar{height:12px;border-radius:999px;background:#0006;overflow:hidden}
@@ -21,9 +21,10 @@ canvas{display:block;outline:none}
 #wname{font-size:14px;opacity:.95;display:flex;justify-content:space-between}
 #world{position:fixed;left:50%;top:10px;transform:translateX(-50%);text-align:center;z-index:3;pointer-events:none}
 #world .l{font-size:clamp(14px,1.6vw,20px)}
-#world .n{font-size:clamp(34px,4.4vw,60px);line-height:1}
+#world .n{font-size:clamp(34px,4.4vw,60px);line-height:1.1;letter-spacing:.08em;direction:ltr;font-variant-numeric:tabular-nums}
 #bites{position:fixed;right:14px;top:12px;z-index:3;padding:8px 16px;font-size:22px;display:flex;align-items:center;gap:8px;pointer-events:none}
-#bites b{color:#ffd447;font-weight:400;font-size:28px}
+#bites b{color:#ffd447;font-weight:400;font-size:28px;letter-spacing:.06em}
+#giant{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:3;padding:6px 16px;font-size:20px;pointer-events:none}
 #bites.zero{background:#7a0f2ad9;border-color:#ff8fa8}
 #bites.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{40%{transform:scale(1.25)}}
 #tool{position:fixed;left:14px;bottom:14px;z-index:3;padding:8px 14px;display:flex;align-items:center;gap:10px;pointer-events:none}
@@ -68,6 +69,7 @@ canvas{display:block;outline:none}
 <div id="load" class="st">🍰 מכינים את העולם…</div>
 <div id="cal" class="glass st"><div class="top"><span style="font-size:30px">🍰</span><span class="n" id="calv">0</span><span class="u">קלוריות</span><span class="mul" id="mulv">×1</span></div><div id="wbar"><i id="wbarf"></i></div><div id="wname"><span id="wnm">עולם 1</span><span id="wpc">0%</span></div></div>
 <div id="world" class="st"><div class="l">🌍 נשאר לאכול מהעולם</div><div class="n" id="leftv">0</div></div>
+<div id="giant" class="glass st" hidden></div>
 <div id="bites" class="glass st">🍽️ ביסים: <b id="bitesv">0</b></div>
 <div id="rules" class="st"></div>
 <div id="tool" class="glass st"><span class="e" id="toole">🍴</span><div><b id="tooln">מזלג קינוחים</b><small id="toolx"></small></div></div>
@@ -85,7 +87,9 @@ const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', start:Math.round(num(Q.get('b'), 30, 0, 100000)), free:Q.get('free') === '1', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
-const RULES = (Q.get('r') || 'g~Rose~5~ורד|l~100~1|f~~3').split('|').slice(0, 24).map(x => { const [k, a, n, l] = x.split('~'); return { k, a: a || '', n: Math.round(num(n, 1, 1, 10000)), l: l || a || '' }; }).filter(r => /^[lgf]$/.test(r.k));
+// rules: kind~arg~amount~gift name~effect (bites: more bites, grow: become a giant for N seconds, cal: bonus calories)
+const RULES = (Q.get('r') || 'g~Rose~5~ורד~bites|l~100~1~~bites|f~~3~~bites').split('|').slice(0, 24).map(x => { const [k, a, n, l, e] = x.split('~'); return { k, a: a || '', n: Math.round(num(n, 1, 1, 100000)), l: l || a || '', e: /^(bites|grow|cal)$/.test(e) ? e : 'bites' }; }).filter(r => /^[lgf]$/.test(r.k));
+const EFF = { bites: n => n === 1 ? 'ביס' : n + ' ביסים', grow: n => 'ענק ל־' + n + ' שניות 🦖', cal: n => '+' + n.toLocaleString('en-US') + ' קלוריות' };
 const fmt = n => Math.max(0, Math.round(n)).toLocaleString('en-US');
 const snd = (id, v) => { if(window.GlowSound) GlowSound.play(id, v ?? T.sv); };
 if(Q.get('rp') === '0') $('rules').hidden = true;
@@ -275,7 +279,7 @@ for(const [id, hp] of Object.entries(S.hurt)){ const t = things[id]; if(t && !t.
 $('load').remove();
 
 // ---------- you: first person, with a fork in your hand ----------
-const P = { x: 0, y: 0, z: 30, vy: 0, yaw: 0, pitch: -.05, ground: true, crouch: 0 };
+const P = { x: 0, y: 0, z: 30, vy: 0, yaw: 0, pitch: -.05, ground: true, crouch: 0, big: 1, bigUntil: 0 };
 const EYE = 1.65;
 const hand = new THREE.Group(); camera.add(hand);
 const skin = new THREE.MeshStandardMaterial({ color: '#f1b68c', roughness: .6 });
@@ -330,7 +334,7 @@ $('upbtn').addEventListener('click', upgrades);
 
 // ---------- biting ----------
 const ray = new THREE.Raycaster(); const center = new THREE.Vector2(0, 0);
-const reach = () => 2.4 + lv('arm') * .45;
+const reach = () => (2.4 + lv('arm') * .45) * P.big;
 function aim(){ ray.setFromCamera(center, camera); ray.far = 60; const hits = ray.intersectObjects(solids, false); for(const h of hits){ const t = h.object.userData.t; if(t && t.eaten) continue; if(!h.object.visible) continue; return h; } return null; }
 let msgT = 0; const say = (s, ms) => { const m = $('msg'); m.textContent = s; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('on'), ms || 1500); };
 function popText(s){ const d = document.createElement('div'); d.className = 'pop st'; d.textContent = s; d.style.left = (innerWidth / 2 + 30) + 'px'; d.style.top = (innerHeight / 2 + 30) + 'px'; document.body.append(d); requestAnimationFrame(() => { d.style.transform = 'translate(0,-80px)'; d.style.opacity = '0'; }); setTimeout(() => d.remove(), 1050); }
@@ -346,11 +350,11 @@ function bite(){
   anim = { t0: now, dur: Math.max(260, 520 - lv('wrist') * 50), hit: h, done: false };
 }
 function impact(h){
-  const tool = TOOLS[toolIdx()], pow = tool.pow * (1 + lv('jaw') * .5);
+  const tool = TOOLS[toolIdx()], pow = tool.pow * (1 + lv('jaw') * .5) * (P.bigUntil > Date.now() ? 3 : 1);
   // the bite mark: a piece of cake where you bit
   const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
   const o = new THREE.Object3D(); o.position.copy(h.point); o.lookAt(h.point.clone().add(n)); o.rotateZ(Math.random() * 6.28);
-  const sz = tool.size * (1 + lv('jaw') * .15) * (.9 + Math.random() * .2);
+  const sz = tool.size * (1 + lv('jaw') * .15) * (.9 + Math.random() * .2) * P.big;
   { const d = new THREE.Mesh(biteG, cakeMats[0]); d.position.copy(h.point).addScaledVector(n, .012 + Math.random() * .004); d.lookAt(h.point.clone().add(n)); d.rotateZ(Math.random() * 6.28); d.scale.setScalar(sz); d.renderOrder = 2; root.add(d); decals.push(d); if(h.object.userData.t) (h.object.userData.t.marks = h.object.userData.t.marks || []).push(d);
     if(decals.length > 400){ const x = decals.shift(); x.parent && x.parent.remove(x); } }
   for(let k = 0; k < 10; k++){ const c = new THREE.Mesh(crumbG, mat(W.cake === 'straw' ? '#f6a3b8' : '#5a2f1c')); c.position.copy(h.point).addScaledVector(n, .05); c.userData.v = n.clone().multiplyScalar(1.5).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)); c.userData.t = 0; scene.add(c); crumbs.push(c); }
@@ -420,12 +424,12 @@ function hud(){
 hud();
 const giftIcons = [];
 for(const r of RULES){ const p = document.createElement('p'); p.className = 'glass'; const ic = document.createElement('span'); ic.textContent = r.k === 'g' ? '🎁' : r.k === 'l' ? '❤️' : '➕'; if(r.k === 'g') giftIcons.push([ic, r.a]);
-  const s = document.createElement('span'); s.append((r.k === 'l' ? (+r.a || 100).toLocaleString('en-US') + ' לייקים' : r.k === 'f' ? 'עוקב' : r.l) + ' = '); const b = document.createElement('b'); b.textContent = r.n === 1 ? 'ביס' : r.n + ' ביסים'; s.append(b); p.append(ic, s); $('rules').append(p); }
+  const s = document.createElement('span'); s.append((r.k === 'l' ? (+r.a || 100).toLocaleString('en-US') + ' לייקים' : r.k === 'f' ? 'עוקב' : r.l) + ' = '); const b = document.createElement('b'); b.textContent = EFF[r.e](r.n); s.append(b); p.append(ic, s); $('rules').append(p); }
 if(giftIcons.length) fetch('/giftpics').then(r => r.json()).then(list => { for(const [ic, name] of giftIcons){ const g = Array.isArray(list) && list.find(x => x && String(x.name).toLowerCase() === String(name).toLowerCase()); if(g && /^https:\/\//.test(g.img)){ const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = g.img; im.onload = () => ic.replaceWith(im); } } }).catch(() => {});
 
 // ---------- the loop ----------
 const clock = new THREE.Clock(); let bob = 0;
-function blocked(x, z){ const r = .35; for(const c of colliders){ if(c.t.eaten) continue; if(Math.hypot(x - c.x, z - c.z) < c.r + r) return c; } return null; }
+function blocked(x, z){ const r = .35 * P.big; for(const c of colliders){ if(c.t.eaten) continue; if(Math.hypot(x - c.x, z - c.z) < c.r + r) return c; } return null; }
 function frame(){
   const dt = Math.min(.05, clock.getDelta()), now = performance.now();
   const panel = !!document.querySelector('.panel');
@@ -433,12 +437,14 @@ function frame(){
   let mx = 0, mz = 0;
   if(!panel){ if(keys.KeyW || keys.ArrowUp){ mx += fx; mz += fz; } if(keys.KeyS || keys.ArrowDown){ mx -= fx; mz -= fz; } if(keys.KeyD || keys.ArrowRight){ mx += rx; mz += rz; } if(keys.KeyA || keys.ArrowLeft){ mx -= rx; mz -= rz; } }
   const crouch = keys.KeyC && !panel; P.crouch += ((crouch ? 1 : 0) - P.crouch) * Math.min(1, dt * 10);
-  const l = Math.hypot(mx, mz), spd = (keys.ShiftLeft || keys.ShiftRight ? 7.5 : 4.2) * (1 + lv('legs') * .15) * (crouch ? .5 : 1);
+  const l = Math.hypot(mx, mz), spd = (keys.ShiftLeft || keys.ShiftRight ? 7.5 : 4.2) * (1 + lv('legs') * .15) * (crouch ? .5 : 1) * Math.sqrt(P.big);
   if(l){ mx = mx / l * spd * dt; mz = mz / l * spd * dt; if(!blocked(P.x + mx, P.z)) P.x += mx; if(!blocked(P.x, P.z + mz)) P.z += mz; bob += dt * spd * 2; }
   P.x = Math.max(-170, Math.min(170, P.x)); P.z = Math.max(-170, Math.min(170, P.z));
   if(keys.Space && P.ground && !panel){ P.vy = 5.5; P.ground = false; }
   P.vy -= 16 * dt; P.y += P.vy * dt; if(P.y <= 0){ P.y = 0; P.vy = 0; P.ground = true; }
-  const eye = EYE - P.crouch * .8 + (l && P.ground ? Math.sin(bob) * .035 : 0);
+  P.big += ((P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
+  { const gi = $('giant'), left = Math.ceil((P.bigUntil - Date.now()) / 1000); gi.hidden = left <= 0; if(left > 0) gi.textContent = '🦖 ענק! עוד ' + left + ' שניות · ביס ×3'; }
+  const eye = EYE * P.big - P.crouch * .8 + (l && P.ground ? Math.sin(bob) * .035 : 0);
   camera.position.set(P.x, P.y + eye, P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
   // the hand: bob while walking, thrust in for a bite, come back with cake on the fork
   const sway = l && P.ground ? Math.sin(bob * .5) * .012 : Math.sin(now / 900) * .004;
@@ -464,27 +470,32 @@ frame();
 // ---------- the live: gifts, likes and follows give bites ----------
 function avatarEl(i){ if(/^https:\/\//.test(i.avatar || '')){ const im = new Image(); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = i.avatar; return im; } const s = document.createElement('span'); s.className = 'av'; s.textContent = i.icon || (i.who || '?').trim().slice(0, 1).toUpperCase(); return s; }
 function banner(i, line){ document.querySelectorAll('.bn').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'bn'; const tx = document.createElement('div'); tx.className = 'tx'; tx.append(Object.assign(document.createElement('b'), { textContent: i.who || 'צופה' }), Object.assign(document.createElement('small'), { textContent: line })); b.append(avatarEl(i), tx); document.body.append(b); setTimeout(() => b.remove(), 3200); }
-function give(n, info){ n = Math.max(1, Math.round(n)); S.bites += n; save(); hud(); bumpBites(); snd('coin'); banner(info, info.line + ' = ' + (n === 1 ? 'ביס אחד' : fmt(n) + ' ביסים') + ' 🍽️'); }
+function give(n, info, e){
+  n = Math.max(1, Math.round(n)); e = e || 'bites';
+  if(e === 'grow'){ P.bigUntil = Math.max(P.bigUntil, Date.now()) + Math.min(600, n) * 1000; snd('levelup'); banner(info, info.line + ' = ענק ל־' + n + ' שניות 🦖'); return; }
+  if(e === 'cal'){ S.cal += n; S.total += n; save(); hud(); snd('coin'); banner(info, info.line + ' = +' + fmt(n) + ' קלוריות 🍰'); const ti = toolIdx(); if(ti !== curTool){ curTool = ti; buildFork(ti); setChunk(); newTool(); } return; }
+  S.bites += n; save(); hud(); bumpBites(); snd('coin'); banner(info, info.line + ' = ' + (n === 1 ? 'ביס אחד' : fmt(n) + ' ביסים') + ' 🍽️');
+}
 let likeAcc = 0, lastLikeT = Date.now() - 5000; const seenF = new Set();
 function onMsg(m){
   if(!m) return;
-  if(m.kind === 'follow'){ const rs = RULES.filter(r => r.k === 'f'); if(!rs.length) return; const id = (m.handle || m.who || '').toLowerCase(); if(!id || seenF.has(id)) return; seenF.add(id); for(const r of rs) give(r.n, { who: m.who, avatar: m.avatar, line: 'עוקב חדש' }); return; }
+  if(m.kind === 'follow'){ const rs = RULES.filter(r => r.k === 'f'); if(!rs.length) return; const id = (m.handle || m.who || '').toLowerCase(); if(!id || seenF.has(id)) return; seenF.add(id); for(const r of rs) give(r.n, { who: m.who, avatar: m.avatar, line: 'עוקב חדש' }, r.e); return; }
   if(m.kind === 'likes'){ if(!(+m.add > 0) || !(+m.t > lastLikeT)) return; lastLikeT = +m.t; const before = likeAcc; likeAcc += Math.round(+m.add);
-    for(const r of RULES.filter(r => r.k === 'l')){ const N = Math.max(1, +r.a || 100), n = Math.floor(likeAcc / N) - Math.floor(before / N); if(n > 0) give(r.n * Math.min(n, 20), { who: 'הצופים', icon: '❤️', line: (n * N).toLocaleString('en-US') + ' לייקים' }); } return; }
-  if(!m.kind && m.gift){ const n = Math.max(1, Math.min(100, +m.count || 1)); for(const r of RULES.filter(r => r.k === 'g' && String(r.a).toLowerCase() === String(m.gift).toLowerCase())) give(r.n * n, { who: m.donor, avatar: m.avatar, line: r.l + (n > 1 ? ' ×' + n : '') }); }
+    for(const r of RULES.filter(r => r.k === 'l')){ const N = Math.max(1, +r.a || 100), n = Math.floor(likeAcc / N) - Math.floor(before / N); if(n > 0) give(r.n * Math.min(n, 20), { who: 'הצופים', icon: '❤️', line: (n * N).toLocaleString('en-US') + ' לייקים' }, r.e); } return; }
+  if(!m.kind && m.gift){ const n = Math.max(1, Math.min(100, +m.count || 1)); for(const r of RULES.filter(r => r.k === 'g' && String(r.a).toLowerCase() === String(m.gift).toLowerCase())) give(r.n * n, { who: m.donor, avatar: m.avatar, line: r.l + (n > 1 ? ' ×' + n : '') }, r.e); }
 }
 const qs = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
 let es = null, retry = 0, lastCmd = 0;
 function listen(){ if(es) return; es = new EventSource('/sub/' + T.topic + '-gifts'); es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } onMsg(m); }; es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } }; }
 function listenCtl(){ const c = new EventSource('/sub/' + T.topic + '-ctl'); c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !m.id || m.id <= lastCmd || Date.now() - m.id > 60000) return; lastCmd = m.id;
-  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'bites') give(Math.max(1, Math.min(1000, +m.n || 10)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }); }; }
+  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'bites') give(Math.max(1, Math.min(1000, +m.n || 10)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
 async function check(){ try { const s = await (await fetch('/status' + qs())).json(); const ok = s.state === 'connected', c = $('conn'); c.hidden = ok; c.textContent = s.state === 'connecting' ? '● מתחבר ללייב…' : '● לא מחובר ללייב'; if(!ok) fetch('/start' + qs()).catch(() => {}); } catch(e) {} }
 if(/^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
   listen(); listenCtl();
   fetch('/start' + qs() + '&manual=1').catch(() => {}); // opening the game is the click that connects
   setTimeout(check, 5000); setInterval(check, 15000);
 }
-window.__eat = { give, bite, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, bites: S.bites, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
+window.__eat = { give, P, bite, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, bites: S.bites, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
 </script>
 </body>
 </html>
