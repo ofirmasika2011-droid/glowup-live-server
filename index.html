@@ -1126,6 +1126,24 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
     <div class="prolock" data-prolock hidden><b>🔒 Pro</b><p class="plmsg">הדף הזה זמין רק במנוי Pro.</p><button class="btn" type="button" data-proup>שדרוג ל־Pro</button></div>
     <div class="fxgrid">
       <div class="fxbox">
+        <h3>✈️ מטוס נייר לעוקבים</h3>
+        <p class="hint">כשמישהו עושה עוקב, מטוס נייר עף על המסך עם התמונה והשם שלו, וגורר דגל עם המשפט שלך.</p>
+        <label for="plTx">המשפט על הדגל<input id="plTx" type="text" maxlength="40" placeholder="תודה על העוקב!"></label>
+        <label for="plFc">צבע הדגל<input id="plFc" type="color"></label>
+        <label class="chk"><input type="checkbox" id="plGreen">רקע ירוק (לחיתוך ב־OBS)</label>
+        <div class="row"><a class="fxlivebtn" id="plOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+      </div>
+      <div class="fxbox">
+        <h3>תצוגה מקדימה</h3>
+        <div class="fxstage plstage" id="plStage"></div>
+        <h3>קישור ל־TikTok LIVE Studio</h3>
+        <div class="fxlink"><input type="text" id="plLink" readonly aria-label="קישור למטוס נייר לעוקבים"><button class="btn dark" type="button" id="plCopy">העתקה</button></div>
+        <p class="hint" id="plMsg" role="status"></p>
+        <p class="hint">ב־LIVE Studio: <b>הוספת מקור</b> ← <b>קישור</b>, מדביקים, ומדליקים <b>רזולוציה מותאמת אישית</b> 1080 × 1920. הרקע שקוף, רואים רק את המטוס.</p>
+      </div>
+    </div>
+    <div class="fxgrid">
+      <div class="fxbox">
         <h3>הגדרות</h3>
         <label for="fcFb">כמה עוקבים יש לך עכשיו (כמו שכתוב בפרופיל בטיקטוק)<input id="fcFb" type="number" min="0" step="1" inputmode="numeric" placeholder="למשל 1486"></label>
         <p class="hint">הסופר מתחיל מהמספר הזה ומוסיף 1 על כל עוקב חדש בלייב. כשמשנים את המספר, מעתיקים שוב את הקישור.</p>
@@ -1159,24 +1177,6 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
           <li>הסופר ממלא את המקור. מקטינים אותו ושמים איפה שרוצים.</li>
           <li>התמונה, השם ומספר העוקבים נלקחים מהלייב שלך לבד. מספר העוקבים מתעדכן עם כל עוקב חדש.</li>
         </ol>
-      </div>
-    </div>
-    <div class="fxgrid">
-      <div class="fxbox">
-        <h3>✈️ מטוס נייר לעוקבים</h3>
-        <p class="hint">כשמישהו עושה עוקב, מטוס נייר עף על המסך עם התמונה והשם שלו, וגורר דגל עם המשפט שלך.</p>
-        <label for="plTx">המשפט על הדגל<input id="plTx" type="text" maxlength="40" placeholder="תודה על העוקב!"></label>
-        <label for="plFc">צבע הדגל<input id="plFc" type="color"></label>
-        <label class="chk"><input type="checkbox" id="plGreen">רקע ירוק (לחיתוך ב־OBS)</label>
-        <div class="row"><a class="fxlivebtn" id="plOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
-      </div>
-      <div class="fxbox">
-        <h3>תצוגה מקדימה</h3>
-        <div class="fxstage plstage" id="plStage"></div>
-        <h3>קישור ל־TikTok LIVE Studio</h3>
-        <div class="fxlink"><input type="text" id="plLink" readonly aria-label="קישור למטוס נייר לעוקבים"><button class="btn dark" type="button" id="plCopy">העתקה</button></div>
-        <p class="hint" id="plMsg" role="status"></p>
-        <p class="hint">ב־LIVE Studio: <b>הוספת מקור</b> ← <b>קישור</b>, מדביקים, ומדליקים <b>רזולוציה מותאמת אישית</b> 1080 × 1920. הרקע שקוף, רואים רק את המטוס.</p>
       </div>
     </div>
   </div>
