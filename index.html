@@ -1005,9 +1005,11 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
       </div>
       <div class="fxbox">
         <h3>עיצוב 1: מתנה גדולה במרכז</h3>
-        <div class="fxgv" role="radiogroup" aria-label="סגנון עיצוב 1"><label><input type="radio" name="fxGv" value="swap"><span>מתחלף עם התמונה</span></label><label><input type="radio" name="fxGv" value="old"><span>קלאסי</span></label><label><input type="radio" name="fxGv" value="streak"><span>רצף (x2, x3…)</span></label></div>
+        <div class="fxgv" role="radiogroup" aria-label="סגנון עיצוב 1"><label><input type="radio" name="fxGv" value="old"><span>קלאסי</span></label><label><input type="radio" name="fxGv" value="streak"><span>רצף (x2, x3…)</span></label></div>
         <div class="fxstage" id="fxStage"><div class="fxcard" id="fxCard"><h4 id="fxCTitle">המתנה הכי גדולה</h4><div class="fxfeed" id="fxFeed"></div><div class="fxpill wait" id="fxPill"><div class="fxshine"></div><span class="fxwho">מחכים למתנה הראשונה…</span></div></div></div>
         <div class="fxlink"><input type="text" id="fxLink" readonly aria-label="קישור לעיצוב מתנה גדולה במרכז"><button class="btn dark" type="button" id="fxCopy">העתקה</button></div>
+        <input type="hidden" id="fxGvOldLink"><input type="hidden" id="fxGvStreakLink">
+        <p class="hint">לכל סגנון יש הגדרות וקישור משלו. רוצים גם קלאסי וגם רצף בלייב? בוחרים סגנון, מסדרים אותו, מעתיקים את הקישור ומוסיפים ב־LIVE Studio. אחר כך בוחרים סגנון אחר ועושים אותו דבר. כל אחד מתעדכן לבד.</p>
         <div class="row"><a class="fxlivebtn" id="fxOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
       </div>
     </div>
@@ -2437,12 +2439,18 @@ window.addEventListener('storage', e => {
 {
 const FXBASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
 const fx = st.fx = Object.assign({ mode:'big', look:'gem', fname:true, min:1, title:'המתנה הכי גדולה', green:false, topic:'', ts:34, tc:'#ffffff', ta:'center', gs:20, nc:'#ffffff', gc:'#ffd76b', cc:'#ffd76b', sT:-0.7, sN:-0.45, sC:-0.2, sL:0.045 }, st.fx || {});
+// each style of design 1 (מתחלף, קלאסי, רצף) keeps its own settings and its own link
+const GVK = ['fname','title','green','ts','tc','ta','gs','nc','gc','cc','sT','sN','sC','sL'], gvOf = v => v === 'streak' ? 'streak' : 'old';
+const gvPick = o => Object.fromEntries(GVK.map(k => [k, o[k]]));
+fx.per = fx.per || {}; for(const v of ['old','streak']) fx.per[v] = Object.assign(gvPick(fx), fx.per[v] || {});
+if(fx.gv !== 'streak') fx.gv = 'old'; // the swap style is no longer offered
+const gvSave = () => { fx.per[gvOf(fx.gv)] = gvPick(fx); };
 if(fx.title === 'מתנות גדולות') fx.title = 'המתנה הכי גדולה';
 fx.mode = 'big'; if(fx.modeV !== 4){ fx.fname = true; fx.look = 'gem'; fx.modeV = 4; }
 if(!/^glowup[a-z0-9]{6,40}$/.test(fx.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); fx.topic = 'glowupfx' + Array.from(a, b => (b % 36).toString(36)).join(''); }
 const fxb = st.fxb = Object.assign({ title:fx.title, fname:fx.fname, ts:fx.ts, tc:fx.tc, ta:fx.ta, gs:fx.gs, nc:fx.nc, gc:fx.gc, green:fx.green }, st.fxb || {});
-const fxUrl = (look) => { if(!st.user) return ''; const o = look === 'bar' ? fxb : fx; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:o.title }); if(o.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(o[k])); if(look !== 'bar') p.set('cc', String(fx.cc));
-  if(look !== 'bar'){ p.set('st', String(fx.sT)); p.set('sn', String(fx.sN)); p.set('sc', String(fx.sC)); p.set('sl', String(fx.sL)); } if(!o.fname) p.set('fname', '0'); if(look !== 'bar' && (fx.gv === 'old' || fx.gv === 'streak')) p.set('gv', fx.gv); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
+const fxUrl = (look, gvOver) => { const gvv = gvOver || fx.gv; if(look !== 'bar') gvSave(); if(!st.user) return ''; const o = look === 'bar' ? fxb : (gvOver && gvOf(gvOver) !== gvOf(fx.gv) ? fx.per[gvOf(gvOver)] : fx); const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:fx.topic, title:o.title }); if(o.green) p.set('green', '1'); for(const k of ['ts','tc','ta','gs','nc','gc']) p.set(k, String(o[k])); if(look !== 'bar') p.set('cc', String(o.cc));
+  if(look !== 'bar'){ p.set('st', String(o.sT)); p.set('sn', String(o.sN)); p.set('sc', String(o.sC)); p.set('sl', String(o.sL)); } if(!o.fname) p.set('fname', '0'); if(look !== 'bar' && (gvv === 'old' || gvv === 'streak')) p.set('gv', gvv); if(look === 'bar'){ p.set('st', 'bar'); if(fx.wk){ p.set('wk', '1'); p.set('ws', String(fx.ws || Date.now())); } } sndSet(p); return FXBASE + '/effects?' + p; };
 const FXHE = {'rose':'ורד','lion':'אריה','galaxy':'גלקסיה','corgi':'קורגי','game controller':'שלט משחק','universe':'יקום','doughnut':'דונאט','perfume':'בושם','finger heart':'לב באצבעות'};
 const fxHe = n => { const c = catBy(n); return c ? c[0] : (FXHE[String(n).toLowerCase()] || n); };
 function fxLook(){ const c = $('fxCard').style, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -2471,7 +2479,7 @@ setInterval(() => { const now = Date.now(); for(const s of document.querySelecto
 } }, 50);
 for(const [id, k] of [['fxSt','sT'],['fxSn','sN'],['fxSc','sC'],['fxSl','sL']]) $(id).addEventListener('input', () => { fx[k] = +$(id).value; persist(); fxDraw(); });
 $('fxSpReset').addEventListener('click', () => { Object.assign(fx, { sT:-0.7, sN:-0.45, sC:-0.2, sL:0.045 }); persist(); fxDraw(); });
-document.querySelectorAll('[name=fxGv]').forEach(r => r.addEventListener('change', () => { fx.gv = r.value; persist(); fxFeedDraw(true); $('fxLink').value = fxUrl(); if(fxUrl()) $('fxOpen').href = fxUrl(); }));
+document.querySelectorAll('[name=fxGv]').forEach(r => r.addEventListener('change', () => { gvSave(); fx.gv = r.value; Object.assign(fx, fx.per[gvOf(fx.gv)]); persist(); fxDraw(); fxFeedDraw(true); })); // switching style loads that style's own settings
 function fxFeedDraw(pop){
   $('fxFname').checked = !!fx.fname;
   const f = $('fxFeed'), col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -2480,7 +2488,7 @@ function fxFeedDraw(pop){
   { // design 1: big gift picture in the middle, name and coins below
     const d = fxDemoGift, g = document.createElement('div'); g.className = 'fxgem' + (pop ? ' pop' : '');
     const mk = (tag, c, t) => { const x = document.createElement(tag); x.className = c; if(t != null) x.textContent = t; return x; };
-    document.querySelectorAll('[name=fxGv]').forEach(r => r.checked = r.value === (fx.gv === 'old' || fx.gv === 'streak' ? fx.gv : 'swap'));
+    document.querySelectorAll('[name=fxGv]').forEach(r => r.checked = r.value === gvOf(fx.gv));
     if(fx.gv === 'streak'){
       const w = mk('div', 'gstk'); if(d.pic){ const im = mk('img', 'fgg'); im.src = d.pic; im.alt = ''; w.append(im); } else w.append(mk('span', 'fgg', '🎁'));
       g.append(w);
@@ -2522,7 +2530,7 @@ function fxDraw(){
   for(const [id, k] of [['fxSt','sT'],['fxSn','sN'],['fxSc','sC'],['fxSl','sL']]){ $(id).value = fx[k]; $(id + 'V').textContent = (+fx[k]).toFixed(k === 'sL' ? 3 : 2); }
   document.querySelectorAll('[name=fxTa]').forEach(r => r.checked = r.value === fx.ta); fxLook();
   $('fxCTitle').textContent = fx.title; { const o = $('fxOpen'), u0 = fxUrl(); if(u0) o.href = u0; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u0 ? 'false' : 'true'); }
-  fxDrawB(); $('fxLink').value = fxUrl(); fxLinks2();
+  fxDrawB(); $('fxLink').value = fxUrl(); fxLinks2(); $('fxGvOldLink').value = gvOf(fx.gv) === 'old' ? '' : fxUrl('', 'old'); $('fxGvStreakLink').value = gvOf(fx.gv) === 'streak' ? '' : fxUrl('', 'streak'); // the chosen style's link is the one shown
   const lb = $('fxLiveBtn'), u = fxUrl(); if(u) lb.href = u; else lb.removeAttribute('href'); lb.setAttribute('aria-disabled', u ? 'false' : 'true');
   lb.title = u ? 'פותח את כרטיס האפקטים ומתחבר ללייב' : 'קודם מתחברים עם שם המשתמש בטיקטוק';
   if(!st.user) $('fxMsg').textContent = 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והקישור יופיע כאן.';

@@ -4,7 +4,7 @@
   const Q = new URLSearchParams(location.search), t = Q.get('t');
   if(Q.get('show') !== '1' || !t || !/^glowup[a-z0-9]{6,40}$/.test(t)) return;
   const path = location.pathname.replace(/\.html$/, '');
-  const key = q => [path, q.get('look') || '', q.get('mode') || '', q.get('ov') || '', q.get('st') === 'bar' ? 'bar' : ''].join('|'); // which design/window this is
+  const key = q => [path, q.get('look') || '', q.get('mode') || '', q.get('ov') || '', q.get('st') === 'bar' ? 'bar' : '', q.get('gv') || ''].join('|'); // which design/window this is
   const norm = q => [...q.entries()].filter(([k]) => k !== 'show').sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] < b[1] ? -1 : 1)).map(p => p.join('=')).join('&');
   const mine = key(Q), now = norm(Q);
   function apply(m){
