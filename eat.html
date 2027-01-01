@@ -93,9 +93,9 @@ canvas{display:block;outline:none}
 <div id="tool" class="glass st"><span class="e" id="toole">🍴</span><div><b id="tooln">מזלג קינוחים</b><small id="toolx"></small></div></div>
 <button id="upbtn" class="glass st" type="button">⬆️ שדרוגים (U)</button>
 <div id="mini" class="glass"><canvas id="minic" width="220" height="220"></canvas></div>
-<div id="pbar"><button id="pplBtn" class="glass st" type="button">👥 התחל להוסיף אנשים (דקה)</button><button id="mapBtn" class="glass st" type="button">🗺️ מפה (M)</button></div>
+<div id="pbar"><button id="pplBtn" class="glass st" type="button">👥 להוסיף אנשים: לוחצים 1</button><button id="mapBtn" class="glass st" type="button">🗺️ מפה (M)</button></div>
 <div id="cross"></div><div id="tip" class="st"></div><div id="msg" class="st"></div>
-<div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס · U: שדרוגים · F: מסך מלא<br>הצופים מוסיפים לעולם עוד מה לאכול, או עוזרים ומורידים ממנו</p></div></div>
+<div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>1: להוסיף אנשים לדקה · M: מפה<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס · U: שדרוגים · F: מסך מלא<br>הצופים מוסיפים לעולם עוד מה לאכול, או עוזרים ומורידים ממנו</p></div></div>
 <div id="conn" hidden></div>
 <script src="/sounds.js"></script>
 <script src="/sync.js"></script>
@@ -161,6 +161,33 @@ const WORLDS = [
   { name:'ארץ הממתקים', sky:{ turb:1.2, ray:2.6, elev:28 }, fog:0xffd6ec, grass:'#ff9fcb', road:'#6b3b24', walk:'#fff0c8',
     houses:['#f7c6a3','#ffe08a','#c3f0ca','#ffc1e3','#cfe3ff'], roofs:['#ff5fa2','#8a4dff','#ffffff','#3ecf8e'], trees:'lolly', cars:['#ff5f8a','#5fd3ff','#ffd447','#b388ff'], cake:'straw' }
 ];
+
+// ---------- countries: the world is a 3×3 grid of them, built as you get close ----------
+const RS = 340, HALF = RS * 1.5;
+const COUNTRIES = [
+  [ { n:'ישראל', houses:['#f6efe2','#e9dcc3','#f4d9a6','#dfe8ee'], roofs:['#b5523b','#c8643f','#8e3b2b'] },
+    { n:'ארצות הברית', houses:['#f4d06f','#9fd3c7','#f2a7a0','#b7c7e8','#f6efe2'], roofs:['#3c4a6b','#4e5a52','#2f3b52'] },
+    { n:'יפן', houses:['#f3ece0','#e8e1d3','#d9cbb5'], roofs:['#2e3a44','#3b2f2f','#444c55'] },
+    { n:'צרפת', houses:['#f5ecd7','#eadfc8','#f2e4c9'], roofs:['#4a5a6a','#5b6670','#3d4a57'] },
+    { n:'איטליה', houses:['#f2b880','#e9a06a','#f6d08c','#e58f65'], roofs:['#b84a2e','#c65d36','#a9452c'] },
+    { n:'ברזיל', houses:['#3fbf8a','#ffd447','#4fa3f7','#ff8a5c','#c86bfa'], roofs:['#8e3b2b','#6b3f34','#b5523b'] },
+    { n:'מצרים', houses:['#e8cf9a','#dcbf85','#f0dcae'], roofs:['#c9a86b','#b8965a','#d8b87a'] },
+    { n:'אנגליה', houses:['#b5553c','#a44a35','#c2664a','#e9e2d6'], roofs:['#3a3f47','#2f343b','#4b3a33'] },
+    { n:'מקסיקו', houses:['#ff7eb6','#ffd447','#5fd3c8','#ff9a5c','#9be15d'], roofs:['#b5523b','#c8643f','#8e3b2b'] } ],
+  [ { n:'ממלכת הסוכריות', houses:['#f7c6a3','#ffe08a','#ffc1e3'], roofs:['#ff5fa2','#8a4dff'] },
+    { n:'אי השוקולד', houses:['#8a5a3c','#a87450','#6e452c'], roofs:['#fff3e0','#ffd8b0'] },
+    { n:'הר הגלידה', houses:['#cfe3ff','#ffffff','#ffe6f2'], roofs:['#ff8fb1','#8fd3ff'] },
+    { n:'עמק הקרמל', houses:['#f1b65e','#e8a040','#f6cf8a'], roofs:['#8a4b1c','#a45c24'] },
+    { n:'ארץ המרשמלו', houses:['#fff7fb','#fde9f3','#f4f1ff'], roofs:['#ffb3d1','#c9b3ff'] },
+    { n:'יער הלקקנים', houses:['#c3f0ca','#b5f0ff','#ffe08a'], roofs:['#3ecf8e','#ff5fa2'] },
+    { n:'מדבר הסוכר', houses:['#fff0c8','#ffe4a8','#ffd9e6'], roofs:['#ffffff','#ffc1e3'] },
+    { n:'נהר המסטיק', houses:['#ff9ad5','#ffb8e1','#ff7ac0'], roofs:['#8a4dff','#5fd3ff'] },
+    { n:'כפר העוגיות', houses:['#d9a066','#c98c52','#e6b47c'], roofs:['#6b3b24','#8a4b2c'] } ] ];
+const RORDER = [4, 1, 5, 7, 3, 2, 8, 6, 0]; // the country at the centre is the first one
+const country = ri => COUNTRIES[worldIdx % COUNTRIES.length][RORDER.indexOf(ri)];
+const regionC = ri => ({ cx: (ri % 3 - 1) * RS, cz: (Math.floor(ri / 3) - 1) * RS });
+const regionAt = (x, z) => Math.max(0, Math.min(2, Math.round(x / RS) + 1)) + Math.max(0, Math.min(2, Math.round(z / RS) + 1)) * 3;
+const regions = new Map(); let REG = { ox: 0, oz: 0, group: null, ri: 'x', n: 0 }, regionAvg = 0;
 
 // ---------- renderer and scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
@@ -328,7 +355,8 @@ let shake = 0, pplReady = false;
 
 // ---------- digging the ground: real holes, cake all the way down ----------
 const PS = 6, PN = 96, patches = new Map();
-const surfH = (x, z) => { const ax = Math.abs(x), az = Math.abs(z); if((ax > 5 && ax < 7.6) || (az > 5 && az < 7.6 && ax > 7.6)) return .055; if(ax <= 5 || az <= 5) return .025; return 0; };
+const rmod = v => ((v % RS) + RS * 1.5) % RS - RS / 2;
+const surfH = (x, z) => { const ax = Math.abs(rmod(x)), az = Math.abs(rmod(z)); if((ax > 5 && ax < 7.6) || (az > 5 && az < 7.6 && ax > 7.6)) return .055; if(ax <= 5 || az <= 5) return .025; return 0; };
 const surfName = (x, z) => { const h = surfH(x, z); return h > .05 ? 'מדרכה' : h > .01 ? 'כביש' : (W && W.trees === 'lolly' ? 'אדמת סוכר' : 'אדמה'); };
 function getPatch(ix, iz){
   const key = ix + ',' + iz; let pp = patches.get(key); if(pp) return pp;
@@ -405,20 +433,20 @@ const leafMats = () => W.trees === 'lolly' ? [mat('#c3f0ca')] : ['#4f9a36', '#5f
 let rnd = 1; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647; const pick = a => a[Math.floor(rand() * a.length)];
 const root = new THREE.Group(); scene.add(root);
 // grass blades on the lawns (high quality)
-function addGrass(){
+function addGrass(grp, c){
   const bg = new THREE.BufferGeometry(), P3 = [], C3 = [], base = new THREE.Color(W.grass).multiplyScalar(.85), tip = new THREE.Color(W.grass).offsetHSL(.02, .05, .1);
   for(let b = 0; b < 5; b++){ const a = b / 5 * Math.PI + rand(), ox = Math.cos(a) * .06, oz = Math.sin(a) * .06, hh = .22 + rand() * .16, lx = -Math.sin(a) * .035, lz = Math.cos(a) * .035, bx = Math.cos(a + 1.3) * .05, bz = Math.sin(a + 1.3) * .05;
     P3.push(ox - lx, 0, oz - lz, ox + lx, 0, oz + lz, ox + bx, hh, oz + bz); C3.push(...base.toArray(), ...base.toArray(), ...tip.toArray()); }
   bg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); bg.computeVertexNormals();
   const gm = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
-  const N = 42000, im = new THREE.InstancedMesh(bg, gm, N), o = new THREE.Object3D(); let n = 0;
-  for(let tries = 0; n < N && tries < N * 3; tries++){ const x = (rand() - .5) * 280, z = (rand() - .5) * 280, ax = Math.abs(x), az = Math.abs(z); if(ax < 8.2 || az < 8.2) continue;
-    o.position.set(x, 0, z); o.rotation.y = rand() * 6; o.scale.setScalar(.7 + rand() * .8); o.updateMatrix(); im.setMatrixAt(n++, o.matrix); }
-  im.count = n; im.receiveShadow = true; im.frustumCulled = false; root.add(im);
+  const N = 16000, im = new THREE.InstancedMesh(bg, gm, N), o = new THREE.Object3D(); let n = 0;
+  for(let tries = 0; n < N && tries < N * 3; tries++){ const x = (rand() - .5) * 320, z = (rand() - .5) * 320, ax = Math.abs(x), az = Math.abs(z); if(ax < 8.2 || az < 8.2) continue;
+    o.position.set(x + c.cx, 0, z + c.cz); o.rotation.y = rand() * 6; o.scale.setScalar(.7 + rand() * .8); o.updateMatrix(); im.setMatrixAt(n++, o.matrix); }
+  im.count = n; im.receiveShadow = true; im.frustumCulled = false; grp.add(im);
 }
 function thing(g, name, hp, cal, x, z, col){
-  g.position.x += x; g.position.z += z; root.add(g);
-  const t = { g, name, hp: 0, max: 0, cal, id: things.length, eaten: false };
+  g.position.x += x + REG.ox; g.position.z += z + REG.oz; (REG.group || root).add(g);
+  const t = { g, name, hp: 0, max: 0, cal, id: things.length, key: REG.ri + ':' + (REG.n++), region: REG.ri, eaten: false };
   g.updateMatrixWorld(true);
   g.traverse(o => { if(o.isMesh){ o.userData.t = t; solids.push(o); const v = meshVol(o); o.userData.vl = o.userData.vl0 = v; t.max += v; } });
   t.hp = t.max;
@@ -492,23 +520,42 @@ function hydrant(x, z){ const g = new THREE.Group(), m = mat('#d93a35', { roughn
 function fence(x, z, len, rot){ const g = new THREE.Group(), m = mat('#fbfbf7'); for(let k = 0; k < len; k++) g.add(box(.14, 1.1, .08, m, k * .35 - len * .175, .55, 0)); g.add(box(len * .35, .1, .06, m, 0, .8, -.05), box(len * .35, .1, .06, m, 0, .35, -.05)); g.rotation.y = rot; return thing(g, 'גדר', 4, 2, x, z, { r: .4 }); }
 
 const ground = [];
+let WT = null;
 function buildWorld(i){
-  worldIdx = i % WORLDS.length; W = WORLDS[worldIdx]; rnd = 7 + worldIdx * 101;
+  worldIdx = i % WORLDS.length; W = WORLDS[worldIdx];
   while(root.children.length) root.remove(root.children[0]);
-  solids.length = 0; things.length = 0; colliders.length = 0; ground.length = 0; decals.forEach(d => d.parent && d.parent.remove(d)); decals = [];
+  solids.length = 0; things.length = 0; colliders.length = 0; ground.length = 0; decals.forEach(d => d.parent && d.parent.remove(d)); decals = []; regions.clear();
   const su = sky.material.uniforms; su.turbidity.value = W.sky.turb; su.rayleigh.value = W.sky.ray; su.mieCoefficient.value = .003; su.mieDirectionalG.value = .85;
   sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - W.sky.elev), THREE.MathUtils.degToRad(160)); su.sunPosition.value.copy(sunDir);
-  scene.fog = new THREE.Fog(W.fog, 120, 420);
-  const grassT = canvasTex(256, 256, (g, w, h) => { noisy(W.grass, .1, 1800)(g, w, h); const c = new THREE.Color(W.grass); for(let i = 0; i < 2200; i++){ const l = .75 + Math.random() * .5; g.strokeStyle = `rgb(${Math.min(255, c.r * 255 * l) | 0},${Math.min(255, c.g * 255 * l) | 0},${Math.min(255, c.b * 255 * l) | 0})`; g.lineWidth = 1; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 4, y - 3 - Math.random() * 5); g.stroke(); } }, [150, 150]);
-  const roadT = canvasTex(128, 512, (g, w, h) => { noisy(W.road, .08, 1500)(g, w, h); g.fillStyle = '#f6e7a1'; for(let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 36); }, [1, 60]);
-  const walkT = canvasTex(256, 256, (g, w, h) => { noisy(W.walk, .07, 900)(g, w, h); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; for(let y = 0; y < h; y += 64){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, [1, 90]);
-  const gmesh = (w, d, t, x, y, z, name) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: .95, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; m.userData.ground = name; root.add(m); solids.push(m); ground.push(m); return m; };
-  gmesh(900, 900, grassT, 0, 0, 0, 'דשא');
-  gmesh(10, 300, roadT, 0, .02, 0, 'כביש');
-  const rt2 = roadT.clone(); rt2.needsUpdate = true; rt2.repeat.set(1, 50); const cross = gmesh(10, 250, rt2, 0, .025, 0, 'כביש'); cross.rotation.z = Math.PI / 2;
-  for(const sx of [-6.3, 6.3]) gmesh(2.6, 300, walkT, sx, .05, 0, 'מדרכה');
-  const wt2 = walkT.clone(); wt2.needsUpdate = true; wt2.repeat.set(1, 75); for(const sz of [-6.3, 6.3]){ const m = gmesh(2.6, 250, wt2, 0, .055, sz, 'מדרכה'); m.rotation.z = Math.PI / 2; }
-  // houses on both sides of the long street, and along the cross street
+  scene.fog = new THREE.Fog(W.fog, 90, 330);
+  const grassT = canvasTex(256, 256, (g, w, h) => { noisy(W.grass, .1, 1800)(g, w, h); const c = new THREE.Color(W.grass); for(let i = 0; i < 2200; i++){ const l = .75 + Math.random() * .5; g.strokeStyle = `rgb(${Math.min(255, c.r * 255 * l) | 0},${Math.min(255, c.g * 255 * l) | 0},${Math.min(255, c.b * 255 * l) | 0})`; g.lineWidth = 1; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 4, y - 3 - Math.random() * 5); g.stroke(); } }, [640, 640]);
+  const roadT = canvasTex(128, 512, (g, w, h) => { noisy(W.road, .08, 1500)(g, w, h); g.fillStyle = '#f6e7a1'; for(let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 36); }, [1, 68]);
+  const walkT = canvasTex(256, 256, (g, w, h) => { noisy(W.walk, .07, 900)(g, w, h); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; for(let y = 0; y < h; y += 64){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, [1, 102]);
+  const gm = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 800, HALF * 2 + 800), new THREE.MeshStandardMaterial({ map: grassT, roughness: .95, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc })); gm.rotation.x = -Math.PI / 2; gm.receiveShadow = true; gm.userData.ground = 'דשא'; root.add(gm); solids.push(gm); ground.push(gm);
+  WT = { roadT, walkT };
+  cakeIn.map = spongeTex(W.cake); cakeIn.emissiveMap = cakeIn.map; cakeIn.needsUpdate = true; patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
+  cakeMats = [new THREE.MeshStandardMaterial({ map: cakeTex(W.cake), transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .9 })];
+  buildRegion(4);
+}
+function welcomeSign(text){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#1f6f4a'; g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.beginPath(); g.roundRect(10, 10, 1004, 236, 40); g.fill(); g.stroke();
+  g.fillStyle = '#ffffff'; g.font = '700 46px Adapter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ברוכים הבאים ל', 512, 78); g.font = '800 96px Adapter, sans-serif'; g.fillText(text, 512, 164);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const gr = new THREE.Group(), board = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .6 })); board.position.y = 6.2; gr.add(board);
+  for(const x of [-5.6, 5.6]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 7.8, 10), mat('#d9dde2', { metalness: .8, roughness: .3 })); p.position.set(x, 3.9, 0); p.castShadow = true; gr.add(p); }
+  return gr;
+}
+function buildRegion(ri){
+  if(regions.get(ri)) return; const c = regionC(ri), C = country(ri), grp = new THREE.Group(); root.add(grp);
+  const Rg = { ri, group: grp, built: true, total: 0, from: things.length }; regions.set(ri, Rg);
+  REG = { ox: c.cx, oz: c.cz, group: grp, ri, n: 0 }; rnd = 7 + worldIdx * 101 + ri * 977;
+  W.houses = C.houses; W.roofs = C.roofs;
+  const gmesh = (w, d, t, x, y, z, name) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: .95, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc })); m.rotation.x = -Math.PI / 2; m.position.set(x + c.cx, y, z + c.cz); m.receiveShadow = true; m.userData.ground = name; grp.add(m); solids.push(m); ground.push(m); return m; };
+  gmesh(10, RS, WT.roadT, 0, .02, 0, 'כביש');
+  const cross = gmesh(10, RS, WT.roadT, 0, .025, 0, 'כביש'); cross.rotation.z = Math.PI / 2;
+  for(const sx of [-6.3, 6.3]) gmesh(2.6, RS, WT.walkT, sx, .05, 0, 'מדרכה');
+  for(const sz of [-6.3, 6.3]){ const m = gmesh(2.6, RS, WT.walkT, 0, .055, sz, 'מדרכה'); m.rotation.z = Math.PI / 2; }
   let n = 0;
   for(let z = -130; z <= 130; z += 20){
     if(Math.abs(z) < 14) continue;
@@ -523,24 +570,35 @@ function buildWorld(i){
   for(let z = -140; z <= 140; z += 28) pole(-7.9, z + 4);
   for(let z = -120; z <= 120; z += 45) hydrant(7.9, z + 9);
   for(let k = 0; k < 10; k++) car(rand() < .5 ? -3.2 : 3.2, -120 + k * 26 + rand() * 8, rand() < .5 ? Math.PI / 2 : -Math.PI / 2);
-  // wires between the poles (decoration)
   const wireM = new THREE.LineBasicMaterial({ color: 0x222222 });
-  for(const dx of [-1.1, 1.1]){ const pts = []; for(let z = -136; z <= 144; z += 2) pts.push(new THREE.Vector3(-7.9 + dx, 8.2 - Math.abs(Math.sin((z + 136) / 28 * Math.PI)) * .6, z)); root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM)); }
-  if(HQ) addGrass();
-  cakeIn.map = spongeTex(W.cake); cakeIn.emissiveMap = cakeIn.map; cakeIn.needsUpdate = true; patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
-  cakeMats = [new THREE.MeshStandardMaterial({ map: cakeTex(W.cake), transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .9 })];
+  for(const dx of [-1.1, 1.1]){ const pts = []; for(let z = -136; z <= 144; z += 2) pts.push(new THREE.Vector3(c.cx - 7.9 + dx, 8.2 - Math.abs(Math.sin((z + 136) / 28 * Math.PI)) * .6, c.cz + z)); grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM)); }
+  // welcome signs where the roads come in
+  for(const [dx, dz, ry] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]){ const sg = welcomeSign(C.n); sg.position.set(c.cx + dx * (RS / 2 - 14) + (dz ? 9 : 0), 0, c.cz + dz * (RS / 2 - 14) + (dx ? 9 : 0)); sg.rotation.y = ry; grp.add(sg); }
+  if(HQ) addGrass(grp, c);
+  for(let k = Rg.from; k < things.length; k++) Rg.total += things[k].max * things[k].cal * 40;
+  if(ri === 4 || !regionAvg) regionAvg = Rg.total;
+  const es = new Set(S.eaten);
+  for(let k = Rg.from; k < things.length; k++){ const t = things[k]; if(es.has(t.key)){ t.eaten = true; t.g.visible = false; } else if(S.hurt[t.key] != null) t.hp = S.hurt[t.key]; }
+  REG = { ox: 0, oz: 0, group: null, ri: 'x', n: 0 };
+  if(pplReady) S.people.forEach(e => { if(e.slot && e.slot.ri === ri) buildPersonNow(e); });
+}
+let regT = 0;
+function regionTick(now){
+  if(now - regT < 400) return; regT = now; let builtOne = false;
+  for(let ri = 0; ri < 9; ri++){ const c = regionC(ri), d = Math.hypot(Math.max(0, Math.abs(P.x - c.cx) - RS / 2), Math.max(0, Math.abs(P.z - c.cz) - RS / 2)), Rg = regions.get(ri);
+    if(!Rg){ if(d < 110 && !builtOne){ builtOne = true; buildRegion(ri); hud(); } continue; }
+    Rg.group.visible = d < 300; }
+  const here = regionAt(P.x, P.z); if(here !== regionTick.here){ regionTick.here = here; hud(); if(regionTick.seen) say('📍 ברוכים הבאים ל' + country(here).n + '!', 2000); regionTick.seen = true; }
 }
 
 // ---------- saved progress ----------
-const KEY = 'glowup-eatworld2|' + T.topic;
+const KEY = 'glowup-eatworld3|' + T.topic;
 let S = { w: 0, cal: 0, total: 0, adj: 0, up: {}, eaten: [], hurt: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && typeof s === 'object') S = Object.assign(S, s); } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k === 'built' ? undefined : v)); } catch(e) {} };
 const lv = k => S.up[k] || 0;
 const toolIdx = () => { let t = 0; TOOLS.forEach((x, i) => { if(S.total >= x.at) t = i; }); return t; };
 buildWorld(S.w);
-for(const id of S.eaten){ const t = things[id]; if(t){ t.eaten = true; t.g.visible = false; } }
-for(const [id, hp] of Object.entries(S.hurt)){ const t = things[id]; if(t && !t.eaten) t.hp = hp; }
 $('load').remove();
 
 // ---------- you: first person, with a fork in your hand ----------
@@ -633,7 +691,7 @@ function impact(h){
     if(!carve(m, h.point, r)){ const d = new THREE.Mesh(biteG, cakeMats[0]); d.position.copy(h.point).addScaledVector(n, .014); d.lookAt(h.point.clone().add(n)); d.scale.setScalar(r * 2); d.renderOrder = 2; root.add(d); decals.push(d); (t.marks = t.marks || []).push(d); }
     const removed = Math.min(m.userData.vl || 0, 4 / 3 * Math.PI * r * r * r * .55);
     m.userData.vl = (m.userData.vl || 0) - removed; if(m.userData.vl0 && m.userData.vl <= m.userData.vl0 * .05) m.visible = false;
-    t.hp = Math.max(0, t.hp - removed); S.hurt[t.id] = t.hp;
+    t.hp = Math.max(0, t.hp - removed); S.hurt[t.key] = t.hp;
     if(t.stem && !t.stem.fallen && m === t.stem.m) stemBite(t, h.point, r);
     if(t.walls && !t.falling) wallBite(t, h.point, r);
     if(t.hp <= t.max * .1 || !t.g.children.some(o => o.visible && o.isMesh) && !falls.some(f => f.t === t)) eatWhole(t);
@@ -649,7 +707,7 @@ function impact(h){
 let curTool = toolIdx();
 const gone = [];
 function eatWhole(t){
-  t.eaten = true; delete S.hurt[t.id]; S.eaten.push(t.id);
+  t.eaten = true; delete S.hurt[t.key]; S.eaten.push(t.key);
   const bonus = Math.round(t.max * t.cal * 2); S.cal += bonus; S.total += bonus;
   say('😋 אכלת ' + t.name + '! +' + fmt(bonus), 1400); snd('magic');
   gone.push({ t, t0: performance.now(), from: t.g.position.clone(), s: t.g.scale.x });
@@ -691,11 +749,11 @@ addEventListener('keydown', e => { if(e.code === 'Escape' && document.querySelec
 
 // ---------- screen ----------
 function hud(){
-  const base = things.reduce((s, t) => s + (t.eaten ? 0 : Math.max(0, t.hp) * t.cal * 40), 0), all = things.reduce((s, t) => s + t.max * t.cal * 40, 0);
+  const unb = 9 - regions.size, pend = (S.people || []).filter(e => !e.built).length * 200000, base = things.reduce((s, t) => s + (t.eaten ? 0 : Math.max(0, t.hp) * t.cal * 40), 0) + unb * regionAvg + pend, all = things.reduce((s, t) => s + t.max * t.cal * 40, 0) + unb * regionAvg + pend;
   const left = Math.max(0, base + S.adj);
   if(left <= 0 && !hud.done){ hud.done = true; setTimeout(worldDone, 1200); }
   $('calv').textContent = fmt(S.cal); const ti = toolIdx(); $('mulv').textContent = '×' + (TOOLS[ti].pow * (1 + lv('jaw') * .5)).toFixed(1).replace('.0', '');
-  $('leftv').textContent = fmt(left); const pc = Math.max(0, Math.min(1, 1 - left / Math.max(1, all + Math.max(0, S.adj)))); $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ': ' + W.name;
+  $('leftv').textContent = fmt(left); const pc = Math.max(0, Math.min(1, 1 - left / Math.max(1, all + Math.max(0, S.adj)))); $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ' · 📍 ' + country(regionAt(P.x, P.z)).n;
   const L = TOOLS[ti], N = TOOLS[ti + 1]; $('toole').textContent = L.e; $('tooln').textContent = L.name; $('tooln').textContent = L.name + ' · ' + (ti + 1) + '/' + TOOLS.length; $('toolx').textContent = N ? 'הבא: ' + N.e + ' ' + N.name + ' ב־' + fmt(N.at) + ' קלוריות' : 'הכלי הכי חזק!';
   $('upbtn').classList.toggle('can', UPS.some(u => lv(u.k) < 8 && S.cal >= upCost(u, lv(u.k))));
 }
@@ -731,7 +789,7 @@ function frame(){
   const l = Math.hypot(mx, mz), spd = (keys.ShiftLeft || keys.ShiftRight ? 7.5 : 4.2) * (1 + lv('legs') * .15) * (crouch ? .5 : 1) * Math.sqrt(P.big);
   if(l){ mx = mx / l * spd * dt; mz = mz / l * spd * dt; const step = (nx, nz) => { if(hitWall(nx, nz)) return false; if(groundH(nx, nz) > P.y + .55 * P.big){ if(P.ground){ P.vy = 5.2; P.ground = false; } return false; } return true; };
     if(step(P.x + mx, P.z)) P.x += mx; if(step(P.x, P.z + mz)) P.z += mz; bob += dt * spd * 2; }
-  P.x = Math.max(-170, Math.min(170, P.x)); P.z = Math.max(-170, Math.min(170, P.z));
+  P.x = Math.max(-HALF + 6, Math.min(HALF - 6, P.x)); P.z = Math.max(-HALF + 6, Math.min(HALF - 6, P.z));
   if(keys.Space && P.ground && !panel){ P.vy = 5.5; P.ground = false; }
   P.vy -= 16 * dt; P.y += P.vy * dt; { const fl = groundH(P.x, P.z); if(P.y <= fl){ P.y = fl; P.vy = 0; P.ground = true; } else if(P.y > fl + .05 && P.vy <= 0 && P.ground && P.y - fl < .3){ P.y = fl; } else if(P.y > fl + .3) P.ground = false; }
   P.big += ((P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
@@ -749,7 +807,7 @@ function frame(){
   } else { hand.position.set(HAND_REST.x + sway, HAND_REST.y + Math.abs(sway) * .8, HAND_REST.z); hand.rotation.set(...HAND_ROT); }
   // aim help
   if(!panel){ const h = aim(); const tip = $('tip'); if(h && h.distance <= reach()){ const t = h.object.userData.t; tip.textContent = t ? t.name + ' · נשאר ' + Math.max(1, Math.round(t.hp / t.max * 100)) + '%' : (h.object.userData.ground || ''); } else tip.textContent = h && h.distance < reach() + 6 ? 'צריך להתקרב' : ''; }
-  stepFalls(dt); stepCollapses(now); if(pplReady) peopleTick(now);
+  regionTick(now); stepFalls(dt); stepCollapses(now); if(pplReady) peopleTick(now);
   // eaten things shrink away
   for(let i = gone.length - 1; i >= 0; i--){ const g = gone[i], p = Math.min(1, (now - g.t0) / 700); g.t.g.scale.setScalar(g.s * (1 - p)); g.t.g.position.y = g.from.y + p * 1.5; if(p >= 1){ g.t.g.visible = false; gone.splice(i, 1); } }
   for(let i = crumbs.length - 1; i >= 0; i--){ const c = crumbs[i]; c.userData.t += dt; c.userData.v.y -= 9 * dt; c.position.addScaledVector(c.userData.v, dt); if(c.userData.t > .8 || c.position.y < 0){ scene.remove(c); crumbs.splice(i, 1); } }
@@ -790,44 +848,53 @@ function personChar(x, z, e){
   const tag = nameSign(e, .7); tag.position.set(0, 2.35, 0); g.add(tag);
   t.person = { armL, armR, ph: Math.random() * 6 }; peopleT.push(t); return t;
 }
-function buildPerson(e, i){
-  const sl = SLOTS[i % SLOTS.length], ring = Math.floor(i / SLOTS.length), x = sl.x + Math.sign(sl.x) * ring * 116, z = sl.z;
-  const t = house(x, z, sl.face); t.owner = e; t.name = 'הבית של ' + e.n;
+function buildPersonNow(e){
+  if(e.built) return; e.built = true;
+  const sl = SLOTS[e.slot.si % SLOTS.length], c = regionC(e.slot.ri), Rg = regions.get(e.slot.ri), C = country(e.slot.ri);
+  W.houses = C.houses; W.roofs = C.roofs;
+  const keep = REG; REG = { ox: 0, oz: 0, group: Rg ? Rg.group : null, ri: 'p' + e.id, n: 0 };
+  const t = house(c.cx + sl.x, c.cz + sl.z, sl.face); t.owner = e; t.name = 'הבית של ' + e.n;
   const sign = nameSign(e, 2.2); sign.position.set(-t.walls.w * .12, t.walls.h + 1.9, t.walls.d / 2 + 1.2); t.g.add(sign);
-  const v = new THREE.Vector3(-t.walls.w * .12 + 2, 0, t.walls.d / 2 + 3.4); t.g.localToWorld(v);
-  const pc = personChar(v.x, v.z, e); pc.g.rotation.y = sl.face;
+  const v = new THREE.Vector3(-t.walls.w * .12 + 2, 0, t.walls.d / 2 + 3.4); t.g.updateMatrixWorld(true); t.g.localToWorld(v);
+  const pc = personChar(v.x, v.z, e); pc.g.rotation.y = sl.face; pc.owner = e;
+  REG = keep;
+  const es = new Set(S.eaten); for(const q of [t, pc]){ if(es.has(q.key)){ q.eaten = true; q.g.visible = false; } else if(S.hurt[q.key] != null) q.hp = S.hurt[q.key]; }
   return t;
+}
+const personPos = e => { const sl = SLOTS[e.slot.si % SLOTS.length], c = regionC(e.slot.ri); return { x: c.cx + sl.x, z: c.cz + sl.z }; };
+function freeSlot(){
+  const used = new Set(S.people.filter(e => e.slot).map(e => e.slot.ri + ':' + e.slot.si));
+  for(let k = 0; k < 400; k++){ const ri = Math.floor(Math.random() * 9), si = Math.floor(Math.random() * SLOTS.length); if(!used.has(ri + ':' + si)) return { ri, si }; }
+  return { ri: Math.floor(Math.random() * 9), si: Math.floor(Math.random() * SLOTS.length) };
 }
 function addPerson(m){
   const id = String(m.handle || m.who || '').toLowerCase().slice(0, 60); if(!id || S.people.some(p => p.id === id)) return;
   const e = { id, n: String(m.who || m.handle).slice(0, 40), a: /^https:\/\//.test(m.avatar || '') ? m.avatar : '' };
-  const before = things.length; S.people.push(e); const t = buildPerson(e, S.people.length - 1); save();
-  let add = 0; for(let k = before; k < things.length; k++) add += things[k].max * things[k].cal * 40;
-  banner({ who: e.n, avatar: e.a }, '🏠 ' + e.n + ' הצטרף לעולם! +' + fmt(add) + ' לאכול'); snd('dingdong'); flashLeft('#ff8fa8'); hud();
+  e.slot = freeSlot(); const before = things.length; S.people.push(e); if(regions.get(e.slot.ri)) buildPersonNow(e); save();
+  let add = 200000; if(things.length > before){ add = 0; for(let k = before; k < things.length; k++) add += things[k].max * things[k].cal * 40; }
+  banner({ who: e.n, avatar: e.a }, '🏠 ' + e.n + ' קיבל בית ב' + country(e.slot.ri).n + '! +' + fmt(add) + ' לאכול'); snd('dingdong'); flashLeft('#ff8fa8'); hud();
 }
 function peopleTick(now){
   const b = $('pplBtn'), left = Math.ceil((addUntil - Date.now()) / 1000);
   if(now - miniT > 150){ miniT = now; drawMini(); }
-  if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… עוד ' + left + ' שניות · כל מי שעוקב נכנס'; }
-  else if(b.classList.contains('on')){ b.classList.remove('on'); b.textContent = '👥 התחל להוסיף אנשים (דקה)'; say('⏱️ נגמרה הדקה. נכנסו ' + S.people.length + ' אנשים לעולם', 2200); }
+  if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… עוד ' + left + ' שניות · כל מי שעוקב נכנס (1 לעצירה)'; }
+  else if(b.classList.contains('on')){ b.classList.remove('on'); b.textContent = '👥 להוסיף אנשים: לוחצים 1'; say('⏱️ נגמרה הדקה. נכנסו ' + S.people.length + ' אנשים לעולם', 2200); }
   for(const t of peopleT){ if(t.eaten || t.g.scale.x < .99) continue; const p = t.person, dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, d = Math.hypot(dx, dz);
     if(d < 25){ const want = Math.atan2(dx, dz); let da = want - t.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); t.g.rotation.y += da * .08; }
     p.armR.rotation.z = d < 8 ? -2.4 + Math.sin(now / 160 + p.ph) * .5 : Math.sin(now / 700 + p.ph) * .08; p.armR.position.y = d < 8 ? 1.42 : 1.12; p.armL.rotation.z = Math.sin(now / 700 + p.ph + 1) * .08; }
 }
-S.people.forEach((e, i) => { try { buildPerson(e, i); } catch(err) { console.warn('person', err); } });
-for(const id of S.eaten){ const t = things[id]; if(t && !t.eaten){ t.eaten = true; t.g.visible = false; } }
-for(const [id, hp] of Object.entries(S.hurt)){ const t = things[id]; if(t && !t.eaten) t.hp = hp; }
+S.people.forEach((e, i) => { e.built = false; if(!e.slot) e.slot = { ri: 4, si: i }; });
+S.people.forEach(e => { if(regions.get(e.slot.ri)) try { buildPersonNow(e); } catch(err) { console.warn('person', err); } });
 hud(); pplReady = true;
 const miniAva = new Map();
 function drawMini(){
   const c = $('minic'), g = c.getContext('2d'), Rm = 70, S2 = 110 / Rm, cx = 110, cy = 110, X = x => cx + (x - P.x) * S2, Z = z => cy + (z - P.z) * S2;
   g.fillStyle = W.grass; g.fillRect(0, 0, 220, 220);
-  g.fillStyle = W.walk; g.fillRect(X(-7.6), 0, (15.2) * S2, 220); g.fillRect(0, Z(-7.6), 220, 15.2 * S2);
-  g.fillStyle = W.road; g.fillRect(X(-5), Z(-150), 10 * S2, 300 * S2); g.fillRect(X(-125), Z(-5), 250 * S2, 10 * S2);
+  for(let ri = 0; ri < 9; ri++){ const rc = regionC(ri); g.fillStyle = W.walk; g.fillRect(X(rc.cx - 7.6), Z(rc.cz - RS / 2), 15.2 * S2, RS * S2); g.fillRect(X(rc.cx - RS / 2), Z(rc.cz - 7.6), RS * S2, 15.2 * S2); g.fillStyle = W.road; g.fillRect(X(rc.cx - 5), Z(rc.cz - RS / 2), 10 * S2, RS * S2); g.fillRect(X(rc.cx - RS / 2), Z(rc.cz - 5), RS * S2, 10 * S2); }
   for(const t of things){ if(t.eaten) continue; const p = t.g.position; if(Math.abs(p.x - P.x) > Rm + 15 || Math.abs(p.z - P.z) > Rm + 15) continue;
     if(t.walls){ g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-t.g.rotation.y); g.fillStyle = t.owner ? '#ffd447' : '#f4efe6'; g.strokeStyle = '#2a1d14'; g.lineWidth = 1.5; g.fillRect(-t.walls.w / 2 * S2, -t.walls.d / 2 * S2, t.walls.w * 1.35 * S2, t.walls.d * S2); g.strokeRect(-t.walls.w / 2 * S2, -t.walls.d / 2 * S2, t.walls.w * 1.35 * S2, t.walls.d * S2); g.restore(); }
     else if(t.stem){ g.fillStyle = '#2f7a2a'; g.beginPath(); g.arc(X(p.x), Z(p.z), 3, 0, 7); g.fill(); } }
-  for(const t of peopleT){ if(t.eaten) continue; const p = t.g.position, x = X(p.x), y = Z(p.z); if(x < -10 || y < -10 || x > 230 || y > 230) continue; const e = t.owner || S.people.find(q => q.n === t.name) || {};
+  for(const t of peopleT){ if(t.eaten) continue; const p = t.g.position, x = X(p.x), y = Z(p.z); if(x < -10 || y < -10 || x > 230 || y > 230) continue; const e = t.owner || {};
     let im = miniAva.get(e.a); if(im === undefined && e.a){ miniAva.set(e.a, null); loadAva(e.a, img => miniAva.set(e.a, img)); }
     drawAva(g, im || null, x, y, 9, t.name); }
   g.save(); g.translate(cx, cy); g.rotate(-P.yaw); g.fillStyle = '#ff3b6b'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -836,22 +903,24 @@ let miniT = 0;
 function toggleAdd(){ if(Date.now() < addUntil){ addUntil = 0; peopleTick(performance.now()); } else { addUntil = Date.now() + 60000; say('👥 דקה אחת: כל מי שעוקב עכשיו מקבל בית משלו בעולם!', 2400); snd('tada'); } }
 $('pplBtn').addEventListener('click', e => { e.stopPropagation(); toggleAdd(); e.currentTarget.blur(); });
 $('mapBtn').addEventListener('click', e => { e.stopPropagation(); openMap(); e.currentTarget.blur(); });
-addEventListener('keydown', e => { if(e.repeat) return; if(e.code === 'KeyM'){ if($('map')) $('map').remove(); else openMap(); } if(e.code === 'KeyP') toggleAdd(); });
+addEventListener('keydown', e => { if(e.repeat) return; if(e.code === 'KeyM'){ if($('map')) $('map').remove(); else openMap(); } if(e.code === 'KeyP' || e.code === 'Digit1' || e.code === 'Numpad1' || e.key === '1') toggleAdd(); });
 function openMap(){
   if(document.exitPointerLock) document.exitPointerLock();
   const wrap = document.createElement('div'); wrap.className = 'panel st'; wrap.id = 'map';
-  wrap.innerHTML = '<div class="box"><canvas width="900" height="900"></canvas><h2>🗺️ המפה · ' + S.people.length + ' אנשים בעולם</h2><button class="x" type="button" aria-label="סגירה">✕</button></div>';
+  wrap.innerHTML = '<div class="box"><canvas width="900" height="900"></canvas><h2>🗺️ העולם · ' + S.people.length + ' אנשים</h2><button class="x" type="button" aria-label="סגירה">✕</button></div>';
   document.body.append(wrap); const bx = wrap.querySelector('.box'), c = wrap.querySelector('canvas'), g = c.getContext('2d');
-  let span = 175; for(const t of things) span = Math.max(span, Math.abs(t.g.position.x) + 20, Math.abs(t.g.position.z) + 20);
-  const X = x => (x / span * .5 + .5) * 900, Z = z => (z / span * .5 + .5) * 900;
-  g.fillStyle = W.grass; g.fillRect(0, 0, 900, 900); g.fillStyle = W.walk; g.fillRect(X(-7.6), 0, X(7.6) - X(-7.6), 900); g.fillRect(0, Z(-7.6), 900, Z(7.6) - Z(-7.6)); g.fillStyle = W.road; g.fillRect(X(-5), Z(-150), X(5) - X(-5), Z(150) - Z(-150)); g.fillRect(X(-125), Z(-5), X(125) - X(-125), Z(5) - Z(-5));
+  const span = HALF, X = x => (x / span * .5 + .5) * 900, Z = z => (z / span * .5 + .5) * 900, k = 450 / span;
+  g.fillStyle = W.grass; g.fillRect(0, 0, 900, 900);
+  for(let ri = 0; ri < 9; ri++){ const rc = regionC(ri); g.strokeStyle = '#ffffff55'; g.lineWidth = 2; g.setLineDash([8, 8]); g.strokeRect(X(rc.cx - RS / 2), Z(rc.cz - RS / 2), RS * k, RS * k); g.setLineDash([]);
+    g.fillStyle = W.walk; g.fillRect(X(rc.cx - 7.6), Z(rc.cz - RS / 2), 15.2 * k, RS * k); g.fillRect(X(rc.cx - RS / 2), Z(rc.cz - 7.6), RS * k, 15.2 * k);
+    g.fillStyle = W.road; g.fillRect(X(rc.cx - 5), Z(rc.cz - RS / 2), 10 * k, RS * k); g.fillRect(X(rc.cx - RS / 2), Z(rc.cz - 5), RS * k, 10 * k); }
   for(const t of things){ if(t.eaten) continue; const p = t.g.position;
-    if(t.walls){ g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-t.g.rotation.y); g.fillStyle = t.owner ? '#ffd447' : '#f2efe8'; g.strokeStyle = '#2a1d14'; g.lineWidth = 2; const sw = t.walls.w / span * 450, sd = t.walls.d / span * 450; g.fillRect(-sw / 2, -sd / 2, sw * 1.35, sd); g.strokeRect(-sw / 2, -sd / 2, sw * 1.35, sd); g.restore(); }
-    else if(t.stem){ g.fillStyle = '#2f7a2a'; g.beginPath(); g.arc(X(p.x), Z(p.z), 4, 0, 7); g.fill(); } }
+    if(t.walls){ g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-t.g.rotation.y); g.fillStyle = t.owner ? '#ffd447' : '#f2efe8'; const sw = t.walls.w * k, sd = t.walls.d * k; g.fillRect(-sw / 2, -sd / 2, sw * 1.35, sd); g.restore(); } }
+  for(let ri = 0; ri < 9; ri++){ const rc = regionC(ri); g.font = '700 26px Adapter, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#000a'; g.fillStyle = regions.get(ri) ? '#fff' : '#ffffffaa'; const ty = Z(rc.cz - RS / 2) + 36; g.strokeText(country(ri).n, X(rc.cx + RS / 4), ty); g.fillText(country(ri).n, X(rc.cx + RS / 4), ty); }
   g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(-P.yaw); g.fillStyle = '#ff3b6b'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 10); g.lineTo(0, 5); g.lineTo(-10, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-  for(const t of peopleT){ const p = t.g.position, el = document.createElement('div'); el.className = 'pp' + (t.eaten ? ' eaten' : ''); el.style.left = (X(p.x) / 9) + '%'; el.style.top = (Z(p.z) / 9) + '%';
-    const e = S.people.find(q => q.n === t.name) || {}; if(/^https:\/\//.test(e.a || '')){ const im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = ''; im.src = e.a; im.onerror = () => { const i = document.createElement('i'); i.textContent = '🙂'; im.replaceWith(i); }; el.append(im); } else { const i = document.createElement('i'); i.textContent = (t.name || '?').slice(0, 1); el.append(i); }
-    const b = document.createElement('b'); b.textContent = t.name; el.append(b); bx.append(el); }
+  for(const e of (S.people || [])){ const q = personPos(e), t = peopleT.find(pt => pt.owner === e), el = document.createElement('div'); el.className = 'pp' + (t && t.eaten ? ' eaten' : ''); el.style.left = (X(q.x) / 9) + '%'; el.style.top = (Z(q.z) / 9) + '%';
+    if(/^https:\/\//.test(e.a || '')){ const im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = ''; im.src = e.a; im.onerror = () => { const i = document.createElement('i'); i.textContent = (e.n || '?').slice(0, 1); im.replaceWith(i); }; el.append(im); } else { const i = document.createElement('i'); i.textContent = (e.n || '?').slice(0, 1); el.append(i); }
+    const b = document.createElement('b'); b.textContent = e.n; el.append(b); bx.append(el); }
   wrap.querySelector('.x').addEventListener('click', () => wrap.remove()); wrap.addEventListener('click', e => { if(e.target === wrap) wrap.remove(); });
 }
 
@@ -884,7 +953,7 @@ if(/^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
   fetch('/start' + qs() + '&manual=1').catch(() => {}); // opening the game is the click that connects
   setTimeout(check, 5000); setInterval(check, 15000);
 }
-window.__eat = { give, P, bite, things, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, adj: S.adj, left: $('leftv').textContent, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
+window.__eat = { give, P, bite, things, S: () => S, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, adj: S.adj, left: $('leftv').textContent, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
 </script>
 </body>
 </html>
