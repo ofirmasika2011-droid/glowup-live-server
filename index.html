@@ -1403,6 +1403,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
         <div id="eaRules"></div>
         <div class="row"><button class="btn alt" type="button" id="eaAdd">+ עוד כלל</button></div>
         <label class="chk"><input type="checkbox" id="eaRp">להראות את הכללים במשחק</label>
+        <label class="chk"><input type="checkbox" id="eaHq">גרפיקה באיכות גבוהה (במחשב חלש אפשר לכבות שיהיה חלק יותר)</label>
       </div>
       <div class="fxbox">
         <h3>משחקים</h3>
@@ -3872,7 +3873,7 @@ const EAEFF = { add:'מוסיף לעולם (עוד לאכול)', help:'עוזר 
 ea.rules.forEach(r => { if(!EAEFF[r.e]) r.e = 'help'; });
 if(!/^glowup[a-z0-9]{6,40}$/.test(ea.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); ea.topic = 'glowupea' + Array.from(a, b => (b % 36).toString(36)).join(''); persist(); }
 const eaUrl = () => { if(!st.user) return ''; const p = new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:ea.topic });
-  if(!ea.rp) p.set('rp', '0');
+  if(!ea.rp) p.set('rp', '0'); if(ea.hq === false) p.set('q', '0');
   p.set('r', ea.rules.map(r => [r.k, r.a || '', r.n, r.k === 'g' ? GIFT_HE(r.a) : '', r.e || 'help'].join('~')).join('|')); sndSet(p); return EABASE + '/eat?' + p; };
 function eaRows(){
   const box = $('eaRules'); box.textContent = '';
@@ -3897,12 +3898,13 @@ function eaRows(){
   $('eaAdd').disabled = ea.rules.length >= 24;
 }
 function eaDraw(){
-  $('eaRp').checked = ea.rp;
+  $('eaRp').checked = ea.rp; $('eaHq').checked = ea.hq !== false;
   const u = eaUrl(), o = $('eaOpen'); $('eaLink').value = u; if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   $('eaMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והמשחק ייפתח.';
 }
 const eaCtl = (act, n, msg) => { fetch(EABASE + '/pub/' + ea.topic + '-ctl', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: Date.now() + Math.random(), act, n }) }).then(() => { $('eaMsg').textContent = msg; }).catch(() => { $('eaMsg').textContent = 'לא הצלחתי להגיע למשחק. בודקים שהוא פתוח.'; }); };
 $('eaRp').addEventListener('change', () => { ea.rp = $('eaRp').checked; persist(); eaDraw(); });
+$('eaHq').addEventListener('change', () => { ea.hq = $('eaHq').checked; persist(); eaDraw(); });
 $('eaAdd').addEventListener('click', () => { ea.rules.push({ k:'g', a:'Rose', n:100, e:'help' }); persist(); eaRows(); eaDraw(); });
 $('eaTest').addEventListener('click', () => eaCtl('add', 100, 'נוספו 100 קלוריות לעולם.'));
 $('eaTestH').addEventListener('click', () => eaCtl('help', 100, 'ירדו 100 קלוריות מהעולם.'));
