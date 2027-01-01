@@ -32,6 +32,8 @@ canvas{display:block;outline:none}
 #bites.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{40%{transform:scale(1.25)}}
 #tool{position:fixed;left:14px;bottom:14px;z-index:3;padding:8px 14px;display:flex;align-items:center;gap:10px;pointer-events:none}
 #tool .e{font-size:30px}#tool b{display:block;font-size:18px;font-weight:400}#tool small{font-size:13px;opacity:.85}
+#mini{position:fixed;left:14px;top:118px;z-index:3;width:190px;height:190px;padding:0;overflow:hidden;border-radius:50%;border:4px solid #fff;pointer-events:none;box-shadow:0 6px 20px #0006}
+#minic{width:100%;height:100%;display:block}
 #pbar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:4;display:flex;gap:10px}
 #pbar button{font:inherit;font-size:18px;color:#fff;padding:9px 18px;cursor:pointer;white-space:nowrap}
 #pplBtn.on{background:#1f7a4ad9;border-color:#7dffb0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #7dffb044}}
@@ -87,6 +89,7 @@ canvas{display:block;outline:none}
 <div id="rules" class="st"></div>
 <div id="tool" class="glass st"><span class="e" id="toole">🍴</span><div><b id="tooln">מזלג קינוחים</b><small id="toolx"></small></div></div>
 <button id="upbtn" class="glass st" type="button">⬆️ שדרוגים (U)</button>
+<div id="mini" class="glass"><canvas id="minic" width="220" height="220"></canvas></div>
 <div id="pbar"><button id="pplBtn" class="glass st" type="button">👥 התחל להוסיף אנשים (דקה)</button><button id="mapBtn" class="glass st" type="button">🗺️ מפה (M)</button></div>
 <div id="cross"></div><div id="tip" class="st"></div><div id="msg" class="st"></div>
 <div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס · U: שדרוגים · F: מסך מלא<br>הצופים מוסיפים לעולם עוד מה לאכול, או עוזרים ומורידים ממנו</p></div></div>
@@ -118,10 +121,26 @@ if(Q.get('rp') === '0') $('rules').hidden = true;
 
 // ---------- tools and upgrades ----------
 const TOOLS = [
-  { e:'🍴', name:'מזלג קינוחים', at:0,     pow:1, size:.34 },
-  { e:'🥄', name:'כף',           at:900,   pow:2, size:.46 },
-  { e:'🍰', name:'מגש עוגה',      at:5000,  pow:4, size:.62 },
-  { e:'🔱', name:'מזלג זהב',      at:18000, pow:8, size:.85 }
+  { e:'🍴', name:'מזלג קינוחים', at:0, pow:1, size:0.34, kind:'fork', m:'steel' },
+  { e:'🥄', name:'כפית', at:250, pow:1.4, size:0.41, kind:'spoon', m:'steel' },
+  { e:'🥄', name:'כף', at:400, pow:1.9, size:0.47, kind:'spoon', m:'steel' },
+  { e:'🔪', name:'סכין עוגה', at:600, pow:2.6, size:0.54, kind:'knife', m:'steel' },
+  { e:'🍴', name:'מזלג גדול', at:950, pow:3.6, size:0.6, kind:'fork', m:'steel' },
+  { e:'🍰', name:'מרית עוגה', at:1450, pow:5.0, size:0.67, kind:'spatula', m:'steel' },
+  { e:'🥣', name:'מצקת', at:2250, pow:6.9, size:0.74, kind:'ladle', m:'steel' },
+  { e:'🍦', name:'כף גלידה', at:3450, pow:9.5, size:0.8, kind:'spoon', m:'pink' },
+  { e:'🍳', name:'מחבת', at:5350, pow:13.2, size:0.87, kind:'pan', m:'dark' },
+  { e:'🍽️', name:'מגש עוגה', at:8350, pow:18.2, size:0.93, kind:'tray', m:'steel' },
+  { e:'🍴', name:'מזלג זהב', at:12900, pow:25.0, size:1.0, kind:'fork', m:'gold' },
+  { e:'🥄', name:'כף זהב', at:20000, pow:34.6, size:1.07, kind:'spoon', m:'gold' },
+  { e:'⛏️', name:'את חפירה', at:31000, pow:47.7, size:1.13, kind:'shovel', m:'steel' },
+  { e:'🔱', name:'קלשון', at:48100, pow:65.8, size:1.2, kind:'trident', m:'steel' },
+  { e:'🪄', name:'מזלג קסם', at:74500, pow:90.8, size:1.26, kind:'fork', m:'magic' },
+  { e:'💎', name:'מזלג יהלום', at:115500, pow:125.4, size:1.33, kind:'fork', m:'diamond' },
+  { e:'💎', name:'את יהלום', at:179050, pow:173.0, size:1.4, kind:'shovel', m:'diamond' },
+  { e:'🔥', name:'קלשון אש', at:277500, pow:238.8, size:1.46, kind:'trident', m:'fire' },
+  { e:'🐉', name:'מזלג דרקון', at:430100, pow:329.5, size:1.53, kind:'trident', m:'gold' },
+  { e:'👑', name:'מזלג המלך', at:666650, pow:454.7, size:1.59, kind:'fork', m:'rainbow' }
 ];
 const UPS = [
   { k:'jaw',   e:'🦷', name:'לסת',       d:'כל ביס לוקח חתיכה גדולה יותר', base:60 },
@@ -530,15 +549,23 @@ const handleT = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#2a9d8f'; g.fil
 const steel = new THREE.MeshStandardMaterial({ color: '#dfe6ee', metalness: .9, roughness: .22 });
 const gold = new THREE.MeshStandardMaterial({ color: '#ffd24a', metalness: .9, roughness: .25 });
 const fork = new THREE.Group(); hand.add(fork);
+const METAL = { steel, gold, pink: new THREE.MeshStandardMaterial({ color: '#ff9ec7', metalness: .4, roughness: .3 }), dark: new THREE.MeshStandardMaterial({ color: '#2b2b2f', metalness: .7, roughness: .35 }), magic: new THREE.MeshStandardMaterial({ color: '#b47cff', metalness: .6, roughness: .2, emissive: '#7a3cff', emissiveIntensity: .6 }), diamond: new THREE.MeshStandardMaterial({ color: '#bff6ff', metalness: .2, roughness: .05, emissive: '#5fe3ff', emissiveIntensity: .5 }), fire: new THREE.MeshStandardMaterial({ color: '#ff8a2a', metalness: .5, roughness: .25, emissive: '#ff4a00', emissiveIntensity: .9 }), rainbow: new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: .6, roughness: .2, emissive: '#ff5fd2', emissiveIntensity: .5 }) };
 function buildFork(i){
   while(fork.children.length) fork.remove(fork.children[0]);
-  const m = i === 3 ? gold : steel;
+  const T0 = TOOLS[i], m = METAL[T0.m] || steel, add = (g, x, y, z, sx, sy, sz, ry) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if(sx) o.scale.set(sx, sy, sz); if(ry) o.rotation.y = ry; fork.add(o); return o; };
   const h = new THREE.Mesh(new THREE.CylinderGeometry(.016, .02, .2, 14), new THREE.MeshStandardMaterial({ map: handleT, roughness: .4 })); h.position.y = -.02; fork.add(h);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.007, .012, .12, 10), m); neck.position.y = .14; fork.add(neck);
-  if(i === 1){ const bowl = new THREE.Mesh(new THREE.SphereGeometry(.045, 20, 12), m); bowl.scale.set(1, 1.35, .35); bowl.position.y = .24; fork.add(bowl); }
-  else if(i === 2){ const sv = new THREE.Mesh(new THREE.CylinderGeometry(.0, .07, .14, 3, 1), m); sv.scale.set(1, 1, .12); sv.position.y = .27; sv.rotation.y = Math.PI / 6; fork.add(sv); }
-  else { const head = new THREE.Mesh(new THREE.BoxGeometry(.06, .03, .008), m); head.position.y = .21; fork.add(head);
-    for(let k = 0; k < 4; k++){ const tn = new THREE.Mesh(new THREE.BoxGeometry(.006, .09, .006), m); tn.position.set(-.022 + k * .0147, .27, 0); fork.add(tn); } }
+  add(new THREE.CylinderGeometry(.007, .012, .12, 10), 0, .14, 0);
+  const k = T0.kind;
+  if(k === 'spoon'){ add(new THREE.SphereGeometry(.045, 20, 12), 0, .24, 0, 1, 1.35, .35); }
+  else if(k === 'ladle'){ add(new THREE.SphereGeometry(.06, 20, 12), 0, .26, .02, 1, 1, .7); }
+  else if(k === 'knife'){ add(new THREE.BoxGeometry(.03, .16, .005), 0, .27, 0); }
+  else if(k === 'spatula'){ add(new THREE.BoxGeometry(.075, .1, .005), 0, .26, 0); }
+  else if(k === 'pan'){ const p = add(new THREE.CylinderGeometry(.09, .08, .025, 24), 0, .3, 0); p.rotation.x = Math.PI / 2; }
+  else if(k === 'tray'){ add(new THREE.CylinderGeometry(0, .07, .14, 3, 1), 0, .27, 0, 1, 1, .12, Math.PI / 6); }
+  else if(k === 'shovel'){ add(new THREE.BoxGeometry(.09, .12, .008), 0, .27, 0); add(new THREE.CylinderGeometry(0, .045, .04, 4), 0, .35, 0, 1, 1, .15, Math.PI / 4); }
+  else if(k === 'trident'){ add(new THREE.BoxGeometry(.09, .02, .01), 0, .21, 0); for(const x of [-.04, 0, .04]){ add(new THREE.BoxGeometry(.008, .11, .008), x, .28, 0); add(new THREE.ConeGeometry(.012, .03, 6), x, .345, 0); } }
+  else { add(new THREE.BoxGeometry(.06, .03, .008), 0, .21, 0); for(let n = 0; n < 4; n++) add(new THREE.BoxGeometry(.006, .09, .006), -.022 + n * .0147, .27, 0); }
+  const sc = 1 + Math.min(.6, i * .03); fork.scale.setScalar(sc);
   fork.traverse(o => { if(o.isMesh) o.castShadow = false; });
 }
 buildFork(toolIdx());
@@ -627,7 +654,7 @@ function eatWhole(t){
   for(const d of t.marks || []) d.parent && d.parent.remove(d);
   save(); hud(); flashLeft('#ffd447');
 }
-function newTool(){ const L = TOOLS[curTool]; snd('levelup'); confetti(60); say(L.e + ' כלי חדש: ' + L.name + '! כל ביס חזק פי ' + L.pow, 2600); }
+function newTool(){ const L = TOOLS[curTool]; snd('levelup'); confetti(60); say(L.e + ' כלי חדש (' + (curTool + 1) + '/' + TOOLS.length + '): ' + L.name + '! כל ביס חזק פי ' + L.pow, 2800); }
 function confetti(n){ for(let i = 0; i < n; i++){ const c = document.createElement('i'); c.className = 'cf'; c.style.background = ['#ffd447','#ff5fa2','#fff','#3ddc84','#4ad7ff'][i % 5]; const a = Math.random() * 6.28, d = 20 + Math.random() * 40; c.style.setProperty('--x', Math.cos(a) * d + 'vw'); c.style.setProperty('--y', Math.sin(a) * d + 20 + 'vh'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg'); document.body.append(c); setTimeout(() => c.remove(), 2100); } }
 function worldDone(){
   if(document.querySelector('.panel')) return;
@@ -666,7 +693,7 @@ function hud(){
   if(left <= 0 && !hud.done){ hud.done = true; setTimeout(worldDone, 1200); }
   $('calv').textContent = fmt(S.cal); const ti = toolIdx(); $('mulv').textContent = '×' + (TOOLS[ti].pow * (1 + lv('jaw') * .5)).toFixed(1).replace('.0', '');
   $('leftv').textContent = fmt(left); const pc = Math.max(0, Math.min(1, 1 - left / Math.max(1, all + Math.max(0, S.adj)))); $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ': ' + W.name;
-  const L = TOOLS[ti], N = TOOLS[ti + 1]; $('toole').textContent = L.e; $('tooln').textContent = L.name; $('toolx').textContent = N ? 'הבא: ' + N.e + ' ' + N.name + ' ב־' + fmt(N.at) + ' קלוריות' : 'הכלי הכי חזק!';
+  const L = TOOLS[ti], N = TOOLS[ti + 1]; $('toole').textContent = L.e; $('tooln').textContent = L.name; $('tooln').textContent = L.name + ' · ' + (ti + 1) + '/' + TOOLS.length; $('toolx').textContent = N ? 'הבא: ' + N.e + ' ' + N.name + ' ב־' + fmt(N.at) + ' קלוריות' : 'הכלי הכי חזק!';
   $('upbtn').classList.toggle('can', UPS.some(u => lv(u.k) < 8 && S.cal >= upCost(u, lv(u.k))));
 }
 hud();
@@ -777,6 +804,7 @@ function addPerson(m){
 }
 function peopleTick(now){
   const b = $('pplBtn'), left = Math.ceil((addUntil - Date.now()) / 1000);
+  if(now - miniT > 150){ miniT = now; drawMini(); }
   if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… עוד ' + left + ' שניות · כל מי שעוקב נכנס'; }
   else if(b.classList.contains('on')){ b.classList.remove('on'); b.textContent = '👥 התחל להוסיף אנשים (דקה)'; say('⏱️ נגמרה הדקה. נכנסו ' + S.people.length + ' אנשים לעולם', 2200); }
   for(const t of peopleT){ if(t.eaten || t.g.scale.x < .99) continue; const p = t.person, dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, d = Math.hypot(dx, dz);
@@ -787,6 +815,21 @@ S.people.forEach((e, i) => { try { buildPerson(e, i); } catch(err) { console.war
 for(const id of S.eaten){ const t = things[id]; if(t && !t.eaten){ t.eaten = true; t.g.visible = false; } }
 for(const [id, hp] of Object.entries(S.hurt)){ const t = things[id]; if(t && !t.eaten) t.hp = hp; }
 hud(); pplReady = true;
+const miniAva = new Map();
+function drawMini(){
+  const c = $('minic'), g = c.getContext('2d'), Rm = 70, S2 = 110 / Rm, cx = 110, cy = 110, X = x => cx + (x - P.x) * S2, Z = z => cy + (z - P.z) * S2;
+  g.fillStyle = W.grass; g.fillRect(0, 0, 220, 220);
+  g.fillStyle = W.walk; g.fillRect(X(-7.6), 0, (15.2) * S2, 220); g.fillRect(0, Z(-7.6), 220, 15.2 * S2);
+  g.fillStyle = W.road; g.fillRect(X(-5), Z(-150), 10 * S2, 300 * S2); g.fillRect(X(-125), Z(-5), 250 * S2, 10 * S2);
+  for(const t of things){ if(t.eaten) continue; const p = t.g.position; if(Math.abs(p.x - P.x) > Rm + 15 || Math.abs(p.z - P.z) > Rm + 15) continue;
+    if(t.walls){ g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-t.g.rotation.y); g.fillStyle = t.owner ? '#ffd447' : '#f4efe6'; g.strokeStyle = '#2a1d14'; g.lineWidth = 1.5; g.fillRect(-t.walls.w / 2 * S2, -t.walls.d / 2 * S2, t.walls.w * 1.35 * S2, t.walls.d * S2); g.strokeRect(-t.walls.w / 2 * S2, -t.walls.d / 2 * S2, t.walls.w * 1.35 * S2, t.walls.d * S2); g.restore(); }
+    else if(t.stem){ g.fillStyle = '#2f7a2a'; g.beginPath(); g.arc(X(p.x), Z(p.z), 3, 0, 7); g.fill(); } }
+  for(const t of peopleT){ if(t.eaten) continue; const p = t.g.position, x = X(p.x), y = Z(p.z); if(x < -10 || y < -10 || x > 230 || y > 230) continue; const e = t.owner || S.people.find(q => q.n === t.name) || {};
+    let im = miniAva.get(e.a); if(im === undefined && e.a){ miniAva.set(e.a, null); loadAva(e.a, img => miniAva.set(e.a, img)); }
+    drawAva(g, im || null, x, y, 9, t.name); }
+  g.save(); g.translate(cx, cy); g.rotate(-P.yaw); g.fillStyle = '#ff3b6b'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+let miniT = 0;
 function toggleAdd(){ if(Date.now() < addUntil){ addUntil = 0; peopleTick(performance.now()); } else { addUntil = Date.now() + 60000; say('👥 דקה אחת: כל מי שעוקב עכשיו מקבל בית משלו בעולם!', 2400); snd('tada'); } }
 $('pplBtn').addEventListener('click', e => { e.stopPropagation(); toggleAdd(); e.currentTarget.blur(); });
 $('mapBtn').addEventListener('click', e => { e.stopPropagation(); openMap(); e.currentTarget.blur(); });
