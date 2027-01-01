@@ -399,6 +399,13 @@ http.createServer(async (req, res) => {
   }
   // the 3D library for the "אוכל את העולם" game, served from this server
   const vm = url.pathname.match(/^\/vendor\/three\/((?:build|examples\/jsm)\/[A-Za-z0-9_\/.-]+\.js)$/);
+  const vm2 = url.pathname.match(/^\/vendor\/(three-bvh-csg|three-mesh-bvh)\.js$/);
+  if (vm2 && req.method === 'GET') {
+    const k = vm2[1]; let f = VENDOR.get(k); if (f === undefined) { f = page(['./node_modules/' + k + '/build/index.module.js']); VENDOR.set(k, f); }
+    if (!f) return send(res, 404, { state: 'not_found' });
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'access-control-allow-origin': '*' });
+    return res.end(f);
+  }
   if (vm && req.method === 'GET' && !vm[1].includes('..')) {
     let f = VENDOR.get(vm[1]); if (f === undefined) { f = page(['./node_modules/three/' + vm[1]]); if (VENDOR.size < 300) VENDOR.set(vm[1], f); }
     if (!f) return send(res, 404, { state: 'not_found' });

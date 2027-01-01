@@ -9,6 +9,8 @@
   "license": "ISC",
   "dependencies": {
     "three": "0.160.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.7.8",
     "tiktok-live-connector": "^2.6.0"
   },
   "type": "module",
