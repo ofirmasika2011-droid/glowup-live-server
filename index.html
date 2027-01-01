@@ -1168,7 +1168,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
         <label for="plTx">המשפט על הדגל<input id="plTx" type="text" maxlength="40" placeholder="תודה על העוקב!"></label>
         <label for="plFc">צבע הדגל<input id="plFc" type="color"></label>
         <label class="chk"><input type="checkbox" id="plGreen">רקע ירוק (לחיתוך ב־OBS)</label>
-        <div class="row"><button class="btn alt" type="button" id="plDemo">הצגת דוגמה</button><a class="fxlivebtn" id="plOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
+        <div class="row"><a class="fxlivebtn" id="plOpen" target="_blank" rel="noopener">חיבור ללייב</a></div>
       </div>
       <div class="fxbox">
         <h3>תצוגה מקדימה</h3>
@@ -3875,7 +3875,8 @@ function createPlane(stage, opt){
   }
   return {
     add(e){ if(busy){ if(q.length < 20 && !q.some(x => x.who === e.who)) q.push(e); } else play(e); },
-    set(o){ Object.assign(opt, o); }
+    set(o){ Object.assign(opt, o); },
+    busy: () => busy
   };
 }
 /*PLANE ENGINE END*/
@@ -3893,14 +3894,13 @@ function plDraw(){
 $('plTx').addEventListener('input', () => { pls.tx = $('plTx').value.trim().slice(0, 40) || 'תודה על העוקב!'; persist(); plDraw(); });
 $('plFc').addEventListener('input', () => { pls.fc = $('plFc').value; persist(); plDraw(); });
 $('plGreen').addEventListener('change', () => { pls.green = $('plGreen').checked; persist(); plDraw(); });
-$('plDemo').addEventListener('click', plDemo);
 $('plCopy').addEventListener('click', async () => {
   const u = plUrl(); if(!u){ plDraw(); return; }
   try { await navigator.clipboard.writeText(u); $('plMsg').textContent = 'הקישור הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור".'; }
   catch(e) { $('plLink').select(); $('plMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; }
 });
-// the preview flies by itself every few seconds while the page is open
-setInterval(() => { if(location.hash === '#alerts' && !document.hidden && $('plStage').clientWidth) plDemo(); }, 6500);
+// nonstop: a new plane as soon as the last one has flown off
+setInterval(() => { const sg = $('plStage'); if(!document.hidden && sg && sg.offsetParent && sg.clientWidth && !(plFx && plFx.busy())) plDemo(); }, 700);
 addEventListener('hashchange', () => { if(location.hash === '#alerts') plDraw(); });
 addEventListener('glowup-snd', plDraw); addEventListener('glowup-user', plDraw);
 plDraw();

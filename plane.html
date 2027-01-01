@@ -93,7 +93,8 @@ function createPlane(stage, opt){
   }
   return {
     add(e){ if(busy){ if(q.length < 20 && !q.some(x => x.who === e.who)) q.push(e); } else play(e); },
-    set(o){ Object.assign(opt, o); }
+    set(o){ Object.assign(opt, o); },
+    busy: () => busy
   };
 }
 /*PLANE ENGINE END*/
