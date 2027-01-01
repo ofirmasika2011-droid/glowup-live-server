@@ -36,7 +36,7 @@ canvas{display:block;outline:none}
 #upbtn.can{background:#e0407ad9;border-color:#ffd1e0;animation:pop 1.6s infinite}
 #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;z-index:3;pointer-events:none}
 #tip{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);font-size:18px;z-index:3;pointer-events:none;white-space:nowrap}
-#rules{position:fixed;right:14px;top:70px;display:grid;gap:6px;z-index:3;pointer-events:none;max-width:22vw}
+#rules{position:fixed;right:14px;top:12px;display:grid;gap:6px;z-index:3;pointer-events:none;max-width:22vw}
 #rules p{margin:0;padding:4px 10px;font-size:15px;display:flex;align-items:center;gap:6px}
 #rules img{width:1.8em;height:1.8em;object-fit:contain}#rules b{color:#ffd447;font-weight:400}
 #msg{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-size:clamp(22px,3vw,40px);z-index:5;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s}
@@ -73,12 +73,11 @@ canvas{display:block;outline:none}
 <div id="cal" class="glass st"><div class="top"><span style="font-size:30px">🍰</span><span class="n" id="calv">0</span><span class="u">קלוריות</span><span class="mul" id="mulv">×1</span></div><div id="wbar"><i id="wbarf"></i></div><div id="wname"><span id="wnm">עולם 1</span><span id="wpc">0%</span></div></div>
 <div id="world" class="st"><div class="l">🌍 נשאר לאכול מהעולם</div><div class="n" id="leftv">0</div></div>
 <div id="giant" class="glass st" hidden></div>
-<div id="bites" class="glass st">🍽️ ביסים: <b id="bitesv">0</b></div>
 <div id="rules" class="st"></div>
 <div id="tool" class="glass st"><span class="e" id="toole">🍴</span><div><b id="tooln">מזלג קינוחים</b><small id="toolx"></small></div></div>
 <button id="upbtn" class="glass st" type="button">⬆️ שדרוגים (U)</button>
 <div id="cross"></div><div id="tip" class="st"></div><div id="msg" class="st"></div>
-<div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס (כל ביס = ביס אחד מהצופים) · U: שדרוגים · F: מסך מלא</p></div></div>
+<div id="start" hidden><div class="st"><h1>🍰 אוכל את העולם</h1><p>לוחצים כאן כדי לשחק<br>עכבר: מסתכלים 360° · W A S D: הולכים · Shift: רצים · רווח: קופצים · C: מתכופפים<br>קליק או E: ביס · U: שדרוגים · F: מסך מלא<br>הצופים מוסיפים לעולם עוד מה לאכול, או עוזרים ומורידים ממנו</p></div></div>
 <div id="conn" hidden></div>
 <script src="/sounds.js"></script>
 <script src="/sync.js"></script>
@@ -89,10 +88,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const num = (v, d, lo, hi) => { const n = +v; return v !== null && v !== '' && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
-const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', start:Math.round(num(Q.get('b'), 30, 0, 100000)), free:Q.get('free') === '1', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
-// rules: kind~arg~amount~gift name~effect (bites: more bites, grow: become a giant for N seconds, cal: bonus calories)
-const RULES = (Q.get('r') || 'g~Rose~5~ורד~bites|l~100~1~~bites|f~~3~~bites').split('|').slice(0, 24).map(x => { const [k, a, n, l, e] = x.split('~'); return { k, a: a || '', n: Math.round(num(n, 1, 1, 100000)), l: l || a || '', e: /^(bites|grow|cal)$/.test(e) ? e : 'bites' }; }).filter(r => /^[lgf]$/.test(r.k));
-const EFF = { bites: n => n === 1 ? 'ביס' : n + ' ביסים', grow: n => 'ענק ל־' + n + ' שניות 🦖', cal: n => '+' + n.toLocaleString('en-US') + ' קלוריות' };
+const T = { user:(Q.get('u') || '').toLowerCase(), topic:Q.get('t') || '', sv:num(Q.get('sv'), 80, 0, 100) / 100 };
+// rules: kind~arg~amount~gift name~effect (add: more world to eat, help: takes some of the world off, grow: a giant for N seconds)
+const RULES = (Q.get('r') || 'g~Rose~100~ורד~add|g~Finger Heart~300~לב באצבעות~help|l~100~50~~help|f~~100~~help').split('|').slice(0, 24).map(x => { const [k, a, n, l, e] = x.split('~'); return { k, a: a || '', n: Math.round(num(n, 1, 1, 100000)), l: l || a || '', e: /^(add|help|grow)$/.test(e) ? e : 'help' }; }).filter(r => /^[lgf]$/.test(r.k));
+const EFF = { add: n => '+' + n.toLocaleString('en-US') + ' לאכול 🍰', help: n => '−' + n.toLocaleString('en-US') + ' מהעולם 🙌', grow: n => 'ענק ל־' + n + ' שניות 🦖' };
 const fmt = n => Math.max(0, Math.round(n)).toLocaleString('en-US');
 const snd = (id, v) => { if(window.GlowSound) GlowSound.play(id, v ?? T.sv); };
 if(Q.get('rp') === '0') $('rules').hidden = true;
@@ -271,7 +270,7 @@ function buildWorld(i){
 
 // ---------- saved progress ----------
 const KEY = 'glowup-eatworld|' + T.topic;
-let S = { w: 0, cal: 0, total: 0, bites: T.start, up: {}, eaten: [], hurt: {} };
+let S = { w: 0, cal: 0, total: 0, adj: 0, up: {}, eaten: [], hurt: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && typeof s === 'object') S = Object.assign(S, s); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const lv = k => S.up[k] || 0;
@@ -348,7 +347,6 @@ function bite(){
   const now = performance.now(), gap = Math.max(160, 480 - lv('wrist') * 60); if(now - lastBite < gap) return;
   const h = aim();
   if(!h || h.distance > reach()){ say(h ? 'צריך להתקרב 👣' : 'אין פה מה לאכול', 900); return; }
-  if(!T.free && S.bites <= 0){ say('🍽️ אין ביסים! שלחו מתנה כדי שהוא יוכל לאכול'); snd('boing'); bumpBites(); return; }
   lastBite = now;
   anim = { t0: now, dur: Math.max(260, 520 - lv('wrist') * 50), hit: h, done: false };
 }
@@ -363,7 +361,8 @@ function impact(h){
   for(let k = 0; k < 10; k++){ const c = new THREE.Mesh(crumbG, mat(W.cake === 'straw' ? '#f6a3b8' : '#5a2f1c')); c.position.copy(h.point).addScaledVector(n, .05); c.userData.v = n.clone().multiplyScalar(1.5).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)); c.userData.t = 0; scene.add(c); crumbs.push(c); }
   const t = h.object.userData.t, base = t ? t.cal : 1;
   const gain = Math.max(1, Math.round(base * pow * (1 + lv('palate') * .35)));
-  S.cal += gain; S.total += gain; if(!T.free) S.bites = Math.max(0, S.bites - 1);
+  S.cal += gain; S.total += gain;
+  if(S.adj > 0) S.adj = Math.max(0, S.adj - Math.round(base * pow * 10)); // what the viewers added gets eaten too
   popText('+' + fmt(gain) + ' קלוריות'); snd('pop', Math.max(.2, T.sv * .6));
   if(t && !t.eaten){
     t.hp -= pow; S.hurt[t.id] = Math.max(0, t.hp);
@@ -380,9 +379,7 @@ function eatWhole(t){
   say('😋 אכלת ' + t.name + '! +' + fmt(bonus), 1400); snd('magic');
   gone.push({ t, t0: performance.now(), from: t.g.position.clone(), s: t.g.scale.x });
   for(const d of t.marks || []) d.parent && d.parent.remove(d);
-  if(things.every(x => x.eaten)) setTimeout(worldDone, 1200);
 }
-function bumpBites(){ const b = $('bites'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 function newTool(){ const L = TOOLS[curTool]; snd('levelup'); confetti(60); say(L.e + ' כלי חדש: ' + L.name + '! כל ביס חזק פי ' + L.pow, 2600); }
 function confetti(n){ for(let i = 0; i < n; i++){ const c = document.createElement('i'); c.className = 'cf'; c.style.background = ['#ffd447','#ff5fa2','#fff','#3ddc84','#4ad7ff'][i % 5]; const a = Math.random() * 6.28, d = 20 + Math.random() * 40; c.style.setProperty('--x', Math.cos(a) * d + 'vw'); c.style.setProperty('--y', Math.sin(a) * d + 20 + 'vh'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg'); document.body.append(c); setTimeout(() => c.remove(), 2100); } }
 function worldDone(){
@@ -417,10 +414,11 @@ addEventListener('keydown', e => { if(e.code === 'Escape' && document.querySelec
 
 // ---------- screen ----------
 function hud(){
-  const left = things.reduce((s, t) => s + (t.eaten ? 0 : Math.max(0, t.hp) * t.cal * 10), 0), all = things.reduce((s, t) => s + t.max * t.cal * 10, 0);
+  const base = things.reduce((s, t) => s + (t.eaten ? 0 : Math.max(0, t.hp) * t.cal * 10), 0), all = things.reduce((s, t) => s + t.max * t.cal * 10, 0);
+  const left = Math.max(0, base + S.adj);
+  if(left <= 0 && !hud.done){ hud.done = true; setTimeout(worldDone, 1200); }
   $('calv').textContent = fmt(S.cal); const ti = toolIdx(); $('mulv').textContent = '×' + (TOOLS[ti].pow * (1 + lv('jaw') * .5)).toFixed(1).replace('.0', '');
-  $('leftv').textContent = fmt(left); const pc = 1 - left / all; $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ': ' + W.name;
-  $('bitesv').textContent = T.free ? '∞' : fmt(S.bites); $('bites').classList.toggle('zero', !T.free && S.bites <= 0);
+  $('leftv').textContent = fmt(left); const pc = Math.max(0, Math.min(1, 1 - left / Math.max(1, all + Math.max(0, S.adj)))); $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ': ' + W.name;
   const L = TOOLS[ti], N = TOOLS[ti + 1]; $('toole').textContent = L.e; $('tooln').textContent = L.name; $('toolx').textContent = N ? 'הבא: ' + N.e + ' ' + N.name + ' ב־' + fmt(N.at) + ' קלוריות' : 'הכלי הכי חזק!';
   $('upbtn').classList.toggle('can', UPS.some(u => lv(u.k) < 8 && S.cal >= upCost(u, lv(u.k))));
 }
@@ -474,11 +472,12 @@ frame();
 function avatarEl(i){ if(/^https:\/\//.test(i.avatar || '')){ const im = new Image(); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = i.avatar; return im; } const s = document.createElement('span'); s.className = 'av'; s.textContent = i.icon || (i.who || '?').trim().slice(0, 1).toUpperCase(); return s; }
 function banner(i, line){ document.querySelectorAll('.bn').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'bn'; const tx = document.createElement('div'); tx.className = 'tx'; tx.append(Object.assign(document.createElement('b'), { textContent: i.who || 'צופה' }), Object.assign(document.createElement('small'), { textContent: line })); b.append(avatarEl(i), tx); document.body.append(b); setTimeout(() => b.remove(), 3200); }
 function give(n, info, e){
-  n = Math.max(1, Math.round(n)); e = e || 'bites';
+  n = Math.max(1, Math.round(n)); e = e || 'help';
   if(e === 'grow'){ P.bigUntil = Math.max(P.bigUntil, Date.now()) + Math.min(600, n) * 1000; snd('levelup'); banner(info, info.line + ' = ענק ל־' + n + ' שניות 🦖'); return; }
-  if(e === 'cal'){ S.cal += n; S.total += n; save(); hud(); snd('coin'); banner(info, info.line + ' = +' + fmt(n) + ' קלוריות 🍰'); const ti = toolIdx(); if(ti !== curTool){ curTool = ti; buildFork(ti); setChunk(); newTool(); } return; }
-  S.bites += n; save(); hud(); bumpBites(); snd('coin'); banner(info, info.line + ' = ' + (n === 1 ? 'ביס אחד' : fmt(n) + ' ביסים') + ' 🍽️');
+  if(e === 'add'){ S.adj += n; save(); hud(); snd('boing'); banner(info, info.line + ' = +' + fmt(n) + ' עוד לאכול 🍰'); flashLeft('#ff8fa8'); return; }
+  S.adj -= n; save(); hud(); snd('coin'); banner(info, info.line + ' = עזר! −' + fmt(n) + ' מהעולם 🙌'); flashLeft('#7dffb0');
 }
+function flashLeft(c){ const el = $('leftv'); el.style.transition = 'none'; el.style.color = c; el.style.transform = 'scale(1.25)'; requestAnimationFrame(() => { el.style.transition = 'color 1s, transform .5s'; el.style.color = ''; el.style.transform = ''; }); }
 let likeAcc = 0, lastLikeT = Date.now() - 5000; const seenF = new Set();
 function onMsg(m){
   if(!m) return;
@@ -491,14 +490,14 @@ const qs = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
 let es = null, retry = 0, lastCmd = 0;
 function listen(){ if(es) return; es = new EventSource('/sub/' + T.topic + '-gifts'); es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } onMsg(m); }; es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } }; }
 function listenCtl(){ const c = new EventSource('/sub/' + T.topic + '-ctl'); c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !m.id || m.id <= lastCmd || Date.now() - m.id > 60000) return; lastCmd = m.id;
-  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'bites') give(Math.max(1, Math.min(1000, +m.n || 10)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
+  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'add' || m.act === 'help') give(Math.max(1, Math.min(1e6, +m.n || 100)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, m.act); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
 async function check(){ try { const s = await (await fetch('/status' + qs())).json(); const ok = s.state === 'connected', c = $('conn'); c.hidden = ok; c.textContent = s.state === 'connecting' ? '● מתחבר ללייב…' : '● לא מחובר ללייב'; if(!ok) fetch('/start' + qs()).catch(() => {}); } catch(e) {} }
 if(/^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
   listen(); listenCtl();
   fetch('/start' + qs() + '&manual=1').catch(() => {}); // opening the game is the click that connects
   setTimeout(check, 5000); setInterval(check, 15000);
 }
-window.__eat = { give, P, bite, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, bites: S.bites, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
+window.__eat = { give, P, bite, look(y, p){ P.yaw = y; P.pitch = p; }, tp(x, z){ P.x = x; P.z = z; }, state: () => ({ cal: S.cal, adj: S.adj, left: $('leftv').textContent, tool: toolIdx(), things: things.length, eaten: things.filter(t => t.eaten).length }) };
 </script>
 </body>
 </html>
