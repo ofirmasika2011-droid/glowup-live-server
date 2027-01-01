@@ -149,7 +149,7 @@ if(HQ){
   const pr = renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(innerWidth * pr, innerHeight * pr, { type: THREE.HalfFloatType, stencilBuffer: true, depthBuffer: true, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  try { aoPass = new GTAOPass(scene, camera, innerWidth, innerHeight); aoPass.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 }); aoPass.blendIntensity = .85; composer.addPass(aoPass); } catch(e) { console.warn('ao', e); }
+  try { aoPass = new GTAOPass(scene, camera, innerWidth, innerHeight); aoPass.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 }); aoPass.blendIntensity = .6; composer.addPass(aoPass); } catch(e) { console.warn('ao', e); }
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .22, .5, .9));
   composer.addPass(new OutputPass());
 }
@@ -179,16 +179,27 @@ function cakeTex(kind){
 
 // the inside of everything: sponge cake with cream layers
 function spongeTex(kind){
-  const body = kind === 'straw' ? '#f4a0b6' : '#c98a4b', dark = kind === 'straw' ? '#d86f8e' : '#8a5428', cream = kind === 'straw' ? '#fff5f8' : '#fbf1de';
+  const body = kind === 'straw' ? '#f6a9bd' : '#d29a5c', dark = kind === 'straw' ? '#e08aa3' : '#b07a42', cream = kind === 'straw' ? '#fff5f8' : '#fbf1de';
   return canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = body; g.fillRect(0, 0, w, h);
-    for(let i = 0; i < 2600; i++){ g.fillStyle = Math.random() < .55 ? dark : 'rgba(255,240,210,.35)'; const r = 1 + Math.random() * 3; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, r, 0, 7); g.fill(); }
+    for(let i = 0; i < 1400; i++){ g.fillStyle = Math.random() < .25 ? dark : 'rgba(255,240,210,.4)'; const r = .8 + Math.random() * 1.8; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, r, 0, 7); g.fill(); }
     g.fillStyle = kind === 'straw' ? '#e0475f' : '#b0262f'; g.fillRect(0, 100, w, 9); g.fillStyle = cream; for(const y of [40, 168]){ g.beginPath(); g.moveTo(0, y); for(let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x / 19) * 4 + Math.random() * 3); for(let x = w; x >= 0; x -= 8) g.lineTo(x, y + 22 + Math.sin(x / 23) * 4 + Math.random() * 3); g.fill(); }
   }, [1, 1]);
 }
-const cakeIn = new THREE.MeshStandardMaterial({ roughness: .92, color: '#ffffff' });
+const cakeIn = new THREE.MeshStandardMaterial({ roughness: .95, color: '#ffffff', side: THREE.DoubleSide, envMapIntensity: .5, emissive: '#ffffff', emissiveIntensity: .32 });
+// the cut surfaces: fix any broken direction on them so they never show black
+function cleanGeo(g){
+  const p = g.attributes.position, n = g.attributes.normal, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), f = new THREE.Vector3(); if(!n) { g.computeVertexNormals(); return g; }
+  const bad = i => { const x = n.getX(i), y = n.getY(i), z = n.getZ(i); return !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || x * x + y * y + z * z < .25; };
+  for(let t = 0; t + 2 < p.count; t += 3){ if(!(bad(t) || bad(t + 1) || bad(t + 2))) continue;
+    a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); c.fromBufferAttribute(p, t + 2); f.subVectors(c, b).cross(a.clone().sub(b)).normalize(); if(!Number.isFinite(f.x)) f.set(0, 1, 0);
+    for(let k = 0; k < 3; k++) if(bad(t + k)) n.setXYZ(t + k, f.x, f.y, f.z); }
+  for(let i = 0; i < n.count; i++){ const x = n.getX(i), y = n.getY(i), z = n.getZ(i), l = Math.hypot(x, y, z); if(l > 0 && Math.abs(l - 1) > .01) n.setXYZ(i, x / l, y / l, z / l); }
+  n.needsUpdate = true; return g;
+}
 const CSG = new Evaluator(); CSG.attributes = ['position', 'uv', 'normal']; CSG.useGroups = true;
 const biteBall = new THREE.IcosahedronGeometry(1, 2);
+{ const a = biteBall.attributes.position, uv = biteBall.attributes.uv; for(let i = 0; i < a.count; i++) uv.setXY(i, (a.getX(i) + a.getZ(i)) * .6, a.getY(i) * .8); }
 { const a = biteBall.attributes.position, v = new THREE.Vector3(); for(let i = 0; i < a.count; i++){ v.fromBufferAttribute(a, i); const k = 1 + (Math.sin(v.x * 7.1) + Math.sin(v.y * 6.3 + 1) + Math.sin(v.z * 8.7 + 2)) * .06; a.setXYZ(i, v.x * k, v.y * k, v.z * k); } biteBall.computeVertexNormals(); }
 const cutBox = new THREE.BoxGeometry(1, 1, 1);
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _bb = new THREE.Box3();
@@ -203,7 +214,7 @@ function carve(m, pWorld, r, scale){
     const out = CSG.evaluate(A, B, SUBTRACTION);
     if(!out.geometry.attributes.position.count){ m.visible = false; return true; }
     if(m.userData.carved) m.geometry.dispose();
-    out.geometry.computeBoundingBox(); out.geometry.computeBoundingSphere();
+    cleanGeo(out.geometry); out.geometry.computeBoundingBox(); out.geometry.computeBoundingSphere();
     m.geometry = out.geometry; m.material = out.material; m.userData.carved = true; return true;
   } catch(e) { console.warn('carve', e); return false; }
 }
@@ -213,7 +224,7 @@ function splitAt(m, yWorld){
   const A = new Brush(prepGeo(m.geometry), m.material); A.updateMatrixWorld();
   const B = new Brush(cutBox, cakeIn); B.scale.set(60 / sc.x, 60 / sc.y, 60 / sc.z); B.position.set(0, local.y + 30 / sc.y, 0); B.updateMatrixWorld();
   const up = CSG.evaluate(A, B, INTERSECTION), low = CSG.evaluate(A, B, SUBTRACTION);
-  for(const o of [up, low]){ o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); }
+  for(const o of [up, low]){ cleanGeo(o.geometry); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); }
   m.geometry = low.geometry; m.material = low.material; m.userData.carved = true;
   const u = new THREE.Mesh(up.geometry, up.material); u.castShadow = u.receiveShadow = true; m.matrixWorld.decompose(u.position, u.quaternion, u.scale); return u;
 }
@@ -485,7 +496,7 @@ function buildWorld(i){
   const wireM = new THREE.LineBasicMaterial({ color: 0x222222 });
   for(const dx of [-1.1, 1.1]){ const pts = []; for(let z = -136; z <= 144; z += 2) pts.push(new THREE.Vector3(-7.9 + dx, 8.2 - Math.abs(Math.sin((z + 136) / 28 * Math.PI)) * .6, z)); root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM)); }
   if(HQ) addGrass();
-  cakeIn.map = spongeTex(W.cake); cakeIn.needsUpdate = true; patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
+  cakeIn.map = spongeTex(W.cake); cakeIn.emissiveMap = cakeIn.map; cakeIn.needsUpdate = true; patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
   cakeMats = [new THREE.MeshStandardMaterial({ map: cakeTex(W.cake), transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .9 })];
 }
 
@@ -571,7 +582,7 @@ function bite(){
   lastBite = now;
   anim = { t0: now, dur: Math.max(260, 520 - lv('wrist') * 50), hit: h, done: false };
 }
-function crumbAt(p, n, sp){ const c = new THREE.Mesh(crumbG, mat(W.cake === 'straw' ? '#f6a3b8' : '#a86b36')); c.scale.setScalar(1 + Math.random() * 3); c.position.copy(p).addScaledVector(n, .05); c.userData.v = n.clone().multiplyScalar(1.5).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)).multiplyScalar(sp || 1); c.userData.t = 0; scene.add(c); crumbs.push(c); }
+function crumbAt(p, n, sp){ const c = new THREE.Mesh(crumbG, mat(W.cake === 'straw' ? '#f6a3b8' : '#a86b36')); c.scale.setScalar(.6 + Math.random() * 1.2); c.position.copy(p).addScaledVector(n, .05); c.userData.v = n.clone().multiplyScalar(1.5).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)).multiplyScalar(sp || 1); c.userData.t = 0; scene.add(c); crumbs.push(c); }
 function impact(h){
   const tool = TOOLS[toolIdx()], pow = tool.pow * (1 + lv('jaw') * .5) * (P.bigUntil > Date.now() ? 3 : 1);
   const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
