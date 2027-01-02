@@ -37,6 +37,8 @@ canvas{display:block;outline:none}
 #tool .e{font-size:30px}#tool b{display:block;font-size:18px;font-weight:400}#tool small{font-size:13px;opacity:.85}
 #mini{position:fixed;left:14px;top:118px;z-index:3;width:190px;height:190px;padding:0;overflow:hidden;border-radius:50%;border:4px solid #fff;pointer-events:none;box-shadow:0 6px 20px #0006}
 #minic{width:100%;height:100%;display:block}
+body.view #pbar,body.view #upbtn,body.view #start,body.view #conn,body.view #tip{display:none!important}
+@media (max-aspect-ratio:3/4){body #world{top:16px}body #world .n{font-size:10.5vw}body #world .l{font-size:4vw}body #cal{top:auto;bottom:150px;left:14px}body #mini{top:auto;bottom:14px;left:auto;right:14px;width:22vw;height:22vw}body #rules{top:calc(10.5vw + 64px);bottom:auto;right:10px;left:auto;max-width:none;align-items:flex-end}body #rules>*{white-space:nowrap}body #tool{display:none}body #giant{top:22vw}body .bn{top:30vw!important}}
 #pbar{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:4;display:flex;gap:10px}
 #pbar button{font:inherit;font-size:18px;color:#fff;padding:9px 18px;cursor:pointer;white-space:nowrap}
 #pplBtn.on{background:#1f7a4ad9;border-color:#7dffb0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #7dffb044}}
@@ -52,9 +54,9 @@ canvas{display:block;outline:none}
 #upbtn.can{background:#e0407ad9;border-color:#ffd1e0;animation:pop 1.6s infinite}
 #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;z-index:3;pointer-events:none}
 #tip{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);font-size:18px;z-index:3;pointer-events:none;white-space:nowrap}
-#rules{position:fixed;right:14px;top:12px;display:grid;gap:6px;z-index:3;pointer-events:none;max-width:22vw}
-#rules p{margin:0;padding:4px 10px;font-size:15px;display:flex;align-items:center;gap:6px}
-#rules img{width:1.8em;height:1.8em;object-fit:contain}#rules b{color:#ffd447;font-weight:400}
+#rules{position:fixed;right:14px;top:12px;display:grid;gap:3px;justify-items:end;z-index:3;pointer-events:none;max-width:22vw}
+#rules p{margin:0;padding:2px 9px;font-size:13px;line-height:1.35;display:flex;align-items:center;gap:5px;border-radius:999px;border-width:1px}
+#rules img{width:1.5em;height:1.5em;object-fit:contain}#rules b{color:#ffd447;font-weight:400}
 #msg{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-size:clamp(22px,3vw,40px);z-index:5;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s}
 #msg.on{opacity:1}
 .pop{position:fixed;font-size:26px;color:#fff;z-index:4;pointer-events:none;transition:transform 1s ease-out,opacity 1s}
@@ -85,7 +87,7 @@ canvas{display:block;outline:none}
 <script src="/pro.js"></script>
 <script>
 // Pro only: the link carries the Pro code, which lasts 20 days
-window.__proGate = () => { const Q = new URLSearchParams(location.search), u = Q.get('u'); if(window.GlowPro && GlowPro.owner(u)) return true; const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
+window.__proGate = () => { const Q = new URLSearchParams(location.search), u = Q.get('u'); if(Q.get('demo') === '1') return true; if(window.GlowPro && GlowPro.owner(u)) return true; const r = window.GlowPro ? GlowPro.check(u, Q.get('pc')) : null; if(r && r.until) return true;
   document.body.innerHTML = ''; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font:800 22px/1.4 Adapter,Rubik,sans-serif;padding:18px 28px;border-radius:18px;text-align:center;direction:rtl;max-width:90vw';
   d.textContent = r && r.expired ? '🔒 מנוי ה־Pro נגמר. מחדשים את המנוי ומעתיקים את הקישור מחדש.' : '🔒 המשחק "אוכל את העולם" פתוח רק במנוי Pro.'; document.body.append(d); return false; };
 addEventListener('DOMContentLoaded', () => { window.__proOk = window.__proGate(); });
@@ -208,7 +210,8 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .03, 1500); scene.add(camera);
 const sky = new Sky(); sky.scale.setScalar(1200); sky.material.fog = false; scene.add(sky);
-const HQ = Q.get('q') !== '0';
+const HQ = Q.get('q') !== '0', VIEW = Q.get('view') === '1', DEMO = Q.get('demo') === '1'; if(VIEW || DEMO) document.body.classList.add('view');
+const PD = Math.max(0, Math.min(600, Math.round(+(Q.get('pd') ?? 1)) || 0)); // minutes to add people, 0 = the whole live // VIEW: the vertical LIVE Studio link that shows the game played in the game window
 const hemi = new THREE.HemisphereLight(0xdcecff, 0x5d7a3e, .6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6c2, 3.1); sun.castShadow = true; sun.shadow.mapSize.set(HQ ? 2048 : 1024, HQ ? 2048 : 1024); sun.shadow.radius = 2;
 { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; }
@@ -302,7 +305,7 @@ function carve(m, pWorld, r, scale){
   try {
     const local = m.worldToLocal(pWorld.clone()), sc = m.getWorldScale(_v);
     const A = new Brush(prepGeo(m.geometry), m.material); A.updateMatrixWorld();
-    const B = new Brush(biteBall, cakeIn); B.position.copy(local); B.scale.set(r / sc.x, r / sc.y * (scale || 1), r / sc.z); B.rotation.set(Math.random() * 6, Math.random() * 6, 0); B.updateMatrixWorld();
+    const B = new Brush(biteBall, cakeIn); B.position.copy(local); B.scale.set(r / sc.x, r / sc.y * (scale || 1), r / sc.z); B.rotation.set((pWorld.x * 13.17 % 1 + 1) * 3, (pWorld.z * 7.31 % 1 + 1) * 3, 0); B.updateMatrixWorld();
     const out = CSG.evaluate(A, B, SUBTRACTION);
     if(!out.geometry.attributes.position.count){ m.visible = false; return true; }
     if(m.userData.carved) m.geometry.dispose();
@@ -641,7 +644,9 @@ function regionTick(now){
 const KEY = 'glowup-eatworld3|' + T.topic;
 let S = { w: 0, cal: 0, total: 0, adj: 0, up: {}, eaten: [], hurt: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && typeof s === 'object') S = Object.assign(S, s); } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k === 'built' ? undefined : v)); } catch(e) {} };
+if(DEMO){ S = { w: 0, cal: 0, total: 0, adj: 0, up: {}, eaten: [], hurt: {}, people: [] }; }
+if(VIEW){ let w = 0; try { w = +(sessionStorage.getItem('eatv-w') || 0); } catch(e) {} S = { w, cal: 0, total: 0, adj: 0, up: {}, eaten: [], hurt: {}, people: [] }; }
+const save = () => { if(VIEW || DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k === 'built' ? undefined : v)); } catch(e) {} };
 const lv = k => S.up[k] || 0;
 const toolIdx = () => { let t = 0; TOOLS.forEach((x, i) => { if(S.total >= x.at) t = i; }); return t; };
 buildWorld(S.w);
@@ -693,11 +698,12 @@ let locked = false; const cv = renderer.domElement;
 const lock = () => { try { const p = cv.requestPointerLock(); if(p && p.catch) p.catch(() => {}); } catch(e) {} };
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === cv; $('start').hidden = locked || !!document.querySelector('.panel'); });
 $('start').addEventListener('click', () => { lock(); if(window.GlowSound && GlowSound.unlock) GlowSound.unlock(); });
-setTimeout(() => { if(!locked && !Q.has('nostart')) $('start').hidden = false; }, 300);
+setTimeout(() => { if(!locked && !Q.has('nostart') && !DEMO && !VIEW) $('start').hidden = false; }, 300);
 document.addEventListener('mousemove', e => { if(!locked) return; P.yaw -= e.movementX * .0023; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - e.movementY * .0023)); });
-cv.addEventListener('mousedown', e => { if(!locked){ lock(); return; } if(e.button === 0) bite(); });
+cv.addEventListener('mousedown', e => { if(VIEW || DEMO) return; if(!locked){ lock(); return; } if(e.button === 0) bite(); });
 const keys = {};
 addEventListener('keydown', e => {
+  if(VIEW) return;
   if(window.GlowSound && GlowSound.unlock) GlowSound.unlock();
   keys[e.code] = true;
   if(e.code === 'KeyE' && !e.repeat) bite();
@@ -727,22 +733,26 @@ function bite(){
   anim = { t0: now, dur: Math.max(260, 520 - lv('wrist') * 50), hit: h, done: false };
 }
 function crumbAt(p, n, sp){ const c = new THREE.Mesh(crumbG, mat(W.cake === 'straw' ? '#f6a3b8' : '#a86b36')); c.scale.setScalar(.6 + Math.random() * 1.2); c.position.copy(p).addScaledVector(n, .05); c.userData.v = n.clone().multiplyScalar(1.5).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)).multiplyScalar(sp || 1); c.userData.t = 0; scene.add(c); crumbs.push(c); }
+function biteCore(m, point, n, r){
+  const t = m.userData.t;
+  if(m.userData.ground){ dig(point, r * 1.9); return; }
+  if(!t || t.eaten) return;
+    if(!carve(m, point, r)){ const d = new THREE.Mesh(biteG, cakeMats[0]); d.position.copy(point).addScaledVector(n, .014); d.lookAt(point.clone().add(n)); d.scale.setScalar(r * 2); d.renderOrder = 2; root.add(d); decals.push(d); (t.marks = t.marks || []).push(d); }
+    const removed = Math.min(m.userData.vl || 0, 4 / 3 * Math.PI * r * r * r * .55);
+    m.userData.vl = (m.userData.vl || 0) - removed; if(m.userData.vl0 && m.userData.vl <= m.userData.vl0 * .05) m.visible = false;
+    t.hp = Math.max(0, t.hp - removed); S.hurt[t.key] = t.hp;
+    if(t.stem && !t.stem.fallen && m === t.stem.m) stemBite(t, point, r);
+    if(t.walls && !t.falling) wallBite(t, point, r);
+    if(t.hp <= t.max * .1 || !t.g.children.some(o => o.visible && o.isMesh) && !falls.some(f => f.t === t)) eatWhole(t);
+}
 function impact(h){
   const tool = TOOLS[toolIdx()], pow = tool.pow * (1 + lv('jaw') * .5) * (P.bigUntil > Date.now() ? 3 : 1);
   const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
   const r = tool.size * .55 * (1 + lv('jaw') * .15) * (.9 + Math.random() * .2) * P.big;
   for(let k = 0; k < 14; k++) crumbAt(h.point, n);
   const m = h.object, t = m.userData.t;
-  if(m.userData.ground){ dig(h.point, r * 1.9); }
-  else if(t && !t.eaten){
-    if(!carve(m, h.point, r)){ const d = new THREE.Mesh(biteG, cakeMats[0]); d.position.copy(h.point).addScaledVector(n, .014); d.lookAt(h.point.clone().add(n)); d.scale.setScalar(r * 2); d.renderOrder = 2; root.add(d); decals.push(d); (t.marks = t.marks || []).push(d); }
-    const removed = Math.min(m.userData.vl || 0, 4 / 3 * Math.PI * r * r * r * .55);
-    m.userData.vl = (m.userData.vl || 0) - removed; if(m.userData.vl0 && m.userData.vl <= m.userData.vl0 * .05) m.visible = false;
-    t.hp = Math.max(0, t.hp - removed); S.hurt[t.key] = t.hp;
-    if(t.stem && !t.stem.fallen && m === t.stem.m) stemBite(t, h.point, r);
-    if(t.walls && !t.falling) wallBite(t, h.point, r);
-    if(t.hp <= t.max * .1 || !t.g.children.some(o => o.visible && o.isMesh) && !falls.some(f => f.t === t)) eatWhole(t);
-  }
+  biteCore(m, h.point, n, r);
+  pubV({ t: 'b', p: [h.point.x, h.point.y, h.point.z], n: [n.x, n.y, n.z], r, k: t ? t.key : null, g: m.userData.ground ? 1 : 0 });
   const base = t ? t.cal : 1;
   const gain = Math.max(1, Math.round(base * pow * (1 + lv('palate') * .35)));
   S.cal += gain; S.total += gain;
@@ -760,7 +770,7 @@ function eatWhole(t){
   gone.push({ t, t0: performance.now(), from: t.g.position.clone(), s: t.g.scale.x });
   root.children.forEach(o => { if(o.isGroup && o.children.some(c => c.userData.t === t)) gone.push({ t: { g: o }, t0: performance.now(), from: o.position.clone(), s: 1 }); });
   for(const d of t.marks || []) d.parent && d.parent.remove(d);
-  save(); hud(); flashLeft('#ffd447');
+  save(); hud(); flashLeft('#ffd447'); pubS();
 }
 function newTool(){ const L = TOOLS[curTool]; snd('levelup'); confetti(60); say(L.e + ' כלי חדש (' + (curTool + 1) + '/' + TOOLS.length + '): ' + L.name + '! כל ביס חזק פי ' + L.pow, 2800); }
 function confetti(n){ for(let i = 0; i < n; i++){ const c = document.createElement('i'); c.className = 'cf'; c.style.background = ['#ffd447','#ff5fa2','#fff','#3ddc84','#4ad7ff'][i % 5]; const a = Math.random() * 6.28, d = 20 + Math.random() * 40; c.style.setProperty('--x', Math.cos(a) * d + 'vw'); c.style.setProperty('--y', Math.sin(a) * d + 20 + 'vh'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg'); document.body.append(c); setTimeout(() => c.remove(), 2100); } }
@@ -826,13 +836,32 @@ function hitWall(nx, nz){
   return false;
 }
 function blocked0(x, z){ const r = .35 * P.big; for(const c of colliders){ if(c.t.eaten) continue; if(Math.hypot(x - c.x, z - c.z) < c.r + r) return c; } return null; }
-let fpsN = 0, fpsT = performance.now();
+const DM = { t: null, a: 0, next: 0, phase: 'walk', until: 0 };
+function demoTick(now, dt){
+  if(!DM.t || DM.t.eaten || (DM.phase !== 'watch' && DM.t.stem.fallen && DM.phase !== 'walk')){ if(DM.t && DM.phase === 'eat'){ DM.phase = 'watch'; DM.until = now + 3200; } }
+  if(!DM.t || (DM.phase === 'watch' && now > DM.until)){ const list = things.filter(t => t.stem && !t.stem.fallen && !t.eaten && t.name === 'עץ' && regionAt(t.g.position.x, t.g.position.z) === 4).sort((a, b) => Math.hypot(a.g.position.x - P.x, a.g.position.z - P.z) - Math.hypot(b.g.position.x - P.x, b.g.position.z - P.z)); DM.t = list[0] || null; DM.a = 0; DM.phase = 'walk'; if(!DM.t) return; }
+  const tp = DM.t.g.position; let gx, gz, yaw, pitch;
+  if(DM.phase === 'watch'){ gx = tp.x + 3; gz = tp.z + 3; yaw = .785; pitch = -.2; }
+  else { gx = tp.x + Math.sin(DM.a) * 1.5; gz = tp.z + Math.cos(DM.a) * 1.5; yaw = DM.a; pitch = -.5; }
+  const dx = gx - P.x, dz = gz - P.z, d = Math.hypot(dx, dz), sp = (DM.phase === 'walk' ? 7 : 3) * dt;
+  if(d > sp){ P.x += dx / d * sp; P.z += dz / d * sp; } else { P.x = gx; P.z = gz; if(DM.phase === 'walk') { DM.phase = 'eat'; DM.next = now + 400; } }
+  let da = (DM.phase === 'walk' && d > 2 ? Math.atan2(-dx, -dz) : yaw) - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * Math.min(1, dt * 6); P.pitch += ((DM.phase === 'walk' && d > 2 ? -.1 : pitch) - P.pitch) * Math.min(1, dt * 6);
+  if(DM.phase === 'eat' && d < .3 && now > DM.next){ DM.next = now + 700; bite(); DM.a += .9; }
+}
+let fpsN = 0, fpsT = performance.now(), poseT = 0, poseQ = '', snapT = 0, VP = null;
+// the game window sends what happens to the LIVE Studio link
+const vOK = /^glowup[a-z0-9]{6,40}$/.test(T.topic);
+function pubV(o){ if(VIEW || DEMO || !vOK) return; fetch('/pub/' + T.topic + '-eatv', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), keepalive: true }).catch(() => {}); }
+function pubS(){ if(VIEW || DEMO || !vOK) return; const body = JSON.stringify({ w: S.w, cal: S.cal, total: S.total, adj: S.adj, up: S.up, eaten: S.eaten.slice(-6000), people: (S.people || []).map(e => ({ id: e.id, n: e.n, a: e.a, slot: e.slot })), bu: P.bigUntil });
+  fetch('/pub/' + T.topic + '-eats', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); }
 function frame(){
   const dt = Math.min(.05, clock.getDelta()), now = performance.now();
   fpsN++; if(now - fpsT > 1500){ const fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now;
     let np = PR; if(fps < 38) np = Math.max(.6, PR - .15); else if(fps > 56) np = Math.min(PR_MAX, PR + .1);
     if(Math.abs(np - PR) > .01){ PR = np; renderer.setPixelRatio(PR); if(composer){ composer.setPixelRatio(PR); composer.setSize(innerWidth, innerHeight); } } }
   const panel = !!document.querySelector('.panel');
+  if(DEMO) demoTick(now, dt);
+  if(VIEW && VP){ const k = Math.min(1, dt * 10); P.x += (VP.x - P.x) * k; P.z += (VP.z - P.z) * k; P.y += (VP.y - P.y) * k; let da = VP.yaw - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * k; P.pitch += (VP.pitch - P.pitch) * k; P.big += (VP.big - P.big) * k; P.crouch += (VP.crouch - P.crouch) * k; }
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = -fz, rz = fx;
   let mx = 0, mz = 0;
   if(!panel){ if(keys.KeyW || keys.ArrowUp){ mx += fx; mz += fz; } if(keys.KeyS || keys.ArrowDown){ mx -= fx; mz -= fz; } if(keys.KeyD || keys.ArrowRight){ mx += rx; mz += rz; } if(keys.KeyA || keys.ArrowLeft){ mx -= rx; mz -= rz; } }
@@ -842,8 +871,10 @@ function frame(){
     if(step(P.x + mx, P.z)) P.x += mx; if(step(P.x, P.z + mz)) P.z += mz; bob += dt * spd * 2; }
   P.x = Math.max(-HALF + 6, Math.min(HALF - 6, P.x)); P.z = Math.max(-HALF + 6, Math.min(HALF - 6, P.z));
   if(keys.Space && P.ground && !panel){ P.vy = 5.5; P.ground = false; }
-  P.vy -= 16 * dt; P.y += P.vy * dt; { const fl = groundH(P.x, P.z); if(P.y <= fl){ P.y = fl; P.vy = 0; P.ground = true; } else if(P.y > fl + .05 && P.vy <= 0 && P.ground && P.y - fl < .3){ P.y = fl; } else if(P.y > fl + .3) P.ground = false; }
-  P.big += ((P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
+  if(!VIEW){ P.vy -= 16 * dt; P.y += P.vy * dt; } if(!VIEW){ const fl = groundH(P.x, P.z); if(P.y <= fl){ P.y = fl; P.vy = 0; P.ground = true; } else if(P.y > fl + .05 && P.vy <= 0 && P.ground && P.y - fl < .3){ P.y = fl; } else if(P.y > fl + .3) P.ground = false; }
+  if(!VIEW) P.big += ((P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
+  if(!VIEW && now - poseT > 100){ poseT = now; const q = [P.x, P.y, P.z, P.yaw, P.pitch, P.big, P.crouch].map(v => Math.round(v * 1000) / 1000).join(','); if(q !== poseQ){ poseQ = q; pubV({ t: 'p', q }); } }
+  if(!VIEW && now - snapT > 2500){ snapT = now; pubS(); }
   { const gi = $('giant'), left = Math.ceil((P.bigUntil - Date.now()) / 1000); gi.hidden = left <= 0; if(left > 0) gi.textContent = '🦖 ענק! עוד ' + left + ' שניות · ביס ×3'; }
   const eye = EYE * P.big - P.crouch * .8 + (l && P.ground ? Math.sin(bob) * .035 : 0);
   shake = Math.max(0, shake - dt); camera.position.set(P.x + (Math.random() - .5) * shake * .3, P.y + eye + (Math.random() - .5) * shake * .3, P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
@@ -923,13 +954,13 @@ function addPerson(m){
   const e = { id, n: String(m.who || m.handle).slice(0, 40), a: /^https:\/\//.test(m.avatar || '') ? m.avatar : '' };
   e.slot = freeSlot(); const before = things.length; S.people.push(e); if(regions.get(e.slot.ri)) buildPersonNow(e); save();
   let add = 200000; if(things.length > before){ add = 0; for(let k = before; k < things.length; k++) add += things[k].max * things[k].cal * 40; }
-  banner({ who: e.n, avatar: e.a }, '🏠 ' + e.n + ' קיבל בית ב' + country(e.slot.ri).n + '! +' + fmt(add) + ' לאכול'); snd('dingdong'); flashLeft('#ff8fa8'); hud();
+  pubS(); banner({ who: e.n, avatar: e.a }, '🏠 ' + e.n + ' קיבל בית ב' + country(e.slot.ri).n + '! +' + fmt(add) + ' לאכול'); snd('dingdong'); flashLeft('#ff8fa8'); hud();
 }
 function peopleTick(now){
   const b = $('pplBtn'), left = Math.ceil((addUntil - Date.now()) / 1000);
   if(now - miniT > 250){ miniT = now; drawMini(); }
   if(now - cullT > 450){ cullT = now; for(const t of things){ if(t.eaten || t.falling) continue; const dx = t.g.position.x - P.x, dz = t.g.position.z - P.z; t.g.visible = dx * dx + dz * dz < 46000; } }
-  if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… עוד ' + left + ' שניות · כל מי שעוקב נכנס (1 לעצירה)'; }
+  if(left > 0){ b.classList.add('on'); b.textContent = '👥 מוסיפים אנשים… ' + (addUntil === Infinity ? 'כל הלייב' : left >= 120 ? 'עוד ' + Math.ceil(left / 60) + ' דקות' : 'עוד ' + left + ' שניות') + ' · כל מי שעוקב נכנס (1 לעצירה)'; }
   else if(b.classList.contains('on')){ b.classList.remove('on'); b.textContent = '👥 להוסיף אנשים: לוחצים 1'; say('⏱️ נגמרה הדקה. נכנסו ' + S.people.length + ' אנשים לעולם', 2200); }
   for(const t of peopleT){ if(t.eaten || t.g.scale.x < .99) continue; const p = t.person, dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, d = Math.hypot(dx, dz);
     if(d < 25){ const want = Math.atan2(dx, dz); let da = want - t.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); t.g.rotation.y += da * .08; }
@@ -952,10 +983,11 @@ function drawMini(){
   g.save(); g.translate(cx, cy); g.rotate(-P.yaw); g.fillStyle = '#ff3b6b'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 let miniT = 0, cullT = 0;
-function toggleAdd(){ if(Date.now() < addUntil){ addUntil = 0; peopleTick(performance.now()); } else { addUntil = Date.now() + 60000; say('👥 דקה אחת: כל מי שעוקב עכשיו מקבל בית משלו בעולם!', 2400); snd('tada'); } }
+function toggleAdd(mins){ if(Date.now() < addUntil){ addUntil = 0; peopleTick(performance.now()); return; } const m = mins == null || !Number.isFinite(+mins) ? PD : Math.max(0, Math.min(600, +mins)); addUntil = m ? Date.now() + m * 60000 : Infinity;
+  say('👥 ' + (m ? (m === 1 ? 'דקה אחת' : m + ' דקות') : 'כל הלייב') + ': כל מי שעוקב עכשיו מקבל בית משלו בעולם!', 2600); snd('tada'); }
 $('pplBtn').addEventListener('click', e => { e.stopPropagation(); toggleAdd(); e.currentTarget.blur(); });
 $('mapBtn').addEventListener('click', e => { e.stopPropagation(); openMap(); e.currentTarget.blur(); });
-addEventListener('keydown', e => { if(e.repeat) return; if(e.code === 'KeyM'){ if($('map')) $('map').remove(); else openMap(); } if(e.code === 'KeyP' || e.code === 'Digit1' || e.code === 'Numpad1' || e.key === '1') toggleAdd(); });
+addEventListener('keydown', e => { if(VIEW || e.repeat) return; if(e.code === 'KeyM'){ if($('map')) $('map').remove(); else openMap(); } if(e.code === 'KeyP' || e.code === 'Digit1' || e.code === 'Numpad1' || e.key === '1') toggleAdd(); });
 function openMap(){
   if(document.exitPointerLock) document.exitPointerLock();
   const wrap = document.createElement('div'); wrap.className = 'panel st'; wrap.id = 'map';
@@ -978,7 +1010,7 @@ function openMap(){
 
 // ---------- the live: gifts, likes and follows give bites ----------
 function avatarEl(i){ if(/^https:\/\//.test(i.avatar || '')){ const im = new Image(); im.className = 'av'; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = i.avatar; return im; } const s = document.createElement('span'); s.className = 'av'; s.textContent = i.icon || (i.who || '?').trim().slice(0, 1).toUpperCase(); return s; }
-function banner(i, line){ document.querySelectorAll('.bn').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'bn'; const tx = document.createElement('div'); tx.className = 'tx'; tx.append(Object.assign(document.createElement('b'), { textContent: i.who || 'צופה' }), Object.assign(document.createElement('small'), { textContent: line })); b.append(avatarEl(i), tx); document.body.append(b); setTimeout(() => b.remove(), 3200); }
+function banner(i, line){ pubV({ t: 'bn', i: { who: i.who, avatar: i.avatar, icon: i.icon, line: i.line }, line }); document.querySelectorAll('.bn').forEach(b => b.remove()); const b = document.createElement('div'); b.className = 'bn'; const tx = document.createElement('div'); tx.className = 'tx'; tx.append(Object.assign(document.createElement('b'), { textContent: i.who || 'צופה' }), Object.assign(document.createElement('small'), { textContent: line })); b.append(avatarEl(i), tx); document.body.append(b); setTimeout(() => b.remove(), 3200); }
 function give(n, info, e){
   n = Math.max(1, Math.round(n)); e = e || 'help';
   if(e === 'grow'){ P.bigUntil = Math.max(P.bigUntil, Date.now()) + Math.min(600, n) * 1000; snd('levelup'); banner(info, info.line + ' = ענק ל־' + n + ' שניות 🦖'); return; }
@@ -998,9 +1030,34 @@ const qs = () => `?user=${encodeURIComponent(T.user)}&topic=${T.topic}`;
 let es = null, retry = 0, lastCmd = 0;
 function listen(){ if(es) return; es = new EventSource('/sub/' + T.topic + '-gifts'); es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } onMsg(m); }; es.onerror = () => { if(es && es.readyState === EventSource.CLOSED){ es = null; clearTimeout(retry); retry = setTimeout(listen, 3000); } }; }
 function listenCtl(){ const c = new EventSource('/sub/' + T.topic + '-ctl'); c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m || !m.id || m.id <= lastCmd || Date.now() - m.id > 60000) return; lastCmd = m.id;
-  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'people') toggleAdd(); else if(m.act === 'add' || m.act === 'help') give(Math.max(1, Math.min(1e6, +m.n || 100)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, m.act); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
+  if(m.act === 'restart'){ try { localStorage.removeItem(KEY); } catch(err) {} location.reload(); } else if(m.act === 'people') toggleAdd(m.n); else if(m.act === 'add' || m.act === 'help') give(Math.max(1, Math.min(1e6, +m.n || 100)), { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, m.act); else if(m.act === 'grow') give(20, { who: 'בדיקה', icon: '🧪', line: 'בדיקה' }, 'grow'); }; }
 async function check(){ try { const s = await (await fetch('/status' + qs())).json(); const ok = s.state === 'connected', c = $('conn'); c.hidden = ok; c.textContent = s.state === 'connecting' ? '● מתחבר ללייב…' : '● לא מחובר ללייב'; if(!ok) fetch('/start' + qs()).catch(() => {}); } catch(e) {} }
-if(/^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
+function applySnap(m){
+  if(!m || typeof m !== 'object') return;
+  if(+m.w !== worldIdx){ try { sessionStorage.setItem('eatv-w', String(+m.w || 0)); } catch(e) {} location.reload(); return; }
+  Object.assign(S, { cal: +m.cal || 0, total: +m.total || 0, adj: +m.adj || 0, up: m.up || {} }); P.bigUntil = +m.bu || 0;
+  const es = new Set(m.eaten || []); S.eaten = [...es];
+  for(const t of things) if(!t.eaten && es.has(t.key)){ t.eaten = true; t.g.visible = false; }
+  for(const e of m.people || []){ if(!e || !e.slot || S.people.some(q => q.id === e.id)) continue; const ne = { id: String(e.id), n: String(e.n), a: /^https:\/\//.test(e.a || '') ? e.a : '', slot: { ri: +e.slot.ri, si: +e.slot.si }, built: false }; S.people.push(ne); if(regions.get(ne.slot.ri)) buildPersonNow(ne); }
+  const ti = toolIdx(); if(ti !== curTool){ curTool = ti; buildFork(ti); setChunk(); }
+  hud();
+}
+function applyBite(m){
+  const p = new THREE.Vector3(...m.p), n = new THREE.Vector3(...(m.n || [0, 1, 0])), r = +m.r || .2;
+  anim = { t0: performance.now(), dur: 380, hit: null, done: true }; for(let k = 0; k < 14; k++) crumbAt(p, n); snd('pop', Math.max(.2, T.sv * .6));
+  if(m.g){ dig(p, r * 1.9); return; }
+  const t = things.find(x => x.key === m.k); if(!t || t.eaten) return;
+  let best = null, bd = 1e9; for(const o of solids){ if(o.userData.t !== t || !o.visible) continue; const d = _bb.setFromObject(o).distanceToPoint(p); if(d < bd){ bd = d; best = o; } }
+  if(best) biteCore(best, p, n, r); hud();
+}
+if(VIEW && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
+  const ev = new EventSource('/sub/' + T.topic + '-eatv'); ev.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err) { return; } if(!m) return;
+    if(m.t === 'p'){ const a = String(m.q || '').split(',').map(Number); if(a.length === 7 && a.every(Number.isFinite)){ const first = !VP; VP = { x: a[0], y: a[1], z: a[2], yaw: a[3], pitch: a[4], big: a[5], crouch: a[6] }; if(first) Object.assign(P, VP); } }
+    else if(m.t === 'b' && Array.isArray(m.p)) applyBite(m);
+    else if(m.t === 'bn' && m.i) banner(m.i, String(m.line || '')); };
+  const es2 = new EventSource('/sub/' + T.topic + '-eats'); es2.onmessage = e => { try { applySnap(JSON.parse(e.data)); } catch(err) {} };
+}
+if(!VIEW && !DEMO && /^[a-z0-9._]{2,24}$/.test(T.user) && /^glowup[a-z0-9]{6,40}$/.test(T.topic)){
   listen(); listenCtl();
   fetch('/start' + qs() + '&manual=1').catch(() => {}); // opening the game is the click that connects
   setTimeout(check, 5000); setInterval(check, 15000);

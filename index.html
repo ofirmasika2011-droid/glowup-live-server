@@ -634,6 +634,9 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
 .prolock{display:grid;justify-items:center;gap:10px;text-align:center;padding:34px 20px;border-radius:22px;border:2px dashed #ffd44766;background:#ffd4470d;margin-top:10px}
 .prolock b{font-size:26px;color:#ffd447}.prolock p{margin:0;font-size:17px}
 .sbpro{font-style:normal;font-size:11px;font-weight:900;color:#2a1505;background:#ffd447;border-radius:6px;padding:1px 5px;margin-inline-start:6px}
+.eastage{position:relative;border-radius:22px;overflow:hidden;background:#cfe4f5;aspect-ratio:16/9;width:100%;max-width:860px;margin:6px auto 18px;box-shadow:0 14px 40px #0004}
+.eastage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.eabadge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;padding:4px 10px;border-radius:999px;pointer-events:none}
 .skstage{border-radius:22px;overflow:hidden;background:#cdeeff;aspect-ratio:9/16;width:min(100%,320px);margin:0 auto}
 #skCv{width:100%;height:100%;display:block}
 .skrule{display:grid;grid-template-columns:1.25fr 1fr 42px;grid-template-areas:"k a d" "e n n";gap:8px;align-items:center;margin-bottom:10px;padding:10px;border-radius:14px;border:2px solid var(--line,#28305a)}
@@ -673,7 +676,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
 
 <aside class="side" id="side" aria-label="עמודים">
   <a class="logo" href="#top"><i></i><span>GlowUp <b>Live</b></span></a>
-  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות עוקב<em class="sbpro">Pro</em></span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות<em class="sbpro">Pro</em></span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a><a href="#ski" data-side="ski"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 21 12M8 7a2 2 0 1 0 0-.01M7 12l3-3 3 2-2 4M5 17l4-2"/></svg><span>משחק עם הצופים<em class="sbpro">Pro</em></span></a><a href="#eat" data-side="eat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M15 3c-2 2-2 6 0 8v10"/></svg><span>אוכל את העולם<em class="sbpro">Pro</em></span></a><a href="#chat" data-side="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>צ'אט מוקרא</span></a></nav>
+  <nav class="sidenav"><a href="#top" data-side="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.3L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.7-.7z"/></svg><span>גלו־אפ לייב</span></a><a href="#nametag" data-side="nametag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>יצירת תג שם</span></a><a href="#effects" data-side="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg><span>אפקטים לייב</span></a><a href="#toplikes" data-side="toplikes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-4-8.3-8C2.5 9.3 4 6 7 6c1.8 0 2.9 1 3.5 2h3c.6-1 1.7-2 3.5-2 3 0 4.5 3.3 3.3 6-1.8 4-8.3 8-8.3 8z"/></svg><span>טופלייקים</span></a><a href="#alerts" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>התראות עוקב<em class="sbpro">Pro</em></span></a><a href="#jar" data-side="jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v3H8z"/><path d="M8 6c-3 2-3 4-3 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6c0-2 0-4-3-6"/></svg><span>צנצנת מתנות</span></a><a href="#subathon" data-side="subathon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>טיימר סבאתון</span></a><a href="#coinmatch" data-side="coinmatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>קרב תרומות<em class="sbpro">Pro</em></span></a><a href="#wheel" data-side="wheel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span>גלגל מזל</span></a><a href="#eat" data-side="eat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M15 3c-2 2-2 6 0 8v10"/></svg><span>משחק עם צופים<em class="sbpro">Pro</em></span></a><a href="#chat" data-side="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>צ'אט מוקרא</span></a></nav>
 </aside>
 <div class="sidedim" id="sideDim" hidden></div>
 <nav class="tabs" id="tabs" aria-label="עמודי גלו־אפ לייב">
@@ -1343,7 +1346,7 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
   </div>
 </section>
 
-<section class="band fxsec" id="ski">
+<section class="band fxsec" id="ski" hidden>
   <div class="wrap">
     <h2>משחק עם הצופים: פינגווין בסקי</h2>
     <p class="lead">את משחקת: פינגווין יורד בסקי, ורואים אותו מאחור כמו במשחק. מתחמקים מאבנים ומבובות שלג, עולים על קפיצות ועושים באוויר תרגילים (סיבוב 360, סלטה, טוויסט). הצופים מפריעים לך: מפילים עליו דגים כדי שייעצר, מגלגלים כדור שלג שמעיף אותו אחורה, או עוזרים לו קדימה. את קובעת מה עושה מה, ועל המסך כתוב לצופים בדיוק מה לעשות.</p>
@@ -1394,8 +1397,9 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
 </section>
 <section class="band fxsec" id="eat">
   <div class="wrap">
-    <h2>🍰 אוכל את העולם</h2>
-    <p class="lead">משחק מגוף ראשון: מחזיקים מזלג וחופרים באמת בכל דבר בעולם (באדמה, בכביש, בעץ, בבית) ומגלים שמבפנים הכול עוגה. אוכלים את הגזע מסביב והעץ נופל, אוכלים את הבסיס של קיר והבית קורס, ואי אפשר להיכנס לבית בלי לאכול בו חור. כל ביס נותן קלוריות, עם הקלוריות משדרגים את הגוף ופותחים כלים חזקים יותר, וכשאוכלים את כל העולם עוברים לעולם הבא. אוכלים כמה שרוצים, בלי הגבלה. העולם ענק, 9 מדינות, ונבנה ככל שמתקדמים. לוחצים 1 במקלדת (או "להוסיף אנשים") ובמשך דקה כל מי שעוקב מקבל בית משלו, בכל מקום בעולם, עם התמונה והשם שלו ודמות שעומדת ליד הבית (ואפשר לאכול גם אותם). במשחק יש גם מפה (M). <b>הצופים משנים את העולם</b>: מתנה אחת מוסיפה לו עוד מה לאכול, ומתנה אחרת עוזרת ומורידה ממנו.</p>
+    <h2>משחק עם צופים: אוכל את העולם</h2>
+    <p class="lead">משחק מגוף ראשון: מחזיקים מזלג וחופרים באמת בכל דבר בעולם (באדמה, בכביש, בעץ, בבית) ומגלים שמבפנים הכול עוגה. אוכלים את הגזע מסביב והעץ נופל, אוכלים את הבסיס של קיר והבית קורס, ואי אפשר להיכנס לבית בלי לאכול בו חור. כל ביס נותן קלוריות, עם הקלוריות משדרגים את הגוף ופותחים כלים חזקים יותר, וכשאוכלים את כל העולם עוברים לעולם הבא. אוכלים כמה שרוצים, בלי הגבלה. העולם ענק, 9 מדינות, ונבנה ככל שמתקדמים. לוחצים 1 במקלדת (או "להוסיף אנשים") ולזמן שבוחרים (או כל הלייב) כל מי שעוקב מקבל בית משלו, בכל מקום בעולם, עם התמונה והשם שלו ודמות שעומדת ליד הבית (ואפשר לאכול גם אותם). במשחק יש גם מפה (M). <b>הצופים משנים את העולם</b>: מתנה אחת מוסיפה לו עוד מה לאכול, ומתנה אחרת עוזרת ומורידה ממנו.</p>
+    <div class="eastage"><iframe id="eaPrev" title="תצוגה מקדימה: אוכל את העולם" loading="lazy" allow="autoplay" referrerpolicy="no-referrer"></iframe><span class="eabadge">▶ ככה זה נראה בלייב</span></div>
     <div class="prolock" data-prolock hidden><b>🔒 Pro</b><p class="plmsg">הדף הזה זמין רק במנוי Pro.</p><button class="btn" type="button" data-proup>שדרוג ל־Pro</button></div>
     <div class="fxgrid">
       <div class="fxbox">
@@ -1409,12 +1413,18 @@ a.fxlivebtn.lim{background:#4a4f66!important;color:#e6e8f2!important;cursor:not-
       <div class="fxbox">
         <h3>משחקים</h3>
         <div class="row"><a class="fxlivebtn" id="eaOpen" target="_blank" rel="noopener">▶ פתיחת המשחק</a></div>
+        <h3>אפשרות 1: קישור ל־LIVE Studio (אנכי 1080×1920)</h3>
+        <div class="fxlink"><input type="text" id="eaVLink" readonly aria-label="קישור ל־LIVE Studio"><button class="btn dark" type="button" id="eaVCopy">העתקה</button></div>
+        <p class="hint">מתאים בול ללייב כמו במשחק עם הצופים: משחקים בחלון המשחק, ומה שעושים מופיע בקישור הזה בלייב.</p>
+        <h3>אפשרות 2: הגודל הרגיל (לכידת חלון)</h3>
         <div class="fxlink"><input type="text" id="eaLink" readonly aria-label="קישור למשחק"><button class="btn dark" type="button" id="eaCopy">העתקה</button></div>
-        <div class="row"><button class="btn alt" type="button" id="eaTest">+100 לעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestH">−100 מהעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestG">ענק לבדיקה</button><button class="btn alt" type="button" id="eaPpl">👥 להוסיף אנשים לדקה</button><button class="btn alt" type="button" id="eaReset">עולם חדש מההתחלה</button></div>
+        <label for="eaPd">כשמתחילים להוסיף אנשים (כפתור, או 1 במקלדת), לכמה זמן?<select id="eaPd"><option value="1">דקה אחת</option><option value="2">2 דקות</option><option value="5">5 דקות</option><option value="10">10 דקות</option><option value="30">חצי שעה</option><option value="0">כל הלייב (עד שלוחצים שוב)</option></select></label>
+        <div class="row"><button class="btn alt" type="button" id="eaTest">+100 לעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestH">−100 מהעולם לבדיקה</button><button class="btn alt" type="button" id="eaTestG">ענק לבדיקה</button><button class="btn alt" type="button" id="eaPpl">👥 להתחיל להוסיף אנשים</button><button class="btn alt" type="button" id="eaReset">עולם חדש מההתחלה</button></div>
         <p class="hint" id="eaMsg" role="status"></p>
         <ol class="fxsteps">
-          <li>לוחצים <b>פתיחת המשחק</b>. הוא נפתח בחלון משלו ומתחבר ללייב לבד (זה נספר כלחיצה על "חיבור ללייב").</li>
-          <li>ב־TikTok LIVE Studio מוסיפים מקור <b>לכידת חלון</b> (Window capture) ובוחרים את חלון המשחק. F במשחק = מסך מלא.</li>
+          <li>לוחצים <b>פתיחת המשחק</b>. הוא נפתח בחלון משלו ומתחבר ללייב לבד (זה נספר כלחיצה על "חיבור ללייב"). החלון צריך להישאר פתוח בזמן הלייב.</li>
+          <li><b>אפשרות 1 (אנכי):</b> ב־TikTok LIVE Studio לוחצים <b>הוספת מקור</b> ← <b>קישור</b> (Link), מדביקים את הקישור של אפשרות 1 ומדליקים <b>רזולוציה מותאמת אישית</b>: <b>1080</b> ברוחב ו־<b>1920</b> בגובה. משחקים בחלון המשחק, והלייב מראה בדיוק את מה שעושים.</li>
+          <li><b>אפשרות 2 (רגיל):</b> ב־TikTok LIVE Studio מוסיפים מקור <b>לכידת חלון</b> (Window capture) ובוחרים את חלון המשחק, כמו קודם. F במשחק = מסך מלא.</li>
           <li>משחקים עם העכבר והמקלדת: עכבר מסתכל לכל הכיוונים, W A S D הולכים, קליק או E = ביס, U = שדרוגים.</li>
           <li>ההתקדמות נשמרת במחשב, אז אפשר לסגור ולהמשיך מחר מאותו מקום.</li>
         </ol>
@@ -2311,7 +2321,7 @@ sideEl.addEventListener('click', e => {
   sideOpen(false);
 });
 // ---------- Pages: one section at a time ----------
-const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','toplikes','alerts','jar','subathon','coinmatch','wheel','ski','eat','chat'];
+const VIEWS = ['top','signup','plans','collection','studio','nametag','effects','toplikes','alerts','jar','subathon','coinmatch','wheel','eat','chat'];
 VIEWS.forEach(v => $(v).classList.add('pg'));
 const tabLinks = [...document.querySelectorAll('#tabs [data-v]')];
 let curView = null;
@@ -3831,7 +3841,9 @@ function skCtl(act, msg){
 $('skRestart').addEventListener('click', () => skCtl('restart', 'המשחק בלייב התחיל מההתחלה.'));
 $('skPause').addEventListener('click', () => skCtl('pause', 'הפינגווין עצר.'));
 $('skResume').addEventListener('click', () => skCtl('resume', 'הפינגווין ממשיך.'));
-addEventListener('hashchange', () => { if(location.hash === '#ski') skDraw(); });
+addEventListener('hashchange', () => { if(location.hash === '#ski') skDraw(); eaPrev(); });
+function eaPrev(){ const f = $('eaPrev'); if(!f) return; const want = location.hash === '#eat'; if(want && !f.src) f.src = ((IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin) + '/eat?demo=1&q=0'; else if(!want && f.src){ f.removeAttribute('src'); } }
+setTimeout(eaPrev, 300);
 addEventListener('glowup-snd', skDraw);
 skDraw();
 }
@@ -3868,13 +3880,13 @@ fcDraw();
 // ---------- Eat the world (first person game) ----------
 {
 const EABASE = (IN_CLAUDE || OFFLINE) ? 'https://glowup-live-server.onrender.com' : location.origin;
-const ea = st.ea = Object.assign({ topic:'', rp:true, rules:[{ k:'g', a:'Rose', n:100, e:'add' }, { k:'g', a:'Finger Heart', n:300, e:'help' }, { k:'l', a:'100', n:50, e:'help' }, { k:'f', a:'', n:100, e:'help' }] }, st.ea || {});
+const ea = st.ea = Object.assign({ topic:'', rp:true, pd:1, rules:[{ k:'g', a:'Rose', n:100, e:'add' }, { k:'g', a:'Finger Heart', n:300, e:'help' }, { k:'l', a:'100', n:50, e:'help' }, { k:'f', a:'', n:100, e:'help' }] }, st.ea || {});
 if(!ea.v2){ ea.v2 = 1; ea.rules = [{ k:'g', a:'Rose', n:100, e:'add' }, { k:'g', a:'Finger Heart', n:300, e:'help' }, { k:'l', a:'100', n:50, e:'help' }, { k:'f', a:'', n:100, e:'help' }]; }
 const EAEFF = { add:'מוסיף לעולם (עוד לאכול)', help:'עוזר ומוריד מהעולם', grow:'מגדיל את השחקן לענק' }, EAUNIT = { add:'קלוריות', help:'קלוריות', grow:'שניות' };
 ea.rules.forEach(r => { if(!EAEFF[r.e]) r.e = 'help'; });
 if(!/^glowup[a-z0-9]{6,40}$/.test(ea.topic)){ const a = new Uint8Array(9); crypto.getRandomValues(a); ea.topic = 'glowupea' + Array.from(a, b => (b % 36).toString(36)).join(''); persist(); }
 const eaUrl = () => { if(!st.user || !pro()) return ''; const p = proLink(new URLSearchParams({ show:'1', u:st.user.handle.toLowerCase(), t:ea.topic }));
-  if(!ea.rp) p.set('rp', '0'); if(ea.hq === false) p.set('q', '0');
+  if(!ea.rp) p.set('rp', '0'); if(ea.hq === false) p.set('q', '0'); p.set('pd', String(ea.pd ?? 1));
   p.set('r', ea.rules.map(r => [r.k, r.a || '', r.n, r.k === 'g' ? GIFT_HE(r.a) : '', r.e || 'help'].join('~')).join('|')); sndSet(p); return EABASE + '/eat?' + p; };
 function eaRows(){
   const box = $('eaRules'); box.textContent = '';
@@ -3899,19 +3911,21 @@ function eaRows(){
   $('eaAdd').disabled = ea.rules.length >= 24;
 }
 function eaDraw(){
-  $('eaRp').checked = ea.rp; $('eaHq').checked = ea.hq !== false;
-  const u = eaUrl(), o = $('eaOpen'); $('eaLink').value = u; if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
+  $('eaRp').checked = ea.rp; $('eaHq').checked = ea.hq !== false; $('eaPd').value = String(ea.pd ?? 1);
+  const u = eaUrl(), o = $('eaOpen'); $('eaLink').value = u; $('eaVLink').value = u ? u.replace('show=1', 'view=1') : ''; if(u) o.href = u; else o.removeAttribute('href'); o.setAttribute('aria-disabled', u ? 'false' : 'true');
   $('eaMsg').textContent = st.user ? '' : 'קודם מתחברים עם שם המשתמש בטיקטוק (בעמוד ההרשמה), והמשחק ייפתח.';
 }
 const eaCtl = (act, n, msg) => { fetch(EABASE + '/pub/' + ea.topic + '-ctl', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: Date.now() + Math.random(), act, n }) }).then(() => { $('eaMsg').textContent = msg; }).catch(() => { $('eaMsg').textContent = 'לא הצלחתי להגיע למשחק. בודקים שהוא פתוח.'; }); };
 $('eaRp').addEventListener('change', () => { ea.rp = $('eaRp').checked; persist(); eaDraw(); });
+$('eaPd').addEventListener('change', () => { ea.pd = +$('eaPd').value; persist(); eaDraw(); });
 $('eaHq').addEventListener('change', () => { ea.hq = $('eaHq').checked; persist(); eaDraw(); });
 $('eaAdd').addEventListener('click', () => { ea.rules.push({ k:'g', a:'Rose', n:100, e:'help' }); persist(); eaRows(); eaDraw(); });
 $('eaTest').addEventListener('click', () => eaCtl('add', 100, 'נוספו 100 קלוריות לעולם.'));
 $('eaTestH').addEventListener('click', () => eaCtl('help', 100, 'ירדו 100 קלוריות מהעולם.'));
 $('eaTestG').addEventListener('click', () => eaCtl('grow', 20, 'השחקן הפך לענק ל־20 שניות.'));
-$('eaPpl').addEventListener('click', () => eaCtl('people', 0, 'במשך דקה, כל מי שעוקב מקבל בית משלו במשחק עם התמונה והשם שלו.'));
+$('eaPpl').addEventListener('click', () => { const m = ea.pd ?? 1; eaCtl('people', m, (m ? 'במשך ' + (m === 1 ? 'דקה' : m + ' דקות') : 'עד שלוחצים שוב') + ', כל מי שעוקב מקבל בית משלו במשחק עם התמונה והשם שלו.'); });
 $('eaReset').addEventListener('click', () => { if(!confirm('להתחיל את העולם מההתחלה? כל הקלוריות והשדרוגים במשחק יימחקו.')) return; eaCtl('restart', 0, 'המשחק התחיל מחדש.'); });
+$('eaVCopy').addEventListener('click', async () => { const u = $('eaVLink').value; if(!u){ eaDraw(); return; } try { await navigator.clipboard.writeText(u); $('eaMsg').textContent = 'הקישור האנכי הועתק. מדביקים אותו ב־TikTok LIVE Studio כמקור "קישור" ב־1080×1920.'; } catch(e) { $('eaVLink').select(); $('eaMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; } });
 $('eaCopy').addEventListener('click', async () => { const u = eaUrl(); if(!u){ eaDraw(); return; } try { await navigator.clipboard.writeText(u); $('eaMsg').textContent = 'הקישור הועתק. פותחים אותו בדפדפן.'; } catch(e) { $('eaLink').select(); $('eaMsg').textContent = 'ההעתקה נחסמה. הקישור מסומן, העתיקו אותו ידנית.'; } });
 addEventListener('hashchange', () => { if(location.hash === '#eat') eaDraw(); });
 addEventListener('glowup-snd', eaDraw); addEventListener('glowup-user', eaDraw);
