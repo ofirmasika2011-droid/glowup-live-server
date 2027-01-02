@@ -141,25 +141,25 @@ if(Q.get('rp') === '0') $('rules').hidden = true;
 // ---------- tools and upgrades ----------
 const TOOLS = [
   { e:'🍴', name:'מזלג קינוחים', at:0, pow:1, size:0.34, kind:'fork', m:'steel' },
-  { e:'🥄', name:'כפית', at:300, pow:1.4, size:0.41, kind:'spoon', m:'steel' },
-  { e:'🥄', name:'כף', at:600, pow:1.9, size:0.47, kind:'spoon', m:'steel' },
-  { e:'🔪', name:'סכין עוגה', at:1200, pow:2.6, size:0.54, kind:'knife', m:'steel' },
-  { e:'🍴', name:'מזלג גדול', at:2400, pow:3.6, size:0.6, kind:'fork', m:'steel' },
-  { e:'🍰', name:'מרית עוגה', at:4800, pow:5.0, size:0.67, kind:'spatula', m:'steel' },
-  { e:'🥣', name:'מצקת', at:9600, pow:6.9, size:0.74, kind:'ladle', m:'steel' },
-  { e:'🍦', name:'כף גלידה', at:19200, pow:9.5, size:0.8, kind:'spoon', m:'pink' },
-  { e:'🍳', name:'מחבת', at:38400, pow:13.2, size:0.87, kind:'pan', m:'dark' },
-  { e:'🍽️', name:'מגש עוגה', at:76800, pow:18.2, size:0.93, kind:'tray', m:'steel' },
-  { e:'🍴', name:'מזלג זהב', at:153600, pow:25.0, size:1.0, kind:'fork', m:'gold' },
-  { e:'🥄', name:'כף זהב', at:307200, pow:34.6, size:1.07, kind:'spoon', m:'gold' },
-  { e:'⛏️', name:'את חפירה', at:614400, pow:47.7, size:1.13, kind:'shovel', m:'steel' },
-  { e:'🔱', name:'קלשון', at:1228800, pow:65.8, size:1.2, kind:'trident', m:'steel' },
-  { e:'🪄', name:'מזלג קסם', at:2457600, pow:90.8, size:1.26, kind:'fork', m:'magic' },
-  { e:'💎', name:'מזלג יהלום', at:4915200, pow:125.4, size:1.33, kind:'fork', m:'diamond' },
-  { e:'💎', name:'את יהלום', at:9830400, pow:173.0, size:1.4, kind:'shovel', m:'diamond' },
-  { e:'🔥', name:'קלשון אש', at:19660800, pow:238.8, size:1.46, kind:'trident', m:'fire' },
-  { e:'🐉', name:'מזלג דרקון', at:39321600, pow:329.5, size:1.53, kind:'trident', m:'gold' },
-  { e:'👑', name:'מזלג המלך', at:78643200, pow:454.7, size:1.59, kind:'fork', m:'rainbow' }
+  { e:'🥄', name:'כפית', at:500, pow:1.4, size:0.41, kind:'spoon', m:'steel' },
+  { e:'🥄', name:'כף', at:800, pow:1.9, size:0.47, kind:'spoon', m:'steel' },
+  { e:'🔪', name:'סכין עוגה', at:1300, pow:2.6, size:0.54, kind:'knife', m:'steel' },
+  { e:'🍴', name:'מזלג גדול', at:2100, pow:3.6, size:0.6, kind:'fork', m:'steel' },
+  { e:'🍰', name:'מרית עוגה', at:3400, pow:5.0, size:0.67, kind:'spatula', m:'steel' },
+  { e:'🥣', name:'מצקת', at:5600, pow:6.9, size:0.74, kind:'ladle', m:'steel' },
+  { e:'🍦', name:'כף גלידה', at:9000, pow:9.5, size:0.8, kind:'spoon', m:'pink' },
+  { e:'🍳', name:'מחבת', at:14600, pow:13.2, size:0.87, kind:'pan', m:'dark' },
+  { e:'🍽️', name:'מגש עוגה', at:23700, pow:18.2, size:0.93, kind:'tray', m:'steel' },
+  { e:'🍴', name:'מזלג זהב', at:38400, pow:25.0, size:1.0, kind:'fork', m:'gold' },
+  { e:'🥄', name:'כף זהב', at:62200, pow:34.6, size:1.07, kind:'spoon', m:'gold' },
+  { e:'⛏️', name:'את חפירה', at:100800, pow:47.7, size:1.13, kind:'shovel', m:'steel' },
+  { e:'🔱', name:'קלשון', at:163400, pow:65.8, size:1.2, kind:'trident', m:'steel' },
+  { e:'🪄', name:'מזלג קסם', at:264600, pow:90.8, size:1.26, kind:'fork', m:'magic' },
+  { e:'💎', name:'מזלג יהלום', at:428700, pow:125.4, size:1.33, kind:'fork', m:'diamond' },
+  { e:'💎', name:'את יהלום', at:694500, pow:173.0, size:1.4, kind:'shovel', m:'diamond' },
+  { e:'🔥', name:'קלשון אש', at:1125100, pow:238.8, size:1.46, kind:'trident', m:'fire' },
+  { e:'🐉', name:'מזלג דרקון', at:1822700, pow:329.5, size:1.53, kind:'trident', m:'gold' },
+  { e:'👑', name:'מזלג המלך', at:2952800, pow:454.7, size:1.59, kind:'fork', m:'rainbow' }
 ];
 const UPS = [
   { k:'jaw',   e:'🦷', name:'לסת',       d:'כל ביס לוקח חתיכה גדולה יותר', base:60 },
@@ -261,7 +261,16 @@ function spongeTex(kind){
   }, [1, 1]);
 }
 // real cake: sponge with little holes, cream layers and a line of jam, drawn on the graphics card by height
-const CK = { tex: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for(let i = 0; i < 2600; i++){ const v = 205 + Math.random() * 50 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.6, 0, 7); g.fill(); } for(let i = 0; i < 650; i++){ g.fillStyle = `rgba(60,30,10,${.12 + Math.random() * .16})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, .7 + Math.random() * 1.7, 0, 7); g.fill(); } }, [1, 1]),
+const CK = { tex: canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, w, h);
+    const img = g.getImageData(0, 0, w, h), d = img.data; for(let k = 0; k < d.length; k += 4){ const v = 222 + (Math.random() - .5) * 34; d[k] = d[k + 1] = d[k + 2] = v; } g.putImageData(img, 0, 0);
+    const hole = (x, y, r, e) => { const a = Math.random() * Math.PI; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, e);
+      g.fillStyle = 'rgba(70,45,15,.55)'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+      g.fillStyle = 'rgba(40,25,8,.35)'; g.beginPath(); g.arc(0, -r * .25, r * .7, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(.8, r * .35); g.beginPath(); g.arc(0, 0, r * 1.05, .25, Math.PI - .25); g.stroke(); g.restore(); };
+    for(let k = 0; k < 5200; k++){ const x = Math.random() * w, y = Math.random() * h; for(const [dx, dy] of [[0, 0], [w, 0], [0, h], [-w, 0], [0, -h]]) if(x + dx > -12 && x + dx < w + 12 && y + dy > -12 && y + dy < h + 12) hole(x + dx, y + dy, .7 + Math.random() ** 2 * 3.2, .55 + Math.random() * .45); }
+    for(let k = 0; k < 90; k++) hole(Math.random() * w, Math.random() * h, 4 + Math.random() * 4, .6 + Math.random() * .3);
+  }, [1, 1]),
   body: new THREE.Color(), body2: new THREE.Color(), cream: new THREE.Color(), jam: new THREE.Color(), crumb: new THREE.Color() };
 function cakeShader(m, ground){
   m.onBeforeCompile = sh => {
@@ -270,12 +279,12 @@ function cakeShader(m, ground){
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D uSp; uniform vec3 uBody; uniform vec3 uBody2; uniform vec3 uCream; uniform vec3 uJam; uniform vec3 uCrumb;')
       .replace('#include <map_fragment>', `
         vec3 bw = pow(abs(normalize(vWN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-5);
-        vec3 tx = texture2D(uSp, vWP.zy * 1.15).rgb * bw.x + texture2D(uSp, vWP.xz * 1.15).rgb * bw.y + texture2D(uSp, vWP.xy * 1.15).rgb * bw.z;
+        vec3 tx = texture2D(uSp, vWP.zy * 1.6).rgb * bw.x + texture2D(uSp, vWP.xz * 1.6).rgb * bw.y + texture2D(uSp, vWP.xy * 1.6).rgb * bw.z;
         float yy = ${ground ? '-vWP.y' : 'vWP.y'} + sin(vWP.x * 2.3) * .03 + sin(vWP.z * 1.9 + vWP.x) * .03;
         // layer cake like a real slice: thick golden sponge, a thin dark filling line between layers
         float b = fract(yy / 0.55);
         float streak = .93 + .07 * sin(vWP.x * 70.0 + vWP.z * 63.0 + sin(vWP.y * 9.0) * 2.0);
-        vec3 cakeCol = mix(uBody, uBody2, smoothstep(.1, 1.0, b)) * (.68 + tx * .36) * streak;
+        vec3 cakeCol = mix(uBody, uBody2, smoothstep(.1, 1.0, b)) * (.42 + tx * .66) * streak;
         float fill = 1.0 - smoothstep(.035, .06, b);
         cakeCol = mix(cakeCol, uJam * (.75 + tx.r * .25), fill);
         cakeCol = mix(cakeCol, cakeCol * .82, smoothstep(.06, .1, b) * (1.0 - smoothstep(.1, .16, b)));
@@ -298,8 +307,8 @@ function cleanGeo(g){
   n.needsUpdate = true; return g;
 }
 const CSG = new Evaluator(); CSG.attributes = ['position', 'uv', 'normal']; CSG.useGroups = true;
-const biteBall = new THREE.IcosahedronGeometry(1, 2);
-{ const a = biteBall.attributes.position, uv = biteBall.attributes.uv; for(let i = 0; i < a.count; i++) uv.setXY(i, (a.getX(i) + a.getZ(i)) * .6, a.getY(i) * .8); }
+const biteBall = (() => { let g = new THREE.IcosahedronGeometry(1, 3); g.deleteAttribute('normal'); g = mergeVertices(g); return g; })();
+{ const a = biteBall.attributes.position, uv = biteBall.attributes.uv; if(uv) for(let i = 0; i < a.count; i++) uv.setXY(i, (a.getX(i) + a.getZ(i)) * .6, a.getY(i) * .8); }
 { const a = biteBall.attributes.position, v = new THREE.Vector3(); for(let i = 0; i < a.count; i++){ v.fromBufferAttribute(a, i); const k = 1 + (Math.sin(v.x * 7.1) + Math.sin(v.y * 6.3 + 1) + Math.sin(v.z * 8.7 + 2)) * .06; a.setXYZ(i, v.x * k, v.y * k, v.z * k); } biteBall.computeVertexNormals(); }
 const cutBox = new THREE.BoxGeometry(1, 1, 1);
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _bb = new THREE.Box3();
@@ -773,9 +782,10 @@ function impact(h){
   biteCore(m, h.point, n, r);
   pubV({ t: 'b', p: [h.point.x, h.point.y, h.point.z], n: [n.x, n.y, n.z], r, k: t ? t.key : null, g: m.userData.ground ? 1 : 0 });
   const base = t ? t.cal : 1;
-  const gain = Math.max(1, Math.round(base * pow * (1 + lv('palate') * .35)));
+  const gain = Math.max(1, Math.round(base * (1 + (pow - 1) * .35) * (1 + lv('palate') * .25)));
   S.cal += gain; S.total += gain;
   if(S.adj > 0) S.adj = Math.max(0, S.adj - Math.round(base * pow * 10));
+  S.grow = Math.min(4, (S.grow || 0) + .0025);
   popText('+' + fmt(gain) + ' קלוריות'); snd('pop', Math.max(.2, T.sv * .6));
   const ti = toolIdx(); if(ti !== curTool){ curTool = ti; buildFork(ti); setChunk(); newTool(); }
   save(); hud();
@@ -784,7 +794,7 @@ let curTool = toolIdx();
 const gone = [];
 function eatWhole(t){
   t.eaten = true; delete S.hurt[t.key]; S.eaten.push(t.key);
-  const bonus = Math.round(t.max * t.cal * 2); S.cal += bonus; S.total += bonus;
+  const bonus = Math.round(Math.min(t.cal * 60, t.max * t.cal * .12)); S.cal += bonus; S.total += bonus;
   say('😋 אכלת ' + t.name + '! +' + fmt(bonus), 1400); snd('magic');
   gone.push({ t, t0: performance.now(), from: t.g.position.clone(), s: t.g.scale.x });
   root.children.forEach(o => { if(o.isGroup && o.children.some(c => c.userData.t === t)) gone.push({ t: { g: o }, t0: performance.now(), from: o.position.clone(), s: 1 }); });
@@ -893,7 +903,7 @@ function frame(){
   P.x = Math.max(-HALF + 6, Math.min(HALF - 6, P.x)); P.z = Math.max(-HALF + 6, Math.min(HALF - 6, P.z));
   if(keys.Space && P.ground && !panel){ P.vy = 5.5; P.ground = false; }
   if(!VIEW){ P.vy -= 16 * dt; P.y += P.vy * dt; } if(!VIEW){ const fl = groundH(P.x, P.z); if(P.y <= fl){ P.y = fl; P.vy = 0; P.ground = true; } else if(P.y > fl + .05 && P.vy <= 0 && P.ground && P.y - fl < .3){ P.y = fl; } else if(P.y > fl + .3) P.ground = false; }
-  if(!VIEW) P.big += ((P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
+  if(!VIEW) P.big += ((1 + (S.grow || 0)) * (P.bigUntil > Date.now() ? 3.2 : 1) - P.big) * Math.min(1, dt * 2.5);
   if(!VIEW && now - poseT > 100){ poseT = now; const q = [P.x, P.y, P.z, P.yaw, P.pitch, P.big, P.crouch].map(v => Math.round(v * 1000) / 1000).join(','); if(q !== poseQ){ poseQ = q; pubV({ t: 'p', q }); } }
   if(!VIEW && now - snapT > 2500){ snapT = now; pubS(); }
   { const gi = $('giant'), left = Math.ceil((P.bigUntil - Date.now()) / 1000); gi.hidden = left <= 0; if(left > 0) gi.textContent = '🦖 ענק! עוד ' + left + ' שניות · ביס ×3'; }
