@@ -255,22 +255,24 @@ function spongeTex(kind){
 }
 // real cake: sponge with little holes, cream layers and a line of jam, drawn on the graphics card by height
 const CK = { tex: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for(let i = 0; i < 2600; i++){ const v = 205 + Math.random() * 50 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.6, 0, 7); g.fill(); } for(let i = 0; i < 650; i++){ g.fillStyle = `rgba(60,30,10,${.12 + Math.random() * .16})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, .7 + Math.random() * 1.7, 0, 7); g.fill(); } }, [1, 1]),
-  body: new THREE.Color(), cream: new THREE.Color(), jam: new THREE.Color(), crumb: new THREE.Color() };
+  body: new THREE.Color(), body2: new THREE.Color(), cream: new THREE.Color(), jam: new THREE.Color(), crumb: new THREE.Color() };
 function cakeShader(m, ground){
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uSp: { value: CK.tex }, uBody: { value: CK.body }, uCream: { value: CK.cream }, uJam: { value: CK.jam }, uCrumb: { value: CK.crumb } });
+    Object.assign(sh.uniforms, { uSp: { value: CK.tex }, uBody: { value: CK.body }, uBody2: { value: CK.body2 }, uCream: { value: CK.cream }, uJam: { value: CK.jam }, uCrumb: { value: CK.crumb } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D uSp; uniform vec3 uBody; uniform vec3 uCream; uniform vec3 uJam; uniform vec3 uCrumb;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D uSp; uniform vec3 uBody; uniform vec3 uBody2; uniform vec3 uCream; uniform vec3 uJam; uniform vec3 uCrumb;')
       .replace('#include <map_fragment>', `
         vec3 bw = pow(abs(normalize(vWN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-5);
         vec3 tx = texture2D(uSp, vWP.zy * 1.15).rgb * bw.x + texture2D(uSp, vWP.xz * 1.15).rgb * bw.y + texture2D(uSp, vWP.xy * 1.15).rgb * bw.z;
         float yy = ${ground ? '-vWP.y' : 'vWP.y'} + sin(vWP.x * 2.3) * .03 + sin(vWP.z * 1.9 + vWP.x) * .03;
-        float b = fract(yy / 0.62);
-        vec3 cakeCol = uBody * tx;
-        float cream = smoothstep(0.0, .025, b) * (1.0 - smoothstep(.14, .165, b));
-        float jam = smoothstep(.46, .475, b) * (1.0 - smoothstep(.505, .52, b));
-        cakeCol = mix(cakeCol, uCream * (.93 + tx.r * .07), cream);
-        cakeCol = mix(cakeCol, uJam * (.8 + tx.r * .2), jam);
+        float b = fract(yy / 0.5), li = floor(yy / 0.5);
+        vec3 cakeCol = (mod(li, 2.0) < 1.0 ? uBody : uBody2) * (.82 + tx * .22);
+        float wav = sin(vWP.x * 9.0 + vWP.z * 7.0) * .025 + sin(vWP.z * 13.0 - vWP.x * 5.0) * .015;
+        float cream = smoothstep(0.0, .02, b) * (1.0 - smoothstep(.24 + wav, .26 + wav, b));
+        float jam = smoothstep(.26 + wav, .275 + wav, b) * (1.0 - smoothstep(.31 + wav, .325 + wav, b));
+        float fluff = .94 + .06 * sin(vWP.x * 40.0) * sin(vWP.y * 38.0) * sin(vWP.z * 42.0);
+        cakeCol = mix(cakeCol, uCream * fluff, cream);
+        cakeCol = mix(cakeCol, uJam * (.85 + tx.r * .15), jam);
         ${ground ? 'cakeCol = mix(uCrumb * tx, cakeCol, smoothstep(.015, .07, -vWP.y));' : ''}
         diffuseColor.rgb *= cakeCol;`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = cakeCol * ' + (ground ? '.16' : '.26') + ';');
@@ -579,7 +581,7 @@ function buildWorld(i){
   const walkT = canvasTex(256, 256, (g, w, h) => { noisy(W.walk, .07, 900)(g, w, h); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; for(let y = 0; y < h; y += 64){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, [1, 102]);
   const gm = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 800, HALF * 2 + 800), new THREE.MeshStandardMaterial({ map: grassT, roughness: .95, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc })); gm.rotation.x = -Math.PI / 2; gm.receiveShadow = true; gm.userData.ground = 'דשא'; root.add(gm); solids.push(gm); ground.push(gm);
   WT = { roadT, walkT };
-  { const st = W.cake === 'straw'; CK.body.set(st ? '#f7b3c4' : '#c08450'); CK.cream.set(st ? '#fffafc' : '#fff4e2'); CK.jam.set(st ? '#e0475f' : '#c0283a'); CK.crumb.set(st ? '#eaa0b5' : '#8a5a33'); } patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
+  { const st = W.cake === 'straw'; CK.body.set(st ? '#f7b3c4' : '#f2c27c'); CK.body2.set(st ? '#fde3b0' : '#6e3b1e'); CK.cream.set(st ? '#ffffff' : '#fffdf6'); CK.jam.set(st ? '#e0475f' : '#d8283f'); CK.crumb.set(st ? '#eaa0b5' : '#8a5a33'); } patches.forEach(pp => { root.remove(pp.mesh, pp.mask); }); patches.clear();
   cakeMats = [new THREE.MeshStandardMaterial({ map: cakeTex(W.cake), transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .9 })];
   buildRegion(4);
 }
