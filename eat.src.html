@@ -463,6 +463,7 @@ function wuv(o, tile, roof){ const g = o.geometry, p = g.attributes.position, n 
 const blobG = [0, 1, 2].map(seed => { let g = new THREE.IcosahedronGeometry(1, 4); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g); const sph = g.attributes.position; { const uv = new Float32Array(sph.count * 2); for(let i = 0; i < sph.count; i++){ uv[i * 2] = Math.atan2(sph.getZ(i), sph.getX(i)) / 6.283 + .5; uv[i * 2 + 1] = sph.getY(i) * .5 + .5; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); } const a = g.attributes.position, v = new THREE.Vector3(); for(let i = 0; i < a.count; i++){ v.fromBufferAttribute(a, i); const k = 1 + Math.sin(v.x * 5 + seed * 2) * .06 + Math.sin(v.y * 6.5 + seed) * .06 + Math.sin(v.z * 7.3 + seed * 3) * .05 + (v.y < -.4 ? (v.y + .4) * .35 : 0); a.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; });
 const blob = (r, m, x, y, z, sy) => { const o = new THREE.Mesh(blobG[Math.floor(rand() * 3)], m); o.scale.set(r, r * (sy || .9), r); o.rotation.y = rand() * 6; o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const leafT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, w, h); for(let i = 0; i < 900; i++){ const v = 150 + Math.random() * 105 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.save(); g.translate(Math.random() * w, Math.random() * h); g.rotate(Math.random() * 6.3); g.beginPath(); g.ellipse(0, 0, 9, 4.5, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(-8, -.5, 16, 1); g.restore(); } }, [4, 3]);
+const keepM = o => { o.userData.keep = true; return o; };
 const leafMats = () => W.trees === 'lolly' ? [mat('#c3f0ca')] : ['#4f9a36', '#5fae3f', '#438a30', '#6bb847'].map(c => TM['leaf' + c] || (TM['leaf' + c] = new THREE.MeshStandardMaterial({ color: c, map: leafT, roughness: .8, envMapIntensity: .35 })));
 let rnd = 1; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647; const pick = a => a[Math.floor(rand() * a.length)];
 const root = new THREE.Group(); scene.add(root);
@@ -542,21 +543,34 @@ function tree(x, z){
   const st = cyl(.26 * s, .42 * s, 3.4 * s, texMat('bark', '#8c6446'), 0, 1.7 * s, 0, 14); st.userData.keep = true; g.add(st);
   for(const a of [0, 2.1, 4.2]){ const b = cyl(.07 * s, .14 * s, 1.6 * s, texMat('bark', '#8c6446'), Math.cos(a) * .45 * s, 3.2 * s, Math.sin(a) * .45 * s, 8); b.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7); g.add(b); }
   const leaf = leafMats();
-  g.add(blob(1.9 * s, leaf[0], 0, 4.6 * s, 0));
-  for(let k = 0; k < 7; k++){ const a = k / 7 * 6.28 + rand(), rr = (1 + rand() * .5) * s; g.add(blob((1.05 + rand() * .45) * s, leaf[k % leaf.length], Math.cos(a) * rr, (3.9 + rand() * 1.6) * s, Math.sin(a) * rr)); }
-  g.add(blob(1.2 * s, leaf[1 % leaf.length], 0, 5.9 * s, 0));
+  g.add(keepM(blob(1.9 * s, leaf[0], 0, 4.6 * s, 0)));
+  for(let k = 0; k < 7; k++){ const a = k / 7 * 6.28 + rand(), rr = (1 + rand() * .5) * s; g.add(keepM(blob((1.05 + rand() * .45) * s, leaf[k % leaf.length], Math.cos(a) * rr, (3.9 + rand() * 1.6) * s, Math.sin(a) * rr))); }
+  g.add(keepM(blob(1.2 * s, leaf[1 % leaf.length], 0, 5.9 * s, 0)));
   return stem(thing(g, 'עץ', 14, 4, x, z, { r: .6 * s }), st, .28 * s, .4 * s);
 }
-function bush(x, z){ const g = new THREE.Group(), L = leafMats(); for(let k = 0; k < 4; k++) g.add(blob(.55 + rand() * .35, L[k % L.length], (rand() - .5) * 1.5, .55 + rand() * .2, (rand() - .5) * .8, .85)); return thing(g, 'שיח', 4, 3, x, z, { r: .8 }); }
+function bush(x, z){ const g = new THREE.Group(), L = leafMats(); for(let k = 0; k < 4; k++) g.add(keepM(blob(.55 + rand() * .35, L[k % L.length], (rand() - .5) * 1.5, .55 + rand() * .2, (rand() - .5) * .8, .85))); return thing(g, 'שיח', 4, 3, x, z, { r: .8 }); }
+// a real car shape: one smooth closed body (so a bite shows cake, never a see-through hole)
+const carShape = (() => { const sh = new THREE.Shape();
+  sh.moveTo(-2.1, .32); sh.lineTo(2.05, .32); sh.quadraticCurveTo(2.25, .34, 2.25, .6); sh.quadraticCurveTo(2.24, .86, 1.95, .92);
+  sh.lineTo(1.05, 1.02); sh.quadraticCurveTo(.75, 1.06, .55, 1.3); sh.lineTo(.25, 1.56); sh.quadraticCurveTo(.15, 1.62, -.1, 1.62); sh.lineTo(-.95, 1.62);
+  sh.quadraticCurveTo(-1.15, 1.61, -1.3, 1.45); sh.lineTo(-1.75, 1.05); sh.quadraticCurveTo(-2.2, 1.0, -2.24, .78); sh.quadraticCurveTo(-2.26, .4, -2.1, .32); return sh; })();
+const carGeo = (() => { const g = new THREE.ExtrudeGeometry(carShape, { depth: 1.62, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 4, curveSegments: 14 }); g.translate(0, 0, -.81); g.computeVertexNormals(); return g; })();
+const winShape = (() => { const sh = new THREE.Shape(); sh.moveTo(.98, 1.08); sh.quadraticCurveTo(.72, 1.12, .52, 1.34); sh.lineTo(.27, 1.53); sh.lineTo(-.95, 1.53); sh.quadraticCurveTo(-1.12, 1.52, -1.24, 1.4); sh.lineTo(-1.62, 1.08); sh.lineTo(.98, 1.08); return sh; })();
+const winGeo = new THREE.ShapeGeometry(winShape, 10);
 function car(x, z, rot){
-  const g = new THREE.Group(), col = pick(W.cars), k = 'paint' + col, c = TM[k] || (TM[k] = new THREE.MeshPhysicalMaterial({ color: col, roughness: .28, metalness: .3, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1 }));
-  const glass = mat('#18222c', { roughness: .05, metalness: .5, envMapIntensity: 1.5 }), tire = mat('#1c1c1c', { roughness: .9 }), rim = mat('#d9dde2', { metalness: .9, roughness: .25 }), chrome = mat('#e8ecef', { metalness: 1, roughness: .15 });
-  g.add(box(4.2, .85, 1.9, c, 0, .78, 0, .38), box(2.5, .85, 1.72, c, -.25, 1.55, 0, .42), box(2.55, .6, 1.76, glass, -.25, 1.6, 0, .26));
-  g.add(box(.22, .3, 1.95, chrome, 2.12, .6, 0, .1), box(.22, .3, 1.95, chrome, -2.12, .6, 0, .1));
-  for(const [wx, wz] of [[-1.35, .92], [1.35, .92], [-1.35, -.92], [1.35, -.92]]){ const w = cyl(.42, .42, .3, tire, wx, .42, wz, 22); w.rotation.x = Math.PI / 2; g.add(w); const r2 = cyl(.24, .24, .32, rim, wx, .42, wz, 16); r2.rotation.x = Math.PI / 2; g.add(r2); }
+  const g = new THREE.Group(), col = pick(W.cars), k = 'paint' + col, c = TM[k] || (TM[k] = new THREE.MeshPhysicalMaterial({ color: col, roughness: .25, metalness: .35, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.1 }));
+  const glass = TM.carGlass || (TM.carGlass = new THREE.MeshStandardMaterial({ color: '#16202a', roughness: .05, metalness: .6, envMapIntensity: 1.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const tire = mat('#1b1b1b', { roughness: .85 }), rim = mat('#d9dde2', { metalness: .9, roughness: .22 }), chrome = mat('#e8ecef', { metalness: 1, roughness: .12 });
+  const body = new THREE.Mesh(carGeo, c); body.castShadow = body.receiveShadow = true; body.userData.keep = true; g.add(body);
+  for(const sz of [1, -1]){ const w = new THREE.Mesh(winGeo, glass); w.position.z = sz * (.81 + .145); if(sz < 0) w.rotation.y = Math.PI, w.scale.x = -1; g.add(w); }
+  // windshield and rear window
+  const slopeGlass = (ax, ay, bx, by, wdt) => { const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); let nx = dy / L, ny = -dx / L; if(ny < 0){ nx = -nx; ny = -ny; }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wdt, L * .86), glass); m.position.set(mx + nx * .135, my + ny * .135, 0); m.lookAt(mx + nx * 5, my + ny * 5, 0); g.add(m); };
+  slopeGlass(1.0, 1.05, .28, 1.55, 1.55); slopeGlass(-1.28, 1.47, -1.72, 1.07, 1.5);
+  for(const [wx, wz] of [[-1.35, .88], [1.35, .88], [-1.35, -.88], [1.35, -.88]]){ const w = cyl(.4, .4, .3, tire, wx, .4, wz, 24); w.rotation.x = Math.PI / 2; g.add(w); const r2 = cyl(.23, .23, .32, rim, wx, .4, wz, 16); r2.rotation.x = Math.PI / 2; g.add(r2); }
   const lamp = mat('#fff7c2', { emissive: '#fff2a0', emissiveIntensity: 1.2 }), tail = mat('#ff3b30', { emissive: '#ff2a20', emissiveIntensity: .8 });
-  for(const sz of [.6, -.6]){ g.add(box(.08, .22, .42, lamp, 2.12, .88, sz, .06), box(.08, .2, .36, tail, -2.12, .9, sz, .05)); }
-  for(const sz of [1, -1]) g.add(box(.25, .14, .12, c, .55, 1.32, sz * .98, .05));
+  for(const sz of [.55, -.55]){ const l = ball(.13, lamp, 2.3, .72, sz, 2); l.scale.set(.35, .6, 1); g.add(l); const t2 = box(.06, .16, .34, tail, -2.33, .82, sz, .04); g.add(t2); }
+  g.add(box(.14, .18, 1.9, chrome, 2.33, .45, 0, .07), box(.14, .18, 1.9, chrome, -2.35, .45, 0, .07));
   g.rotation.y = rot;
   return thing(g, 'מכונית', 16, 5, x, z, { r: 2.2 });
 }
