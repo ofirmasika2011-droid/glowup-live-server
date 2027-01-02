@@ -16,7 +16,14 @@ canvas{display:block;outline:none}
 .glass{background:#1b1230b3;border:2px solid #ffffff30;border-radius:16px;backdrop-filter:blur(6px)}
 #cal{position:fixed;left:14px;top:12px;display:grid;gap:6px;z-index:3;pointer-events:none;min-width:240px}
 #cal .top{display:flex;align-items:center;gap:10px}
-#cal .n{font-size:38px;line-height:1;letter-spacing:.06em;direction:ltr}
+#cal .n{font-family:FredokaNum,Adapter,sans-serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:.01em;direction:ltr;color:#fff;-webkit-text-stroke:2px #1a1a1a;paint-order:stroke fill}
+#cal .top{direction:ltr;justify-content:flex-start;align-items:baseline}
+#cal .of{font-size:17px;opacity:.95;direction:rtl}#cal .of span{font-family:FredokaNum,Adapter,sans-serif;font-weight:700;letter-spacing:.01em}
+#cal .gl{display:flex;align-items:center;gap:8px;font-size:16px}#cal .gl b{color:#ffd447;font-weight:400}
+#gbar{position:relative;height:20px;border-radius:999px;background:#0006;border:2px solid #ffffff55;overflow:hidden}
+#gbarf{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff7eb6,#ffd447);border-radius:999px;transition:width .4s}
+#gpc{position:absolute;inset:0;display:grid;place-items:center;font-family:FredokaNum,Adapter,sans-serif;font-weight:700;font-size:13px;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+#wname{font-size:13px;opacity:.85}
 #cal .u{font-size:16px;opacity:.9}
 #cal .mul{margin-inline-start:auto;font-size:15px;padding:3px 10px;border-radius:999px;background:#fff;color:#2a1d14;-webkit-text-stroke:0}
 #wbar{height:12px;border-radius:999px;background:#0006;overflow:hidden}
@@ -97,7 +104,7 @@ setInterval(() => { if(!window.__proGate()) location.reload(); }, 300000);
 </head>
 <body>
 <div id="load" class="st">🍰 מכינים את העולם…</div>
-<div id="cal" class="glass st"><div class="top"><span style="font-size:30px">🍰</span><span class="n" id="calv">0</span><span class="u">קלוריות</span><span class="mul" id="mulv">×1</span></div><div id="wbar"><i id="wbarf"></i></div><div id="wname"><span id="wnm">עולם 1</span><span id="wpc">0%</span></div></div>
+<div id="cal" class="glass st"><div class="gl"><span>🎯 המטרה: <b id="goaln">כפית</b></span><span class="mul" id="mulv">×1</span></div><div class="top"><span class="n" id="calv">0</span><span class="of">/ <span id="goalv">250</span> קלוריות</span></div><div id="gbar"><i id="gbarf"></i><span id="gpc">0%</span></div><div id="wname"><span id="wnm">עולם 1</span><span id="wpc">0%</span></div><div hidden><i id="wbarf"></i></div></div>
 <div id="world" class="st"><div class="l">🌍 נשאר לאכול מהעולם</div><div class="n" id="leftv">0</div></div>
 <div id="giant" class="glass st" hidden></div>
 <div id="rules" class="st"></div>
@@ -137,25 +144,25 @@ if(Q.get('rp') === '0') $('rules').hidden = true;
 // ---------- tools and upgrades ----------
 const TOOLS = [
   { e:'🍴', name:'מזלג קינוחים', at:0, pow:1, size:0.34, kind:'fork', m:'steel' },
-  { e:'🥄', name:'כפית', at:250, pow:1.4, size:0.41, kind:'spoon', m:'steel' },
-  { e:'🥄', name:'כף', at:400, pow:1.9, size:0.47, kind:'spoon', m:'steel' },
-  { e:'🔪', name:'סכין עוגה', at:600, pow:2.6, size:0.54, kind:'knife', m:'steel' },
-  { e:'🍴', name:'מזלג גדול', at:950, pow:3.6, size:0.6, kind:'fork', m:'steel' },
-  { e:'🍰', name:'מרית עוגה', at:1450, pow:5.0, size:0.67, kind:'spatula', m:'steel' },
-  { e:'🥣', name:'מצקת', at:2250, pow:6.9, size:0.74, kind:'ladle', m:'steel' },
-  { e:'🍦', name:'כף גלידה', at:3450, pow:9.5, size:0.8, kind:'spoon', m:'pink' },
-  { e:'🍳', name:'מחבת', at:5350, pow:13.2, size:0.87, kind:'pan', m:'dark' },
-  { e:'🍽️', name:'מגש עוגה', at:8350, pow:18.2, size:0.93, kind:'tray', m:'steel' },
-  { e:'🍴', name:'מזלג זהב', at:12900, pow:25.0, size:1.0, kind:'fork', m:'gold' },
-  { e:'🥄', name:'כף זהב', at:20000, pow:34.6, size:1.07, kind:'spoon', m:'gold' },
-  { e:'⛏️', name:'את חפירה', at:31000, pow:47.7, size:1.13, kind:'shovel', m:'steel' },
-  { e:'🔱', name:'קלשון', at:48100, pow:65.8, size:1.2, kind:'trident', m:'steel' },
-  { e:'🪄', name:'מזלג קסם', at:74500, pow:90.8, size:1.26, kind:'fork', m:'magic' },
-  { e:'💎', name:'מזלג יהלום', at:115500, pow:125.4, size:1.33, kind:'fork', m:'diamond' },
-  { e:'💎', name:'את יהלום', at:179050, pow:173.0, size:1.4, kind:'shovel', m:'diamond' },
-  { e:'🔥', name:'קלשון אש', at:277500, pow:238.8, size:1.46, kind:'trident', m:'fire' },
-  { e:'🐉', name:'מזלג דרקון', at:430100, pow:329.5, size:1.53, kind:'trident', m:'gold' },
-  { e:'👑', name:'מזלג המלך', at:666650, pow:454.7, size:1.59, kind:'fork', m:'rainbow' }
+  { e:'🥄', name:'כפית', at:300, pow:1.4, size:0.41, kind:'spoon', m:'steel' },
+  { e:'🥄', name:'כף', at:600, pow:1.9, size:0.47, kind:'spoon', m:'steel' },
+  { e:'🔪', name:'סכין עוגה', at:1200, pow:2.6, size:0.54, kind:'knife', m:'steel' },
+  { e:'🍴', name:'מזלג גדול', at:2400, pow:3.6, size:0.6, kind:'fork', m:'steel' },
+  { e:'🍰', name:'מרית עוגה', at:4800, pow:5.0, size:0.67, kind:'spatula', m:'steel' },
+  { e:'🥣', name:'מצקת', at:9600, pow:6.9, size:0.74, kind:'ladle', m:'steel' },
+  { e:'🍦', name:'כף גלידה', at:19200, pow:9.5, size:0.8, kind:'spoon', m:'pink' },
+  { e:'🍳', name:'מחבת', at:38400, pow:13.2, size:0.87, kind:'pan', m:'dark' },
+  { e:'🍽️', name:'מגש עוגה', at:76800, pow:18.2, size:0.93, kind:'tray', m:'steel' },
+  { e:'🍴', name:'מזלג זהב', at:153600, pow:25.0, size:1.0, kind:'fork', m:'gold' },
+  { e:'🥄', name:'כף זהב', at:307200, pow:34.6, size:1.07, kind:'spoon', m:'gold' },
+  { e:'⛏️', name:'את חפירה', at:614400, pow:47.7, size:1.13, kind:'shovel', m:'steel' },
+  { e:'🔱', name:'קלשון', at:1228800, pow:65.8, size:1.2, kind:'trident', m:'steel' },
+  { e:'🪄', name:'מזלג קסם', at:2457600, pow:90.8, size:1.26, kind:'fork', m:'magic' },
+  { e:'💎', name:'מזלג יהלום', at:4915200, pow:125.4, size:1.33, kind:'fork', m:'diamond' },
+  { e:'💎', name:'את יהלום', at:9830400, pow:173.0, size:1.4, kind:'shovel', m:'diamond' },
+  { e:'🔥', name:'קלשון אש', at:19660800, pow:238.8, size:1.46, kind:'trident', m:'fire' },
+  { e:'🐉', name:'מזלג דרקון', at:39321600, pow:329.5, size:1.53, kind:'trident', m:'gold' },
+  { e:'👑', name:'מזלג המלך', at:78643200, pow:454.7, size:1.59, kind:'fork', m:'rainbow' }
 ];
 const UPS = [
   { k:'jaw',   e:'🦷', name:'לסת',       d:'כל ביס לוקח חתיכה גדולה יותר', base:60 },
@@ -823,7 +830,9 @@ function hud(){
   const unb = 9 - regions.size, pend = (S.people || []).filter(e => !e.built).length * 200000, base = things.reduce((s, t) => s + (t.eaten ? 0 : Math.max(0, t.hp) * t.cal * 40), 0) + unb * regionAvg + pend, all = things.reduce((s, t) => s + t.max * t.cal * 40, 0) + unb * regionAvg + pend;
   const left = Math.max(0, base + S.adj);
   if(left <= 0 && !hud.done){ hud.done = true; setTimeout(worldDone, 1200); }
-  $('calv').textContent = fmt(S.cal); const ti = toolIdx(); $('mulv').textContent = '×' + (TOOLS[ti].pow * (1 + lv('jaw') * .5)).toFixed(1).replace('.0', '');
+  const ti = toolIdx(); { const L0 = TOOLS[ti], N0 = TOOLS[ti + 1]; $('calv').textContent = fmt(S.total);
+    if(N0){ $('goalv').textContent = fmt(N0.at); $('goaln').textContent = N0.e + ' ' + N0.name; const gp = Math.max(0, Math.min(1, (S.total - L0.at) / Math.max(1, N0.at - L0.at))); $('gbarf').style.width = (gp * 100) + '%'; $('gpc').textContent = Math.floor(gp * 100) + '%'; }
+    else { $('goalv').textContent = fmt(S.total); $('goaln').textContent = '👑 כל הכלים נפתחו!'; $('gbarf').style.width = '100%'; $('gpc').textContent = '100%'; } } $('mulv').textContent = '×' + (TOOLS[ti].pow * (1 + lv('jaw') * .5)).toFixed(1).replace('.0', '');
   $('leftv').textContent = fmt(left); const pc = Math.max(0, Math.min(1, 1 - left / Math.max(1, all + Math.max(0, S.adj)))); $('wbarf').style.width = (pc * 100) + '%'; $('wpc').textContent = (pc * 100).toFixed(pc < .1 ? 1 : 0) + '%'; $('wnm').textContent = 'עולם ' + (worldIdx + 1) + ' · 📍 ' + country(regionAt(P.x, P.z)).n;
   const L = TOOLS[ti], N = TOOLS[ti + 1]; $('toole').textContent = L.e; $('tooln').textContent = L.name; $('tooln').textContent = L.name + ' · ' + (ti + 1) + '/' + TOOLS.length; $('toolx').textContent = N ? 'הבא: ' + N.e + ' ' + N.name + ' ב־' + fmt(N.at) + ' קלוריות' : 'הכלי הכי חזק!';
   $('upbtn').classList.toggle('can', UPS.some(u => lv(u.k) < 8 && S.cal >= upCost(u, lv(u.k))));
